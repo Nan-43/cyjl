@@ -135,6 +135,7 @@
   <div class="hintpanel" id="hintpanel" hidden></div>
   <div class="tools">
     <button class="ghost" id="btn-hint">提示</button>
+    <button class="ghost" id="btn-giveup">认输</button>
     <button class="ghost" id="btn-new">新一轮</button>
   </div>
 </div>
@@ -496,6 +497,11 @@ function renderStatus() {
 }
 
 function resetGame(counts) {
+  // 上一局如果接过至少一手还没结束，也算完成一局
+  if (!G.over && G.rounds > 0) {
+    G.finished = true;
+    recordRound('abandon');
+  }
   var mode = $('seg').querySelector('.on').dataset.mode;
   var allow = $('opt-tone').checked;
   G = newGame();
@@ -520,10 +526,16 @@ function endGame(text, winner) {
   $('send').disabled = true;
   hintPanel.hidden = true;
   setStatus(text);
-  if (!G.finished) {
+  if (!G.finished && G.rounds > 0) {
     G.finished = true;
     recordRound(winner);
   }
+}
+
+function giveUp() {
+  if (G.over) return;
+  if (G.rounds === 0) { msg('还没开始呢，先接一手再认输。'); return; }
+  endGame('<b>你认输了，这局我赢。</b>本局共接 ' + G.rounds + ' 轮。点「新一轮」再来。', 'bot');
 }
 
 function play(id, who) {
@@ -601,6 +613,7 @@ function init() {
 
   $('send').onclick = submit;
   $('btn-new').onclick = function () { resetGame(true); };
+  $('btn-giveup').onclick = giveUp;
   $('btn-hint').onclick = function () {
     G.showHint = !G.showHint;
     hintEl.classList.toggle('on', G.showHint);

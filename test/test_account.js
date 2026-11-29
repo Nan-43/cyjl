@@ -79,7 +79,30 @@ const tick = () => new Promise(r => setTimeout(r, 30));
   check('云端累加到 2', cloud['小明'] === 2);
   check('界面局数为 2', ctx.acct.rounds === 2);
 
-  console.log('\n[5] 断网时回退到本地');
+  console.log('\n[5] 认输也计一局');
+  ctx.resetGame();
+  ctx.userPlay('一心一意');
+  ctx.giveUp();
+  await tick();
+  check('对局已结束', ctx.G.over === true);
+  check('云端累加到 3', cloud['小明'] === 3, String(cloud['小明']));
+  check('界面局数为 3', ctx.acct.rounds === 3);
+
+  console.log('\n[6] 一手没接就点新一轮，不计');
+  ctx.resetGame();
+  await tick();
+  check('云端仍是 3', cloud['小明'] === 3, String(cloud['小明']));
+
+  console.log('\n[7] 接了几手后点新一轮，计一局');
+  ctx.resetGame();
+  ctx.userPlay('一心一意');
+  ctx.botTurn();
+  ctx.resetGame();
+  await tick();
+  check('云端累加到 4', cloud['小明'] === 4, String(cloud['小明']));
+  check('界面局数为 4', ctx.acct.rounds === 4);
+
+  console.log('\n[8] 断网时回退到本地');
   online = false;
   ctx.setAccount('小红');
   await tick();
