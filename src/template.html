@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>成语接龙 · 30 870 条</title>
+<style>
+  :root{
+    --ink:#1f3864; --ink2:#2f4f8f; --paper:#f7f4ee; --line:#e5dfd2;
+    --text:#2b2b2b; --muted:#8a8272;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--paper); color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    font-size:16px; line-height:1.6;
+  }
+  .wrap{max-width:560px;margin:0 auto;padding:16px 16px 168px}
+  header{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  h1{font-size:21px;margin:0;color:var(--ink);letter-spacing:1px}
+  header .sub{font-size:12px;color:var(--muted)}
+
+  .settings{display:flex;align-items:center;justify-content:space-between;gap:10px;
+            margin-top:12px;flex-wrap:wrap}
+  .sw{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:#5b5346;cursor:pointer}
+  .sw input{width:15px;height:15px;accent-color:var(--ink)}
+  .seg{display:inline-flex;border:1px solid #d8d2c4;border-radius:8px;overflow:hidden;background:#fff}
+  .seg button{background:#fff;color:#5b5346;font-size:12.5px;padding:0 11px;height:29px;
+              border:0;border-radius:0;cursor:pointer;font-family:inherit}
+  .seg button.on{background:var(--ink);color:#fff}
+
+  .chain{display:flex;flex-direction:column;gap:11px;margin-top:16px}
+  .row{max-width:86%;padding:9px 13px;position:relative;animation:pop .18s ease-out}
+  @keyframes pop{from{transform:translateY(6px);opacity:0}to{transform:none;opacity:1}}
+  .row.user{align-self:flex-end;background:var(--ink);color:#fff;border-radius:16px 16px 3px 16px}
+  .row.bot{align-self:flex-start;background:#fff;border:1px solid var(--line);border-radius:16px 16px 16px 3px}
+  .row.err{align-self:stretch;background:#fdf1ef;border:1px dashed #e7b8ae;color:#a34a3a;
+           border-radius:10px;font-size:13px;max-width:100%}
+  .idiom{font-size:20px;letter-spacing:2px;font-weight:600;line-height:1.35}
+  .meta{font-size:11.5px;opacity:.72;margin-top:1px;display:flex;gap:8px;align-items:center}
+  .row.bot .meta{opacity:.55}
+  .tag{font-size:10.5px;border:1px solid currentColor;border-radius:4px;padding:0 4px;opacity:.8}
+
+  .opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+  .opts .cap{grid-column:1/-1;font-size:12px;color:var(--muted);margin-bottom:-2px}
+  .opt{background:#fff;border:1px solid #ddd6c7;border-radius:11px;padding:9px 11px;
+       text-align:left;cursor:pointer;font-family:inherit;transition:.12s}
+  .opt:active{transform:scale(.985);border-color:var(--ink2)}
+  .opt .w{font-size:16px;font-weight:600;letter-spacing:1.5px;color:var(--text)}
+  .opt .p{font-size:11px;color:var(--muted);margin-top:2px}
+
+  .status{margin-top:16px;padding:10px 12px;border-radius:10px;background:#fffdf8;
+          border:1px solid var(--line);font-size:13px;color:#5b5346}
+  .status b{color:var(--ink);font-weight:600}
+  .status .num{font-variant-numeric:tabular-nums;font-weight:700;color:var(--ink2)}
+
+  .bar{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.97);
+       border-top:1px solid var(--line);backdrop-filter:blur(8px);
+       padding:9px 12px calc(9px + env(safe-area-inset-bottom))}
+  .bar-in{max-width:560px;margin:0 auto;display:flex;gap:8px}
+  input[type=text]{flex:1;min-width:0;border:1px solid #d9d3c5;background:#fff;border-radius:10px;
+    padding:10px 12px;font-size:16px;color:var(--text);outline:none;font-family:inherit}
+  input[type=text]:focus{border-color:var(--ink2);box-shadow:0 0 0 3px rgba(47,79,143,.12)}
+  button.act{border:0;border-radius:10px;padding:0 16px;font-size:15px;cursor:pointer;
+             background:var(--ink);color:#fff;font-family:inherit;height:42px}
+  button.ghost{background:#fff;color:var(--ink);border:1px solid #cdc6b6;border-radius:9px;
+               height:30px;font-size:12.5px;padding:0 11px;cursor:pointer;font-family:inherit}
+  .tools{display:flex;gap:8px;margin-top:8px;justify-content:flex-end;
+         max-width:560px;margin-left:auto;margin-right:auto}
+  button:disabled{opacity:.4;cursor:default}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>成语接龙</h1>
+    <span class="sub">词库 __COUNT__ 条</span>
+  </header>
+
+  <div class="settings">
+    <label class="sw">
+      <input type="checkbox" id="opt-tone" checked>
+      <span>允许谐音（声调可不同）</span>
+    </label>
+    <div class="seg" id="seg">
+      <button data-mode="normal" class="on">正常接龙</button>
+      <button data-mode="battle">对抗</button>
+    </div>
+  </div>
+
+  <div class="chain" id="chain"></div>
+  <div class="chain"><div class="row err" id="msg" hidden></div></div>
+
+  <div class="opts" id="opts"></div>
+  <div class="status" id="status">输入一个成语开局。</div>
+</div>
+
+<div class="bar">
+  <div class="bar-in">
+    <input id="inp" type="text" placeholder="输入成语开局，例如 一心一意" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button class="act" id="send">接</button>
+  </div>
+  <div class="tools">
+    <button class="ghost" id="hint" hidden>提示</button>
+    <button class="ghost" id="reset">重开</button>
+  </div>
+</div>
+
+<script id="bundle" type="application/json">__DATA__</script>
+<script>
+/* ---------------- 数据 ---------------- */
+var B = JSON.parse(document.getElementById('bundle').textContent);
+var ALPHA = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_";
+
+var DB = (function () {
+  var words = B.w.split('\u0001');
+  var n = words.length, starts = new Int32Array(n), ends = new Int32Array(n);
+  for (var i = 0; i < n; i++) {
+    var p = i * 2;
+    starts[i] = ALPHA.indexOf(B.a.charAt(p)) * 64 + ALPHA.indexOf(B.a.charAt(p + 1));
+    ends[i]   = ALPHA.indexOf(B.b.charAt(p)) * 64 + ALPHA.indexOf(B.b.charAt(p + 1));
+  }
+  var byStart = {}, byEnd = {}, word2id = Object.create(null), cf = Object.create(null);
+  for (i = 0; i < n; i++) {
+    var s = starts[i] >> 3, e = ends[i] >> 3, w = words[i];
+    (byStart[s] || (byStart[s] = [])).push(i);
+    (byEnd[e] || (byEnd[e] = [])).push(i);
+    word2id[w] = i;
+    var plain = w.replace(/[^\u4e00-\u9fff]/g, '');
+    if (plain !== w && word2id[plain] === undefined) word2id[plain] = i;
+    for (var c = 0; c < w.length; c++) cf[w.charAt(c)] = (cf[w.charAt(c)] || 0) + 1;
+  }
+  var trans = {}, transTot = {};
+  for (i = 0; i < n; i++) {
+    var h = starts[i] >> 3, t = ends[i] >> 3;
+    var row = trans[h] || (trans[h] = Object.create(null));
+    row[t] = (row[t] || 0) + 1;
+    transTot[h] = (transTot[h] || 0) + 1;
+  }
+  return { words: words, n: n, starts: starts, ends: ends, syls: B.s, cf: cf,
+           byStart: byStart, byEnd: byEnd, word2id: word2id, trans: trans, transTot: transTot };
+})();
+
+function sylOf(code) { return DB.syls[code >> 3]; }
+function toneOf(code) { return code & 7; }
+
+var TONE_MARKS = { a:'āáǎà', o:'ōóǒò', e:'ēéěè', i:'īíǐì', u:'ūúǔù', 'ü':'ǖǘǚǜ' };
+function toneMark(syl, tone) {
+  var s = syl.replace(/v/g, 'ü');
+  if (tone < 1 || tone > 4) return s;
+  var i = -1, v = '';
+  if (s.indexOf('iu') >= 0) { i = s.indexOf('iu') + 1; v = 'u'; }
+  else if (s.indexOf('ui') >= 0) { i = s.indexOf('ui'); v = 'i'; }
+  else {
+    var order = ['a', 'o', 'e', 'ü', 'i', 'u'];
+    for (var k = 0; k < order.length; k++) {
+      var p = s.indexOf(order[k]);
+      if (p >= 0) { i = p; v = order[k]; break; }
+    }
+  }
+  if (i < 0) return s + tone;
+  return s.slice(0, i) + TONE_MARKS[v].charAt(tone - 1) + s.slice(i + 1);
+}
+function say(code) { return toneMark(sylOf(code), toneOf(code)); }
+
+/* ---------------- 状态 ---------------- */
+function newGame() {
+  var rem = new Int32Array(DB.syls.length);
+  for (var s in DB.byStart) rem[s] = DB.byStart[s].length;
+  return { used: Object.create(null), rem: rem, sylUsed: new Int32Array(DB.syls.length),
+           last: -1, rounds: 0, over: false, mode: 'normal', allowTone: true, recent: [] };
+}
+var G = newGame();
+
+function needTone() { return G.allowTone ? 0 : toneOf(DB.ends[G.last]); }
+function cands(sylId, tone) {
+  var list = DB.byStart[sylId] || [], out = [];
+  for (var i = 0; i < list.length; i++) {
+    var id = list[i];
+    if (G.used[id]) continue;
+    if (tone && (DB.starts[id] & 7) !== tone) continue;
+    out.push(id);
+  }
+  return out;
+}
+
+var LOG_MAX = Math.log(1 + 1400), LOG_CF = Math.log(1 + 3000);
+
+function minOut(sylId) {
+  var list = DB.byStart[sylId];
+  if (!list || !list.length) return 0;
+  var m = Infinity;
+  for (var i = 0; i < list.length; i++) {
+    var r = G.rem[DB.ends[list[i]] >> 3] || 0;
+    if (r < m) m = r;
+  }
+  return m === Infinity ? 0 : m;
+}
+
+function commonness(id) {
+  var w = DB.words[id], mn = 9, sum = 0;
+  for (var k = 0; k < w.length; k++) {
+    var f = Math.log(1 + (DB.cf[w.charAt(k)] || 0));
+    if (f < mn) mn = f;
+    sum += f;
+  }
+  return 0.7 * (mn / LOG_CF) + 0.3 * (sum / w.length / LOG_CF);
+}
+
+function natural(id, head) {
+  var row = DB.trans[head] || {}, tot = DB.transTot[head] || 0;
+  var p = tot ? (row[DB.ends[id] >> 3] || 0) / tot : 0;
+  return Math.min(0, Math.log(p + 1e-9)) / 3;
+}
+
+/* 正常接龙：目标是让链子接得下去 */
+function scoreNormal(id, head, prevTone) {
+  var tail = DB.ends[id] >> 3, r = G.rem[tail];
+  var v = 2.0 * Math.log(1 + r) / LOG_MAX
+        + 1.2 * Math.log(1 + minOut(tail)) / LOG_MAX
+        + 0.5 * (natural(id, head) + 1)
+        + 1.5 * commonness(id);
+  if ((DB.starts[id] & 7) === prevTone) v += 0.15;
+  if (tail === head) v -= 1.0;                  // 别在同一个音上原地打转
+  if (G.recent.indexOf(tail) >= 0) v -= 0.45;   // 刚接过又回去，换一个
+  v -= 0.35 * Math.log(1 + (G.sylUsed[tail] || 0));   // 这个音用得越多越少用
+  return v;
+}
+
+/* 对抗：先保证自己不被一步将死，再尽量压缩对手的空间 */
+function scoreBattle(id, head, prevTone) {
+  var tail = DB.ends[id] >> 3, r = G.rem[tail];
+  var v = 0.9 * Math.log(1 + r) / LOG_MAX        // 自己还有退路
+        + 1.9 * Math.log(1 + minOut(tail)) / LOG_MAX  // 对手没有一杀
+        + 0.35 * commonness(id)
+        + 0.25 * (natural(id, head) + 1)
+        - 0.35 * Math.log(1 + (G.sylUsed[tail] || 0));
+  if (r === 0) v += 8;                          // 直接封死
+  if (tail === head) v -= 0.4;
+  return v;
+}
+
+function choose(head, prevTone) {
+  var pool = cands(head, G.allowTone ? 0 : prevTone);
+  var f = G.mode === 'battle' ? scoreBattle : scoreNormal;
+  var best = -1, bv = -Infinity;
+  for (var i = 0; i < pool.length; i++) {
+    var v = f(pool[i], head, prevTone);
+    if (v > bv) { bv = v; best = pool[i]; }
+  }
+  return best;
+}
+
+/* 四个候选：尾音各不相同，且都能接得下去 */
+function makeOptions(head, prevTone) {
+  var pool = cands(head, G.allowTone ? 0 : prevTone);
+  var groups = {}, order = [];
+  for (var i = 0; i < pool.length; i++) {
+    var t = DB.ends[pool[i]] >> 3;
+    if (!groups[t]) { groups[t] = []; order.push(t); }
+    groups[t].push(pool[i]);
+  }
+  var scored = order.map(function (t) {
+    return { t: t, ids: groups[t],
+             q: 1.4 * Math.log(1 + G.rem[t]) + 1.0 * Math.log(1 + minOut(t))
+                - 0.5 * Math.log(1 + (G.sylUsed[t] || 0)),
+             self: t === head ? 1 : 0,
+             hot: G.recent.indexOf(t) >= 0 ? 1 : 0 };
+  });
+  scored.sort(function (a, b) {
+    if (a.self !== b.self) return a.self - b.self;
+    if (a.hot !== b.hot) return a.hot - b.hot;
+    return b.q - a.q;
+  });
+  var out = [];
+  for (var g = 0; g < scored.length && out.length < 4; g++) {
+    var ids = scored[g].ids, best = ids[0], bv = -Infinity;
+    for (var j = 0; j < ids.length; j++) {
+      var v = 1.6 * commonness(ids[j])
+            + 0.8 * (natural(ids[j], head) + 1)
+            + (((DB.starts[ids[j]] & 7) === prevTone) ? 0.1 : 0);
+      if (v > bv) { bv = v; best = ids[j]; }
+    }
+    out.push(best);
+  }
+  return out;
+}
+
+/* ---------------- 界面 ---------------- */
+var $ = function (id) { return document.getElementById(id); };
+var chainEl, msgEl, statusEl, inpEl, optsEl;
+
+function esc(s) {
+  return String(s).replace(/[&<>"]/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+  });
+}
+
+function bubble(who, id, note) {
+  var w = DB.words[id];
+  var div = document.createElement('div');
+  div.className = 'row ' + who;
+  div.innerHTML = '<div class="idiom">' + esc(w) + '</div>' +
+    '<div class="meta"><span>末字 ' + esc(w.slice(-1)) + ' ' + say(DB.ends[id]) + '</span>' +
+    (note ? '<span class="tag">' + esc(note) + '</span>' : '') + '</div>';
+  chainEl.appendChild(div);
+  window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+}
+
+function msg(text) { msgEl.hidden = !text; msgEl.textContent = text || ''; }
+function setStatus(html) { statusEl.innerHTML = html; }
+function clearOpts() { optsEl.innerHTML = ''; }
+
+function renderOpts() {
+  clearOpts();
+  if (G.mode !== 'normal' || G.over || G.last < 0) return;
+  var head = DB.ends[G.last] >> 3;
+  var list = makeOptions(head, needTone());
+  if (!list.length) return;
+  var cap = document.createElement('div');
+  cap.className = 'cap';
+  cap.textContent = '选一个接上去（每个候选的末字读音都不同）：';
+  optsEl.appendChild(cap);
+  list.forEach(function (id) {
+    var b = document.createElement('button');
+    b.className = 'opt';
+    b.innerHTML = '<div class="w">' + esc(DB.words[id]) + '</div>' +
+      '<div class="p">末字 ' + esc(DB.words[id].slice(-1)) + ' ' + say(DB.ends[id]) + '</div>';
+    b.onclick = function () { pickOption(id); };
+    optsEl.appendChild(b);
+  });
+}
+
+function renderStatus() {
+  if (G.over) return;
+  if (G.last < 0) {
+    setStatus('输入一个成语开局。' + (G.mode === 'normal' ? '之后每轮给你 4 个候选。' : ''));
+    return;
+  }
+  var head = DB.ends[G.last] >> 3;
+  var pool = cands(head, needTone());
+  var toneTxt = G.allowTone ? '' : '（只接第 ' + toneOf(DB.ends[G.last]) + ' 声）';
+  setStatus('轮到你了：接「<b>' + esc(DB.words[G.last].slice(-1)) + '</b>」' +
+    say(DB.ends[G.last]) + toneTxt + '，还剩 <span class="num">' + pool.length + '</span> 条可用。');
+}
+
+function resetGame() {
+  var mode = $('seg').querySelector('.on').dataset.mode;
+  var allow = $('opt-tone').checked;
+  G = newGame();
+  G.mode = mode;
+  G.allowTone = allow;
+  chainEl.innerHTML = '';
+  clearOpts();
+  msg('');
+  inpEl.value = '';
+  inpEl.disabled = false;
+  $('send').disabled = false;
+  $('hint').hidden = mode !== 'battle';
+  renderStatus();
+  inpEl.focus();
+}
+
+function endGame(text, winner) {
+  G.over = true;
+  G.winner = winner || '';
+  inpEl.disabled = true;
+  $('send').disabled = true;
+  clearOpts();
+  setStatus(text);
+}
+
+function play(id, who) {
+  var prevTone = G.last >= 0 ? toneOf(DB.ends[G.last]) : 0;
+  G.used[id] = 1;
+  G.rem[DB.starts[id] >> 3]--;
+  G.last = id;
+  G.rounds++;
+  G.sylUsed[DB.ends[id] >> 3]++;
+  G.recent.push(DB.ends[id] >> 3);
+  if (G.recent.length > 6) G.recent.shift();
+  bubble(who, id, (G.rounds > 1 && (DB.starts[id] & 7) === prevTone) ? '同调' : '');
+}
+
+function pickOption(id) {
+  if (G.over) return;
+  play(id, 'user');
+  clearOpts();
+  setTimeout(botTurn, 220);
+}
+
+function botTurn() {
+  if (G.over) return;
+  var head = DB.ends[G.last] >> 3, prevTone = toneOf(DB.ends[G.last]);
+  var id = choose(head, prevTone);
+  if (id < 0) {
+    var txt = G.mode === 'battle'
+      ? '<b>我接不上了，你赢。</b>共接 ' + G.rounds + ' 轮。'
+      : '<b>这个词我接不上了。</b>共接 ' + G.rounds + ' 轮。点「重开」换一局。';
+    endGame(txt, 'user');
+    return;
+  }
+  play(id, 'bot');
+  if (!cands(DB.ends[G.last] >> 3, needTone()).length) {
+    endGame('<b>你接不上了，这局我赢。</b>共接 ' + G.rounds + ' 轮。点「重开」再来。', 'bot');
+    return;
+  }
+  renderStatus();
+  renderOpts();
+}
+
+function userPlay(word) {
+  var id = DB.word2id[word];
+  if (id === undefined) { msg('词库里没有「' + word + '」，换一个。'); return false; }
+  if (G.used[id]) { msg('「' + word + '」已经用过了。'); return false; }
+  if (G.last >= 0) {
+    var head = DB.ends[G.last] >> 3, tone = toneOf(DB.ends[G.last]);
+    if ((DB.starts[id] >> 3) !== head) {
+      msg('接不上：「' + word + '」读 ' + say(DB.starts[id]) + ' 开头，要接的是 ' + say(DB.ends[G.last]) + '。');
+      return false;
+    }
+    if (!G.allowTone && (DB.starts[id] & 7) !== tone) {
+      msg('当前不允许改调：「' + word + '」是第 ' + (DB.starts[id] & 7) + ' 声，要接的是第 ' + tone + ' 声。');
+      return false;
+    }
+  }
+  msg('');
+  play(id, 'user');
+  return true;
+}
+
+function submit() {
+  if (G.over) return;
+  var raw = inpEl.value.trim().replace(/[\s,，。.、；;！!？?]/g, '');
+  if (!raw) return;
+  inpEl.value = '';
+  if (!userPlay(raw)) return;
+  clearOpts();
+  setTimeout(botTurn, 220);
+}
+
+function hint() {
+  var head = DB.ends[G.last] >> 3;
+  var pool = cands(head, needTone());
+  if (!pool.length) { msg('确实没有能接的了。'); return; }
+  var pick = [];
+  for (var i = 0; i < 3 && pool.length; i++) {
+    pick.push(DB.words[pool.splice(Math.floor(Math.random() * pool.length), 1)[0]]);
+  }
+  msg('可以接：' + pick.join('　'));
+}
+
+function init() {
+  chainEl = $('chain'); msgEl = $('msg'); statusEl = $('status');
+  inpEl = $('inp'); optsEl = $('opts');
+
+  $('send').onclick = submit;
+  $('reset').onclick = resetGame;
+  $('hint').onclick = hint;
+  inpEl.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); submit(); }
+  });
+  inpEl.addEventListener('input', function () { msg(''); });
+
+  $('seg').addEventListener('click', function (e) {
+    var btn = e.target.closest('button');
+    if (!btn) return;
+    Array.prototype.forEach.call(this.children, function (b) { b.classList.remove('on'); });
+    btn.classList.add('on');
+    G.mode = btn.dataset.mode;
+    $('hint').hidden = G.mode !== 'battle';
+    msg('');
+    renderStatus();
+    renderOpts();
+  });
+
+  $('opt-tone').addEventListener('change', function () {
+    G.allowTone = this.checked;
+    msg(G.allowTone ? '' : '已切换为「必须同调」，可接范围会小很多。');
+    renderStatus();
+    renderOpts();
+  });
+
+  resetGame();
+}
+
+if (typeof document !== 'undefined' && $('chain')) init();
+</script>
+</body>
+</html>
