@@ -1,0 +1,11 @@
+# 中间产物，可用 build/encode.py 重新生成
+out/
+
+# Python
+__pycache__/
+*.pyc
+
+# 系统
+.DS_Store
+Thumbs.db
+desktop.ini
