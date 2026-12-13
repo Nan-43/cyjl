@@ -25,15 +25,13 @@ import urllib.request
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TEMP = os.path.join(ROOT, "temp")
 DATA = os.path.join(ROOT, "data")
-OUT = os.path.join(DATA, "idiom_freq_raw.json")   # 原始证据；idiom_freq.json 由 merge_freq.py 产出
-OUT_COMMON = os.path.join(DATA, "idiom_common_raw.json")
+IDIOMS_FILE = os.path.join(DATA, "idioms.json")
 
 # 熟悉度分级：两个来源任一边够高频就升一级。阈值来自两张表的分位数，
-# 目标是「一个受过普通教育的成年人认得」——level>=3 约 5 900 条，覆盖日常阅读的绝大多数成语。
 # 每条 (等级, THUOCL 频次下限, SUBTLEX 频次下限)
 LADDER = [(9, 5000, 300), (8, 2000, 150), (7, 1000, 100), (6, 600, 60),
           (5, 300, 35), (4, 150, 20), (3, 80, 10), (2, 40, 5), (1, 1, 1)]
-COMMON_LEVEL = 3          # >= 这一级算「常用成语库」
+COMMON_LEVEL = 3
 
 SRC = {
     "thuocl": ("THUOCL_chengyu.txt",
@@ -43,9 +41,6 @@ SRC = {
 }
 UA = {"User-Agent": "Mozilla/5.0 (cyjl build script)"}
 
-# 融合权重：新闻语料更接近「读书看报会碰到」，字幕语料补口语。
-# 两个来源的计数尺度差很多（THUOCL 最高 5.4 万，SUBTLEX 最高 4800），
-# 所以各自取 log 后再线性混合，不直接相加。
 W_THUOCL = 1.0
 W_SUBTLEX = 0.55
 
@@ -92,6 +87,17 @@ def level_of(t, s):
     return 0
 
 
+def save_idioms(path, meta, items):
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("{\n")
+        f.write('  "meta": ' + json.dumps(meta, ensure_ascii=False, indent=2).replace("\n", "\n  ") + ",\n")
+        f.write('  "idioms": [\n')
+        for idx, it in enumerate(items):
+            comma = "," if idx < len(items) - 1 else ""
+            f.write("    " + json.dumps(it, ensure_ascii=False, separators=(",", ":")) + comma + "\n")
+        f.write("  ]\n}\n")
+
+
 def main():
     force = "--force" in sys.argv
     print("抓取词频表")
@@ -102,17 +108,19 @@ def main():
     su = load_subtlex(p_su)
     print(f"  THUOCL {len(th)} 条 / SUBTLEX {len(su)} 词")
 
-    idioms = [d["word"] for d in json.load(open(os.path.join(DATA, "idiom_clean.json"),
-                                                encoding="utf-8"))]
-    print(f"  词库 {len(idioms)} 条")
+    doc = json.load(open(IDIOMS_FILE, encoding="utf-8"))
+    items = doc["idioms"] if isinstance(doc, dict) and "idioms" in doc else doc
+    meta = doc.get("meta", {}) if isinstance(doc, dict) else {}
+    print(f"  词库 {len(items)} 条")
 
-    # 归一化：log(1+count) / log(1+该来源最大值)
-    th_max = math.log(1 + max(th.values())) if th else 1.0
-    su_max = math.log(1 + max(su.values())) if su else 1.0
+    th_max_val = max(th.values()) if th else 1
+    su_max_val = max(su.values()) if su else 1
+    th_max = math.log(1 + th_max_val)
+    su_max = math.log(1 + su_max_val)
 
-    rows, hit_th, hit_su, hit_any = {}, 0, 0, 0
-    levels = {}
-    for w in idioms:
+    hit_th = hit_su = hit_any = 0
+    for d in items:
+        w = d["word"]
         t, s = th.get(w, 0), su.get(w, 0)
         if t:
             hit_th += 1
@@ -121,29 +129,22 @@ def main():
         if t or s:
             hit_any += 1
         score = W_THUOCL * math.log(1 + t) / th_max + W_SUBTLEX * math.log(1 + s) / su_max
-        rows[w] = {"t": t, "s": s, "f": round(score, 6), "l": level_of(t, s)}
-        levels[w] = level_of(t, s)
+        d["thuocl"] = t
+        d["subtlex"] = s
+        d["freq"] = round(score, 6)
+        if "level" not in d:
+            lv = level_of(t, s)
+            d["level"] = lv
+            d["common"] = lv >= COMMON_LEVEL
 
-    os.makedirs(DATA, exist_ok=True)
-    json.dump(rows, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
-    kb = os.path.getsize(OUT) / 1024
+    meta["thuocl_max"] = th_max_val
+    meta["subtlex_max"] = su_max_val
+    save_idioms(IDIOMS_FILE, meta, items)
+    kb = os.path.getsize(IDIOMS_FILE) / 1024
     print(f"命中 THUOCL {hit_th} / SUBTLEX {hit_su} / 任一 {hit_any} "
-          f"({hit_any/len(idioms)*100:.1f}%)")
-    print(f"输出 {OUT} ({kb:.0f} KB)")
-
-    # 只用这两份词表能给出的「粗分级」，仅供参考；
-    # 正式的分级是 merge_freq.py 叠上 CCL 实测与五级表之后的结果。
-    common = [w for w in idioms if levels[w] >= COMMON_LEVEL]
-    dist = {}
-    for w in idioms:
-        dist[levels[w]] = dist.get(levels[w], 0) + 1
-    json.dump({"level": COMMON_LEVEL, "words": common},
-              open(OUT_COMMON, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
-    print(f"（仅这两份词表的粗分级）level>={COMMON_LEVEL}: {len(common)} 条 "
-          f"({len(common)/len(idioms)*100:.1f}%) → {OUT_COMMON} "
-          f"({os.path.getsize(OUT_COMMON)/1024:.0f} KB)")
-    print("（仅这两份词表的粗分级）分布:", " ".join(f"{k}:{dist.get(k, 0)}" for k in range(9, -1, -1)))
-    print("下一步：python build/merge_freq.py  ← 叠上 CCL 实测与五级表，产出 data/idiom_freq.json")
+          f"({hit_any/len(items)*100:.1f}%)")
+    print(f"已更新 {IDIOMS_FILE} ({kb:.0f} KB)")
+    print("下一步：python build/merge_freq.py  ← 叠上 CCL 实测与回归拟合，刷新正式 0..9 级常用度")
 
 
 if __name__ == "__main__":

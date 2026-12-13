@@ -23,7 +23,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TEMP = os.path.join(ROOT, "temp")
 DATA = os.path.join(ROOT, "data")
 CACHE = os.path.join(TEMP, "ccl_counts.json")
-OUT = os.path.join(DATA, "idiom_ccl.json")
+IDIOMS_FILE = os.path.join(DATA, "idioms.json")
 
 API = "https://corpus.pku.edu.cn/api/ccl_simple/query"
 UA = "Mozilla/5.0 (cyjl build script; academic use, low rate)"
@@ -40,6 +40,17 @@ def load_cache():
 def save_cache(c):
     os.makedirs(TEMP, exist_ok=True)
     json.dump(c, open(CACHE, "w", encoding="utf-8"), ensure_ascii=False)
+
+
+def save_idioms(path, meta, items):
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("{\n")
+        f.write('  "meta": ' + json.dumps(meta, ensure_ascii=False, indent=2).replace("\n", "\n  ") + ",\n")
+        f.write('  "idioms": [\n')
+        for idx, it in enumerate(items):
+            comma = "," if idx < len(items) - 1 else ""
+            f.write("    " + json.dumps(it, ensure_ascii=False, separators=(",", ":")) + comma + "\n")
+        f.write("  ]\n}\n")
 
 
 def log(msg):
@@ -83,10 +94,12 @@ def main():
     if "--limit" in sys.argv:
         limit = int(sys.argv[sys.argv.index("--limit") + 1])
 
-    idioms = [d["word"] for d in json.load(open(os.path.join(DATA, "idiom_clean.json"),
-                                                encoding="utf-8"))]
+    doc = json.load(open(IDIOMS_FILE, encoding="utf-8"))
+    items = doc["idioms"] if isinstance(doc, dict) and "idioms" in doc else doc
+    meta = doc.get("meta", {}) if isinstance(doc, dict) else {}
+    idioms = [d["word"] for d in items]
     known = set(idioms)
-    freq = json.load(open(os.path.join(DATA, "idiom_freq.json"), encoding="utf-8"))
+    lv_of = {d["word"]: int(d.get("level", 0) or 0) for d in items}
 
     # ① 五级分级表里的成语
     gold = []
@@ -94,14 +107,14 @@ def main():
     if os.path.exists(gp):
         gold = [w for w in json.load(open(gp, encoding="utf-8")) if w in known]
 
-    # ② 按 THUOCL 等级分层抽样（等级 1..9 各抽等量，保证每档都有代表）
+    # ② 按现有等级分层抽样（等级 0..9 各抽等量，保证每档都有代表）
     random.seed(20261129)
     buckets = {}
+    gold_set = set(gold)
     for w in idioms:
-        if w in set(gold):
+        if w in gold_set:
             continue
-        lv = freq.get(w, {}).get("l", 0)
-        buckets.setdefault(lv, []).append(w)
+        buckets.setdefault(lv_of[w], []).append(w)
     picked = []
     per = max(1, sample // max(1, len(buckets)))
     for lv in sorted(buckets):
@@ -109,7 +122,8 @@ def main():
         picked.extend(random.sample(pool, min(per, len(pool))))
 
     todo = [w for w in dict.fromkeys(gold + picked)]
-    cache = load_cache()
+    cache = {d["word"]: int(d["ccl"]) for d in items if d.get("ccl", -1) >= 0}
+    cache.update(load_cache())
     need = [w for w in todo if w not in cache]
     if limit:
         need = need[:limit]
@@ -141,10 +155,15 @@ def main():
     save_cache(cache)
     log(f"完成 {done} 条，用时 {time.time()-t0:.0f}s，缓存共 {len(cache)} 条")
 
-    # 只把词库里有的写进 data/，按词排序，体积可控
-    out = {w: cache[w] for w in idioms if w in cache}
-    json.dump(out, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
-    log(f"输出 {OUT}: {len(out)} 条 ({os.path.getsize(OUT)/1024:.0f} KB)")
+    ccl_sampled = 0
+    for d in items:
+        if d["word"] in cache:
+            d["ccl"] = int(cache[d["word"]])
+        if d.get("ccl", -1) >= 0:
+            ccl_sampled += 1
+    meta["ccl_sampled"] = ccl_sampled
+    save_idioms(IDIOMS_FILE, meta, items)
+    log(f"已更新 {IDIOMS_FILE}: CCL 实测 {ccl_sampled} 条 ({os.path.getsize(IDIOMS_FILE)/1024:.0f} KB)")
 
 
 if __name__ == "__main__":

@@ -17,20 +17,11 @@ import unicodedata
 from collections import Counter, defaultdict
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-_CLEAN = os.path.join(ROOT, "data", "idiom_clean.json")
-SRC = _CLEAN if os.path.exists(_CLEAN) else os.path.join(ROOT, "data", "idiom.json")
+_UNIFIED = os.path.join(ROOT, "data", "idioms.json")
+SRC = _UNIFIED if os.path.exists(_UNIFIED) else os.path.join(ROOT, "data", "idiom.json")
 OUT = os.path.join(ROOT, "out")
-FREQ = os.path.join(ROOT, "data", "idiom_freq.json")
 os.makedirs(OUT, exist_ok=True)
 print("数据源:", os.path.basename(SRC))
-
-# 词频表（build/fetch_freq.py 生成）：{成语: {t: THUOCL 频次, s: SUBTLEX 频次, f: 融合分, l: 熟悉度 0..9}}
-FREQ_TAB = {}
-if os.path.exists(FREQ):
-    FREQ_TAB = json.load(open(FREQ, encoding="utf-8"))
-    print("词频表:", len(FREQ_TAB), "条")
-else:
-    print("词频表: 缺失（先跑 build/fetch_freq.py），按 0 处理")
 
 TONE_MARK = {0x0304: 1, 0x0301: 2, 0x030C: 3, 0x0300: 4}
 TONE_NAME = {1: "阴平", 2: "阳平", 3: "上声", 4: "去声", 5: "轻声"}
@@ -82,8 +73,18 @@ def clean_word(w):
     return re.sub(r"[^\u4e00-\u9fff]", "", w)
 
 
+_raw_doc = json.load(open(SRC, encoding="utf-8"))
+RAW_ITEMS = _raw_doc["idioms"] if isinstance(_raw_doc, dict) and "idioms" in _raw_doc else _raw_doc
+# 兜底：若存在带标点与不带标点同源词，记录去标点后的最高常用等级
+_by_clean = {}
+for _d in RAW_ITEMS:
+    _cw = clean_word(_d.get("word", ""))
+    _lv = int(_d.get("level", 0) or 0)
+    if _lv > _by_clean.get(_cw, {}).get("level", 0):
+        _by_clean[_cw] = {"freq": float(_d.get("freq", 0.0) or 0.0), "level": _lv}
+
 rows, issues = [], []
-for idx, d in enumerate(json.load(open(SRC, encoding="utf-8"))):
+for idx, d in enumerate(RAW_ITEMS):
     raw_word = d.get("word", "")
     raw_py = d.get("pinyin", "")
     word = clean_word(raw_word)
@@ -110,17 +111,17 @@ for idx, d in enumerate(json.load(open(SRC, encoding="utf-8"))):
 
     fb, ft = parsed[0]
     lb, lt = parsed[-1]
-    # 词频表里同一个成语可能同时有「带标点」与「不带标点」两条记录
-    # （如「挂羊头，卖狗肉」与「挂羊头卖狗肉」），取等级高的那条，别让标点版把常用度丢了。
-    fq = FREQ_TAB.get(raw_word) or {}
-    fq2 = FREQ_TAB.get(word) or {}
-    if fq2.get("l", 0) > fq.get("l", 0):
-        fq = fq2
+    lv = int(d.get("level", 0) or 0)
+    fq_val = float(d.get("freq", 0.0) or 0.0)
+    alt = _by_clean.get(word)
+    if alt and alt["level"] > lv:
+        lv = alt["level"]
+        fq_val = alt["freq"]
     rows.append({
         "idx": idx, "word": word, "n_char": len(word), "punct": int(punct),
         "first_char": word[0], "first_syl": fb, "first_tone": ft,
         "last_char": word[-1], "last_syl": lb, "last_tone": lt,
-        "freq": fq.get("f", 0.0), "level": fq.get("l", 0),
+        "freq": fq_val, "level": lv,
     })
 
 # 音节表

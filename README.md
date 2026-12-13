@@ -30,15 +30,12 @@ functions/api/user.js ← 账号接口（Pages Functions）
 ## 目录
 
 ```
-data/idiom_clean.json   清洗后的 30 870 条，word + pinyin，唯一数据源（2.5 MB）
-data/idiom_freq.json    每条成语的常用度（0..9 级 + 连续分数 + CCL 实测频次）
-data/idiom_common.json  常用成语库（level>=3 的词表，机器出词优先在这里面挑）
-data/idiom_ccl.json     北大 CCL 语料库实测频次（抽样 855 条）
-build/fetch_freq.py     抓 THUOCL / SUBTLEX-CH 词频表 → data/idiom_freq_raw.json
-build/fetch_ccl.py      从北大 CCL 语料库取成语频次（串行、可断点续跑）
-build/merge_freq.py     三份证据合成 0..9 级常用度 → data/idiom_freq.json
-build/encode.py         切音节、算声调、分配编码、统计转移
-build/build_web.py      压数据 + 拼装单文件
+data/idioms.json        统一成语库（30 870 条：词条/拼音/来源/0..9常用度/常用标记/THUOCL/SUBTLEX/CCL）
+build/fetch_freq.py     抓 THUOCL / SUBTLEX-CH 词频表 → 更新 data/idioms.json
+build/fetch_ccl.py      从北大 CCL 语料库取成语频次 → 更新 data/idioms.json
+build/merge_freq.py     三份证据合成 0..9 级常用度 → 就地更新 data/idioms.json
+build/encode.py         切音节、算声调、分配编码、统计转移 → out/
+build/build_web.py      压数据 + 拼装单文件 → dist/index.html
 src/template.html       页面模板（数据以 __DATA__ 占位）
 functions/api/user.js   账号接口：GET 查局数 / POST 累加一局
 schema.sql              D1 建表语句
@@ -89,7 +86,7 @@ CREATE TABLE IF NOT EXISTS users (
 ## 重新构建
 
 ```bash
-# 平时只需要这两步：数据文件已经在仓库里
+# 平时只需要这两步：数据文件已经统一在 data/idioms.json
 python build/encode.py        # 重新编码 + 统计，生成 out/
 python build/build_web.py     # 生成 dist/index.html
 
@@ -98,19 +95,19 @@ node test/test_modes.js       # 模式测试
 node test/test_account.js     # 账号测试
 node test/regress.js          # 回归测试（锁定已修的 bug）
 node test/test_ai.js          # 策略测试（提示、去重、个性化、常用库偏好）
-node test/curve.js            # 学习曲线（九类人群 × 100 局，约 12 分钟）
-node test/curve.js --games 20 # 学习曲线快速自检（约 2 分钟）
+node test/curve.js            # 学习曲线（九类人群 × 100 局，约 3 分钟）
+node test/curve.js --games 20 # 学习曲线快速自检（约 35 秒）
 ```
 
-只有想**重建常用度数据**时才需要跑这三步（联网，且 `fetch_ccl.py` 很慢）：
+只有想**重算或重新抓取常用度数据**时才需要跑这几步：
 
 ```bash
-python build/fetch_freq.py    # 抓 THUOCL + SUBTLEX-CH → data/idiom_freq_raw.json
+python build/fetch_freq.py    # 抓 THUOCL + SUBTLEX-CH → 更新 data/idioms.json
 python build/fetch_ccl.py     # 查北大 CCL 频次（串行，约 17 条/分，可断点续跑）
-python build/merge_freq.py    # 合成 0..9 级 → data/idiom_freq.json + data/idiom_common.json
+python build/merge_freq.py    # 合成 0..9 级与 common 标记（支持仅凭 idioms.json 离线重算）
 ```
 
-只要 `data/idiom_clean.json` 与 `data/idiom_freq.json` 在，两步就能从零复现 `dist/index.html`；`out/` 是中间产物，已加入 `.gitignore`。
+只要 `data/idioms.json` 在，就能从零离线复现所有分级、`out/` 中间文件与 `dist/index.html`；`out/` 已加入 `.gitignore`（发布包中已预生成好以供直接运行测试）。
 
 ## 编码方案
 

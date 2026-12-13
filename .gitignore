@@ -1,9 +1,7 @@
 # 中间产物，可用 build/encode.py 重新生成
 out/
-
-# 词频中间产物：fetch_freq.py 的原始混合分，正式分级在 data/idiom_freq.json
-data/idiom_freq_raw.json
-data/idiom_common_raw.json
+temp/
+.wrangler/
 
 # Python
 __pycache__/
@@ -13,3 +11,4 @@ __pycache__/
 .DS_Store
 Thumbs.db
 desktop.ini
+

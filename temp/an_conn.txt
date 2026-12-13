@@ -1,8 +1,0 @@
-tier0 idioms 2244 head syls 312 tail-only(dead) syls 33 ['se', 'ce', 'kuo', 'rao', 'fou', 'gou', 'long', 'lie', 'guai', 'pen']
-   avg head per syl 7.2
-tier0-1 idioms 4081 head syls 343 tail-only(dead) syls 25 ['se', 'tuan', 'ce', 'kuo', 'rao', 'fou', 'rang', 'lie', 'pen', 'pa']
-   avg head per syl 11.9
-tier0-2 idioms 5628 head syls 358 tail-only(dead) syls 20 ['tuan', 'cuan', 'ce', 'kuo', 'ga', 'rao', 'fou', 'beng', 'rang', 'cou']
-   avg head per syl 15.7
-all idioms 30870 head syls 386 tail-only(dead) syls 5 ['ha', 'fou', 'cou', 'nou', 'niang']
-   avg head per syl 80.0

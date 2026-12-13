@@ -1,6 +1,0 @@
-n 30870
-keys Counter({('from', 'pinyin', 'word'): 30870})
-sample [{'word': '阿鼻地狱', 'pinyin': 'ā bí dì yù', 'from': 'orig'}, {'word': '阿党比周', 'pinyin': 'ē dǎng bǐ zhōu', 'from': 'orig'}, {'word': '阿党相为', 'pinyin': 'ē dǎng xiāng wéi', 'from': 'orig'}]
-from prefix top20 [('orig', 30818), ('fixed:', 52)]
-from empty 0
-len dist [(3, 92), (4, 29535), (5, 319), (6, 193), (7, 239), (8, 27), (9, 413), (10, 9), (11, 43)]
