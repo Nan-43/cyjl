@@ -36,13 +36,17 @@ export async function onRequestPost({ request, env }) {
   const name = body && body.name;
   if (!NAME_RE.test(name || '')) return json({ error: 'invalid name' }, 400);
 
+  // 客户端会把本机累计局数一起送来：离线期间打的局也能补上，
+  // 因此取 MAX(云端 + 1, 本机累计)，避免两边计数越差越远
+  const claimed = Number.isInteger(body.rounds) && body.rounds >= 0 ? body.rounds : 0;
+
   const now = new Date().toISOString();
   await env.DB
     .prepare(
-      'INSERT INTO users (name, rounds, created_at, updated_at) VALUES (?, 1, ?, ?) ' +
-      'ON CONFLICT(name) DO UPDATE SET rounds = rounds + 1, updated_at = excluded.updated_at'
+      'INSERT INTO users (name, rounds, created_at, updated_at) VALUES (?, MAX(1, ?), ?, ?) ' +
+      'ON CONFLICT(name) DO UPDATE SET rounds = MAX(users.rounds + 1, ?), updated_at = excluded.updated_at'
     )
-    .bind(name, now, now)
+    .bind(name, claimed, now, now, claimed)
     .run();
 
   const row = await env.DB

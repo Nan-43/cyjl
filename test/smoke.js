@@ -7,9 +7,10 @@ const appJs = html.match(/<script>\s*\n?([\s\S]*?)<\/script>/g)
 
 function fakeEl() {
   return { children: [], _html: '', textContent: '', hidden: false, disabled: false, value: '',
-    className: '', onclick: null, style: {}, checked: true,
+    className: '', dataset: {}, onclick: null, style: {}, checked: true,
+    classList: { add() {}, remove() {}, toggle() {} },
     appendChild(c) { this.children.push(c); }, addEventListener() {}, focus() {},
-    querySelector() { return { dataset: { mode: 'normal' } }; }, checked: true,
+    querySelector() { return { dataset: { mode: 'study' }, children: [] }; },
     set innerHTML(v) { this._html = v; }, get innerHTML() { return this._html; } };
 }
 const reg = {};
@@ -17,7 +18,7 @@ const document = {
   getElementById: id => id === 'bundle' ? { textContent: jsonText } : (reg[id] = reg[id] || fakeEl()),
   createElement: () => fakeEl(), body: { scrollHeight: 0 },
 };
-const ctx = { document, window: { scrollTo() {} }, console, setTimeout, JSON, Math, Object, Int32Array, isNaN };
+const ctx = { document, window: { scrollTo() {} }, console, setTimeout, clearTimeout, JSON, Math, Object, Int32Array, isNaN };
 vm.createContext(ctx);
 vm.runInContext(appJs, ctx);
 

@@ -1,0 +1,17 @@
+sb=0（新玩家）
+  rounds=  0  easy 0.991  commonOut 0.753  出词常用度 0.791
+  rounds= 50  easy 0.990  commonOut 0.743  出词常用度 0.805
+  rounds=100  easy 0.983  commonOut 0.708  出词常用度 0.800
+  rounds=150  easy 0.984  commonOut 0.731  出词常用度 0.803
+  rounds=200  easy 0.983  commonOut 0.725  出词常用度 0.793
+  rounds=300  easy 0.957  commonOut 0.691  出词常用度 0.790
+  rounds=400  easy 0.964  commonOut 0.665  出词常用度 0.790
+  rounds=600  easy 0.957  commonOut 0.666  出词常用度 0.790
+sb=-1（新手，平均 30 轮）
+  rounds=  0  easy 0.991  commonOut 0.761  出词常用度 0.788
+  rounds=150  easy 0.978  commonOut 0.697  出词常用度 0.805
+  rounds=300  easy 0.958  commonOut 0.685  出词常用度 0.805
+sb=+1（老手，平均 300 轮）
+  rounds=  0  easy 0.991  commonOut 0.773  出词常用度 0.765
+  rounds=150  easy 0.957  commonOut 0.705  出词常用度 0.782
+  rounds=300  easy 0.964  commonOut 0.708  出词常用度 0.781

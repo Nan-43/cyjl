@@ -1,0 +1,5 @@
+29440 | 枝附叶从 | zhī fù yè cóng | orig | len=4
+29441 | 枝附叶连 | zhī fù yè lián | orig | len=4
+29442 | 枝附叶著 | zhī fù yè zhuó | fixed:枝附叶著 | len=4
+29443 | 枝附叶着 | zhī fù yè zhuó | fixed:枝附叶着 | len=4
+29444 | 枝附影从 | zhī fù yǐng cóng | orig | len=4

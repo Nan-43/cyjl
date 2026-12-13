@@ -63,6 +63,7 @@
           border:1px solid var(--line);font-size:13px;color:#5b5346}
   .status b{color:var(--ink);font-weight:600}
   .status .num{font-variant-numeric:tabular-nums;font-weight:700;color:var(--ink2)}
+  .status .pf{display:block;margin-top:2px;color:var(--muted);font-size:11.5px}
 
   .bar{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.97);
        border-top:1px solid var(--line);backdrop-filter:blur(8px);
@@ -154,16 +155,25 @@ var DB = (function () {
     starts[i] = ALPHA.indexOf(B.a.charAt(p)) * 64 + ALPHA.indexOf(B.a.charAt(p + 1));
     ends[i]   = ALPHA.indexOf(B.b.charAt(p)) * 64 + ALPHA.indexOf(B.b.charAt(p + 1));
   }
-  var byStart = {}, byEnd = {}, word2id = Object.create(null), cf = Object.create(null);
+  var byStart = {}, word2id = Object.create(null), cf = Object.create(null);
   for (i = 0; i < n; i++) {
     var s = starts[i] >> 3, e = ends[i] >> 3, w = words[i];
     (byStart[s] || (byStart[s] = [])).push(i);
-    (byEnd[e] || (byEnd[e] = [])).push(i);
     word2id[w] = i;
     var plain = w.replace(/[^\u4e00-\u9fff]/g, '');
     if (plain !== w && word2id[plain] === undefined) word2id[plain] = i;
     for (var c = 0; c < w.length; c++) cf[w.charAt(c)] = (cf[w.charAt(c)] || 0) + 1;
   }
+  // 熟悉度 0..9（来自 THUOCL / SUBTLEX 词频，0 = 两张表都没查到 = 生僻）
+  var level = new Int8Array(n);
+  for (i = 0; i < n; i++) level[i] = ALPHA.indexOf(B.l.charAt(i));
+  // 每个音节开头有多少条「常用」成语（level>=3）——机器出词的主要依据
+  var COMMON_LEVEL = 3;
+  var commonAt = new Int32Array(B.s.length), commonMax = 1;
+  for (i = 0; i < n; i++) {
+    if (level[i] >= COMMON_LEVEL) commonAt[starts[i] >> 3]++;
+  }
+  for (i = 0; i < commonAt.length; i++) if (commonAt[i] > commonMax) commonMax = commonAt[i];
   var trans = {}, transTot = {};
   for (i = 0; i < n; i++) {
     var h = starts[i] >> 3, t = ends[i] >> 3;
@@ -172,7 +182,8 @@ var DB = (function () {
     transTot[h] = (transTot[h] || 0) + 1;
   }
   return { words: words, n: n, starts: starts, ends: ends, syls: B.s, cf: cf,
-           byStart: byStart, byEnd: byEnd, word2id: word2id, trans: trans, transTot: transTot };
+           level: level, commonAt: commonAt, commonMax: commonMax,
+           byStart: byStart, word2id: word2id, trans: trans, transTot: transTot };
 })();
 
 function sylOf(code) { return DB.syls[code >> 3]; }
@@ -181,10 +192,10 @@ function toneOf(code) { return code & 7; }
 var TONE_MARKS = { a:'āáǎà', o:'ōóǒò', e:'ēéěè', i:'īíǐì', u:'ūúǔù', 'ü':'ǖǘǚǜ' };
 function toneMark(syl, tone) {
   var s = syl.replace(/v/g, 'ü');
-  if (tone < 1 || tone > 4) return s;
+  if (tone < 1 || tone > 4) return s;        // 轻声（第 5 声）没有固定调值，不标调号
   var i = -1, v = '';
   if (s.indexOf('iu') >= 0) { i = s.indexOf('iu') + 1; v = 'u'; }
-  else if (s.indexOf('ui') >= 0) { i = s.indexOf('ui'); v = 'i'; }
+  else if (s.indexOf('ui') >= 0) { i = s.indexOf('ui') + 1; v = 'i'; }
   else {
     var order = ['a', 'o', 'e', 'ü', 'i', 'u'];
     for (var k = 0; k < order.length; k++) {
@@ -233,12 +244,14 @@ async function cloudGet(name) {
     return (j && typeof j.rounds === 'number') ? j : null;
   } catch (e) { return null; }
 }
-async function cloudInc(name) {
+// POST 带上本机累计局数，服务端取 MAX(云端+1, 本机) 合并，
+// 这样离线打了几局再上线不会把云端计数甩在后面
+async function cloudInc(name, rounds) {
   try {
     var r = await fetch('/api/user', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: name })
+      body: JSON.stringify({ name: name, rounds: rounds })
     });
     if (!r.ok) return null;
     var j = await r.json();
@@ -255,29 +268,39 @@ function paintAcct(extra) {
   c.style.color = acct.cloud === false ? '#b07a4a' : '';
 }
 
+function saveLocal(name, rounds) {
+  try { localStorage.setItem(LS_ROUND + name, String(rounds)); } catch (e) {}
+}
+
 async function initAcct() {
   acct.name = loadName();
   acct.rounds = localRounds(acct.name);
+  loadProfile(acct.name);                     // 画像跟着账号走
+  loadReplies(acct.name);
   paintAcct('');
-  var j = await cloudGet(acct.name);
+  var name = acct.name;
+  var j = await cloudGet(name);
+  if (acct.name !== name) return;            // 期间切过账号，结果作废
   if (j) {
     acct.cloud = true;
     acct.rounds = Math.max(j.rounds, acct.rounds);
-    try { localStorage.setItem(LS_ROUND + acct.name, String(acct.rounds)); } catch (e) {}
+    saveLocal(name, acct.rounds);
   } else {
     acct.cloud = false;
   }
   paintAcct('');
 }
 
-async function recordRound(winner) {
-  acct.rounds = bumpLocal(acct.name);
+async function recordRound() {
+  var name = acct.name;
+  acct.rounds = bumpLocal(name);
   paintAcct('同步中…');
-  var j = await cloudInc(acct.name);
+  var j = await cloudInc(name, acct.rounds);
+  if (acct.name !== name) return;            // 期间切过账号，别把结果写到别人头上
   if (j) {
     acct.cloud = true;
     acct.rounds = Math.max(j.rounds, acct.rounds);
-    try { localStorage.setItem(LS_ROUND + acct.name, String(acct.rounds)); } catch (e) {}
+    saveLocal(name, acct.rounds);
     paintAcct('已记入云端');
   } else {
     acct.cloud = false;
@@ -286,13 +309,17 @@ async function recordRound(winner) {
 }
 
 function setAccount(name) {
+  if (acct.name && name !== acct.name) { saveProfile(true); saveReplies(); }  // 换人前把上个人的存好
   acct.name = name;
   try { localStorage.setItem(LS_USER, name); } catch (e) {}
   acct.rounds = localRounds(name);
   acct.cloud = null;
+  loadProfile(name);                          // 换人 = 换画像，别把上个人的习惯带过来
+  loadReplies(name);
   paintAcct('');
   cloudGet(name).then(function (j) {
-    if (j) { acct.cloud = true; acct.rounds = Math.max(j.rounds, acct.rounds); }
+    if (acct.name !== name) return;
+    if (j) { acct.cloud = true; acct.rounds = Math.max(j.rounds, acct.rounds); saveLocal(name, acct.rounds); }
     else { acct.cloud = false; }
     paintAcct('');
   });
@@ -304,11 +331,16 @@ function newGame() {
   for (var s in DB.byStart) rem[s] = DB.byStart[s].length;
   return { used: Object.create(null), rem: rem, sylUsed: new Int32Array(DB.syls.length),
            last: -1, rounds: 0, over: false, mode: 'study', allowTone: true,
-           recent: [], showHint: true, finished: false };
+           recent: [], showHint: false, finished: false, faced: -1 };
 }
 var G = newGame();
 
-function needTone() { return G.allowTone ? 0 : toneOf(DB.ends[G.last]); }
+// 轻声（第 5 声）本身没有固定调值，严格模式下也不设限制，否则「只接第 5 声」几乎无解
+function needTone() {
+  if (G.allowTone) return 0;
+  var t = toneOf(DB.ends[G.last]);
+  return t === 5 ? 0 : t;
+}
 function cands(sylId, tone) {
   var list = DB.byStart[sylId] || [], out = [];
   for (var i = 0; i < list.length; i++) {
@@ -320,7 +352,7 @@ function cands(sylId, tone) {
   return out;
 }
 
-var LOG_MAX = Math.log(1 + 1400), LOG_CF = Math.log(1 + 3000);
+var LOG_MAX = Math.log(1 + 1400), LOG_CF = Math.log(1 + 3000), LOG_CNT = Math.log(1 + 25);
 
 function minOut(sylId) {
   var list = DB.byStart[sylId];
@@ -333,7 +365,13 @@ function minOut(sylId) {
   return m === Infinity ? 0 : m;
 }
 
-function commonness(id) {
+/* 常用度 0..1：真实词频（THUOCL 新闻语料 + SUBTLEX 字幕语料）折算的熟悉度等级。
+   等级 1..9 → 0.30..1.00，且一定高于任何等级 0（生僻）的词；
+   等级 0（两张词频表都查不到）用字频给个粗排，压在 0.23 以下。
+   这样「常用库里的词」永远排在「冷门词」前面，而冷门词之间仍有次序。 */
+function isCommon(id) { return DB.level[id] >= 3; }   // 与 build/fetch_freq.py 一致
+
+function charScore(id) {
   var w = DB.words[id], mn = 9, sum = 0;
   for (var k = 0; k < w.length; k++) {
     var f = Math.log(1 + (DB.cf[w.charAt(k)] || 0));
@@ -343,22 +381,186 @@ function commonness(id) {
   return 0.7 * (mn / LOG_CF) + 0.3 * (sum / w.length / LOG_CF);
 }
 
+function commonness(id) {
+  var L = DB.level[id];
+  if (L > 0) return 0.30 + 0.70 * (L / 9);
+  return 0.28 * charScore(id);          // 生僻词：只做粗排，不越过常用库
+}
+
+/* 这个音开头有多少条常用成语（0..1）。机器出词的落点如果几乎没有常用出口，
+   玩家就算认识字也接不上——这是「冷门」比「生僻」更伤人的地方。 */
+function commonOut(sylId) {
+  var c = DB.commonAt[sylId] || 0;
+  if (c <= 0) return 0;
+  return Math.log(1 + c) / Math.log(1 + DB.commonMax);
+}
+
 function natural(id, head) {
   var row = DB.trans[head] || {}, tot = DB.transTot[head] || 0;
   var p = tot ? (row[DB.ends[id] >> 3] || 0) / tot : 0;
   return Math.min(0, Math.log(p + 1e-9)) / 3;
 }
 
-/* 学习模式：目标是让链子接得下去 */
+/* 出口有多「好接」：这个音开头的成语里最眼熟的那条有多常见。
+   谁都会的词越多，这一手就越不容易把人卡死——不依赖玩家画像，冷启动也有效。
+   只跟静态词库有关，算一次缓存起来（每手要为几十个候选各算一次）。 */
+var easyCache = null;
+function easyOut(sylId) {
+  if (!easyCache) easyCache = new Float64Array(DB.syls.length);
+  var c = easyCache[sylId];
+  if (c > 0) return c;
+  var list = DB.byStart[sylId], m = 0;
+  if (list) {
+    for (var i = 0; i < list.length; i++) {
+      var v = commonness(list[i]);
+      if (v > m) m = v;
+    }
+  }
+  easyCache[sylId] = m > 0 ? m : 1e-9;     // 存正数，0 留给「还没算过」
+  return m;
+}
+
+/* ---------------- 玩家画像（按账号） ----------------
+   两路证据：
+   1) 接得上/接不上某个音的频次（ok/bad）——反映这个音对他有多难；
+   2) 他亲手打出过的词（kn，按开头音节归档）——直接反映他的词汇储备。
+   机器挑尾音时优先留在「他自己用过、而且还没用光」的音上，
+   这样链子不是靠机器硬撑，而是靠他真会的东西撑下去。 */
+var PF_KEY = 'cyjl.pf.';
+var KN_CAP = 12;                     // 每个音节最多记 12 个词，防止 localStorage 膨胀
+
+function newProfile() {
+  return { ok: Object.create(null), bad: Object.create(null),
+           kn: Object.create(null), games: 0, sum: 0, best: 0 };
+}
+var PF = newProfile();
+
+function loadProfile(name) {
+  PF = newProfile();
+  if (!name) return PF;
+  try {
+    var raw = localStorage.getItem(PF_KEY + name);
+    if (!raw) return PF;
+    var o = JSON.parse(raw);
+    if (!o || typeof o !== 'object') return PF;
+    var p = newProfile();
+    if (o.ok && typeof o.ok === 'object') for (var k in o.ok) p.ok[k] = +o.ok[k] || 0;
+    if (o.bad && typeof o.bad === 'object') for (var k2 in o.bad) p.bad[k2] = +o.bad[k2] || 0;
+    if (o.kn && typeof o.kn === 'object') {
+      for (var k3 in o.kn) {
+        var h = +k3.slice(1), arr = o.kn[k3], keep = [];
+        if (!Array.isArray(arr)) continue;
+        for (var i = 0; i < arr.length && keep.length < KN_CAP; i++) {
+          var id = arr[i];
+          // 词库换过版本就丢掉对不上的旧 id
+          if (typeof id === 'number' && id >= 0 && id < DB.n
+              && (DB.starts[id] >> 3) === h) keep.push(id);
+        }
+        if (keep.length) p.kn['s' + h] = keep;
+      }
+    }
+    p.games = Math.max(0, o.games | 0);
+    p.sum = Math.max(0, +o.sum || 0);
+    p.best = Math.max(0, o.best | 0);
+    PF = p;
+  } catch (e) { PF = newProfile(); }
+  return PF;
+}
+
+function saveProfile(force) {
+  if (!acct.name) return;
+  // 每手都 JSON.stringify 整份画像太费，800ms 内合并成一次；收局时强制落盘
+  var now = Date.now();
+  if (!force && now - pfSaved < 800) return;
+  pfSaved = now;
+  try { localStorage.setItem(PF_KEY + acct.name, JSON.stringify(PF)); } catch (e) {}
+}
+var pfSaved = 0;
+
+/* 他打出了 id 这个词：说明他认识「以这个音开头」的一个词 */
+function noteKnown(id) {
+  var h = DB.starts[id] >> 3, k = 's' + h;
+  var arr = PF.kn[k] || (PF.kn[k] = []);
+  if (arr.indexOf(id) < 0) {
+    if (arr.length >= KN_CAP) arr.shift();
+    arr.push(id);
+  }
+  saveProfile();
+}
+
+/* w>0：接上了（用提示的算半份）；w<0：没接上或中途放弃，绝对值是证据强度 */
+function noteAnswer(tail, w) {
+  if (tail < 0) return;
+  var k = 's' + tail;
+  if (w > 0) PF.ok[k] = (PF.ok[k] || 0) + w;
+  else PF.bad[k] = (PF.bad[k] || 0) - w;
+  saveProfile();
+}
+
+/* 这个尾音上他的历史成功率，[-0.65, 1.35]，没数据时 0 */
+function playerFit(tail) {
+  var k = 's' + tail, ok = PF.ok[k] || 0, bad = PF.bad[k] || 0;
+  if (ok + bad === 0) return 0;
+  var rate = (ok + 1) / (ok + bad + 2);
+  return 2 * rate - 1 + 0.35 * Math.min(1, ok / 2);
+}
+
+/* 他以前用过、且本局还没用掉的词里，有没有以这个音开头的 */
+function pfKnows(tail) {
+  var arr = PF.kn['s' + tail];
+  if (!arr) return 0;
+  for (var i = 0; i < arr.length; i++) if (!G.used[arr[i]]) return 1;
+  return 0;
+}
+
+/* 水平：-1 新手（链子短）… 0 未知 … +1 老手（链子长）
+   注意标定尺度：一局真打起来是几十到上百轮，早期版本按 (avg-14)/16 归一，
+   平均 30 轮以上就顶到 +1，等于「人人都是老手」——自适应退化成常数，
+   而且老手反而拿到最少的帮助，学得越多越难，成长曲线被自己抹平。
+   现在按实际尺度标定：100 轮为中性，300 轮才算满级老手。 */
+function skillBias() {
+  if (!PF.games) return 0;
+  var avg = PF.sum / PF.games;
+  return Math.max(-1, Math.min(1, (avg - 100) / 200));
+}
+
+function pfFinish(rounds) {
+  if (rounds <= 0) return;
+  PF.games++;
+  PF.sum += rounds;
+  if (rounds > PF.best) PF.best = rounds;
+  saveProfile(true);                 // 一局结束，强制落盘
+}
+
+/* 学习模式：目标是让链子接得下去——而且要是「这个人」接得下去。
+   出词顺序上，常用成语库优先：先保证「他自己认识的词」够用，再谈难度爬升。
+   难度分两段：前 25 轮只帮忙（把链子留在常用词、常用出口上），
+   之后逐渐施压（往他不熟的地方走），否则「永远接得上」会让一局没有终点。 */
 function scoreStudy(id, head, prevTone) {
   var tail = DB.ends[id] >> 3, r = G.rem[tail];
-  var v = 2.0 * Math.log(1 + r) / LOG_MAX
-        + 1.2 * Math.log(1 + minOut(tail)) / LOG_MAX
-        + 0.5 * (natural(id, head) + 1)
-        + 1.5 * commonness(id);
+  var sb = skillBias();                        // -1 新手 … +1 老手
+  var ramp = 1 / (1 + G.rounds / 40);          // 帮助权重：第 0 轮 1.0，第 40 轮 0.5
+  // 压力（往他不熟的地方走）什么时候开始、能压多重。
+  // 起点随水平后移：新手第 25 轮就开始加压，老手留到第 65 轮——
+  // 强的人本来还能在常用词里继续学，过早加压只是把他赶进生僻区。
+  // 上限 0.5：不封顶的话后期会把「他会的词」全压掉，一局永远长不了，学习成果反而看不见。
+  var onset = 25 + 20 * (sb + 1);
+  var press = Math.min(0.5, Math.max(0, (G.rounds - onset) / 50));
+  var easy = easyOut(tail), knows = pfKnows(tail);
+  var cw = commonness(id), ctail = commonOut(tail);
+  var relax = 1 / (1 + 0.7 * press);            // 施压时放宽「只挑常用词」的偏好
+  var v = 1.0 * Math.log(1 + r) / LOG_MAX
+        + (1.6 - 0.45 * sb) * ramp * easy     // 新手更看重「出口里有常见词」
+        + 2.2 * ramp * ctail * relax          // 出口本身有多少常用成语可接
+        + (1.1 - 0.25 * sb) * ramp * playerFit(tail)
+        + 1.5 * ramp * knows                  // 他真会的一个词就在这条出口上
+        - press * (1.4 * easy + 0.6 * knows)  // 后期反过来往他不熟的地方走（别把刚学会的压回去）
+        + (2.6 - 0.9 * sb) * cw * relax       // 出词本身要多常用（这一项权重最大）
+        + 0.4 * (natural(id, head) + 1)
+        + 0.6 * Math.log(1 + minOut(tail)) / LOG_MAX;
   if ((DB.starts[id] & 7) === prevTone) v += 0.15;
-  if (tail === head) v -= 1.0;
-  if (G.recent.indexOf(tail) >= 0) v -= 0.45;
+  if (tail === head) v -= 1.2;
+  if (G.recent.indexOf(tail) >= 0) v -= 0.5;
   v -= 0.35 * Math.log(1 + (G.sylUsed[tail] || 0));
   return v;
 }
@@ -376,14 +578,60 @@ function scoreBattle(id, head, prevTone) {
   return v;
 }
 
+/* 每个音最近给过的回应：同一个开局词不会永远得到同一个答案 */
+var RP_KEY = 'cyjl.rep.';
+var RP_KEEP = 3;
+var RP = Object.create(null);        // head -> [id, id, ...] 最近的在前
+
+function loadReplies(name) {
+  RP = Object.create(null);
+  if (!name) return;
+  try {
+    var raw = localStorage.getItem(RP_KEY + name);
+    if (!raw) return;
+    var o = JSON.parse(raw);
+    if (!o || typeof o !== 'object') return;
+    for (var k in o) {
+      if (!Array.isArray(o[k])) continue;
+      var h = +k.slice(1), list = [];
+      for (var i = 0; i < o[k].length && list.length < RP_KEEP; i++) {
+        var id = o[k][i];
+        if (typeof id === 'number' && id >= 0 && id < DB.n
+            && (DB.starts[id] >> 3) === h) list.push(id);   // 词库变了就丢弃旧记录
+      }
+      if (list.length) RP['s' + h] = list;
+    }
+  } catch (e) { RP = Object.create(null); }
+}
+
+function saveReplies() {
+  if (!acct.name) return;
+  try { localStorage.setItem(RP_KEY + acct.name, JSON.stringify(RP)); } catch (e) {}
+}
+
+function noteReply(head, id) {
+  var k = 's' + head, list = RP[k] || (RP[k] = []);
+  list.unshift(id);
+  while (list.length > RP_KEEP) list.pop();
+  saveReplies();
+}
+
 function choose(head, prevTone) {
   var pool = cands(head, G.allowTone ? 0 : prevTone);
+  if (!pool.length) return -1;
   var f = G.mode === 'battle' ? scoreBattle : scoreStudy;
+  var seen = RP['s' + head] || [];
+  var fresh = [];
+  for (var i = 0; i < pool.length; i++) if (seen.indexOf(pool[i]) < 0) fresh.push(pool[i]);
+  var use = fresh.length ? fresh : pool;       // 还有没给过的回应，就不重复
   var best = -1, bv = -Infinity;
-  for (var i = 0; i < pool.length; i++) {
-    var v = f(pool[i], head, prevTone);
-    if (v > bv) { bv = v; best = pool[i]; }
+  for (var j = 0; j < use.length; j++) {
+    var v = f(use[j], head, prevTone);
+    // 同分附近随机挑，避免每次都是同一个「最优解」
+    v += 0.45 * (Math.random() - 0.5);
+    if (v > bv) { bv = v; best = use[j]; }
   }
+  noteReply(head, best);
   return best;
 }
 
@@ -398,13 +646,21 @@ function makeOptions(head, prevTone) {
   }
   var scored = order.map(function (t) {
     return { t: t, ids: groups[t],
+             // 出口够宽的先排前面：候选的意义就是「点了还能接着玩」
+             wide: G.rem[t] >= 30 ? 0 : 1,
+             // 有没有常用成语可接：没有的话玩家认识字也接不上
+             dead: (DB.commonAt[t] || 0) > 0 ? 0 : 1,
              q: 1.4 * Math.log(1 + G.rem[t]) + 1.0 * Math.log(1 + minOut(t))
+                + 0.9 * easyOut(t) + 0.8 * playerFit(t) + 1.2 * pfKnows(t)
+                + 2.4 * commonOut(t)
                 - 0.5 * Math.log(1 + (G.sylUsed[t] || 0)),
              self: t === head ? 1 : 0,
              hot: G.recent.indexOf(t) >= 0 ? 1 : 0 };
   });
   scored.sort(function (a, b) {
     if (a.self !== b.self) return a.self - b.self;
+    if (a.dead !== b.dead) return a.dead - b.dead;     // 有常用出口的排前面
+    if (a.wide !== b.wide) return a.wide - b.wide;
     if (a.hot !== b.hot) return a.hot - b.hot;
     return b.q - a.q;
   });
@@ -412,8 +668,10 @@ function makeOptions(head, prevTone) {
   for (var g = 0; g < scored.length && out.length < 4; g++) {
     var ids = scored[g].ids, best = ids[0], bv = -Infinity;
     for (var j = 0; j < ids.length; j++) {
-      var v = 1.6 * commonness(ids[j])
+      var v = 3.2 * commonness(ids[j])                       // 候选本身也要是常用成语
             + 0.8 * (natural(ids[j], head) + 1)
+            + 0.6 * easyOut(DB.ends[ids[j]] >> 3)            // 下一手也留得下
+            + 1.2 * commonOut(DB.ends[ids[j]] >> 3)
             + (((DB.starts[ids[j]] & 7) === prevTone) ? 0.1 : 0);
       if (v > bv) { bv = v; best = ids[j]; }
     }
@@ -490,24 +748,35 @@ function renderStatus() {
     return;
   }
   var head = DB.ends[G.last] >> 3;
+  G.faced = head;                     // 记下这一手要求他接的音，用于更新画像
   var pool = cands(head, needTone());
-  var toneTxt = G.allowTone ? '' : '（只接第 ' + toneOf(DB.ends[G.last]) + ' 声）';
+  var toneTxt = G.allowTone ? '' : (toneOf(DB.ends[G.last]) === 5
+    ? '（轻声不限调）' : '（只接第 ' + toneOf(DB.ends[G.last]) + ' 声）');
   setStatus('轮到你了：接「<b>' + esc(DB.words[G.last].slice(-1)) + '</b>」' +
-    say(DB.ends[G.last]) + toneTxt + '，还剩 <span class="num">' + pool.length + '</span> 条可用。');
+    say(DB.ends[G.last]) + toneTxt + '，还剩 <span class="num">' + pool.length + '</span> 条可用。' +
+    pfLine());
 }
 
-function resetGame(counts) {
+/* 画像有数据时，在状态栏给他看一句自己的水平，让「个性化」是可见的 */
+function pfLine() {
+  if (!PF.games) return '';
+  var avg = (PF.sum / PF.games).toFixed(1);
+  return ' <span class="pf">你的平均 ' + avg + ' 轮 · 最好 ' + PF.best + ' 轮</span>';
+}
+
+function resetGame() {
+  cancelBot();                      // 丢掉上一手排队的机器回合，避免空盘落子
   // 上一局如果接过至少一手还没结束，也算完成一局
   if (!G.over && G.rounds > 0) {
     G.finished = true;
-    recordRound('abandon');
+    finishRound();
   }
   var mode = $('seg').querySelector('.on').dataset.mode;
   var allow = $('opt-tone').checked;
   G = newGame();
   G.mode = mode;
   G.allowTone = allow;
-  G.showHint = (mode === 'study');
+  G.showHint = false;               // 提示默认关闭（两个模式一致）
   chainEl.innerHTML = '';
   msg('');
   inpEl.value = '';
@@ -519,6 +788,18 @@ function resetGame(counts) {
   inpEl.focus();
 }
 
+/* 一局收尾：记局数、记画像。中途点「新一轮」也算一局。 */
+function finishRound() {
+  recordRound();
+  // 没接上就离开：只有「本来有词可接」才算他的问题，
+  // 撞上词库里本来就没有出口的音（谁也没法接）不能记到他头上
+  if (G.mode !== 'battle' && G.faced >= 0 && cands(G.faced, needTone()).length) {
+    noteAnswer(G.faced, -1);
+  }
+  G.faced = -1;
+  pfFinish(G.rounds);          // 强制落盘，把上面这条失败记录一起写进去
+}
+
 function endGame(text, winner) {
   G.over = true;
   G.winner = winner || '';
@@ -528,7 +809,7 @@ function endGame(text, winner) {
   setStatus(text);
   if (!G.finished && G.rounds > 0) {
     G.finished = true;
-    recordRound(winner);
+    finishRound();
   }
 }
 
@@ -550,15 +831,26 @@ function play(id, who) {
   bubble(who, id, (G.rounds > 1 && (DB.starts[id] & 7) === prevTone) ? '同调' : '');
 }
 
+var botTimer = 0;
+function cancelBot() {
+  if (botTimer) { clearTimeout(botTimer); botTimer = 0; }
+}
+function scheduleBot() {
+  cancelBot();
+  botTimer = setTimeout(function () { botTimer = 0; botTurn(); }, 220);
+}
+
 function pick(id) {
   if (G.over) return;
+  if (G.mode !== 'battle') noteAnswer(G.faced, 0.5);   // 用了提示才算半份本事
+  G.faced = -1;
   play(id, 'user');
   hintPanel.hidden = true;
-  setTimeout(botTurn, 220);
+  scheduleBot();
 }
 
 function botTurn() {
-  if (G.over) return;
+  if (G.over || G.last < 0) return;
   var head = DB.ends[G.last] >> 3, prevTone = toneOf(DB.ends[G.last]);
   var id = choose(head, prevTone);
   if (id < 0) {
@@ -569,7 +861,8 @@ function botTurn() {
     return;
   }
   play(id, 'bot');
-  if (!cands(DB.ends[G.last] >> 3, needTone()).length) {
+  G.faced = DB.ends[G.last] >> 3;   // 这一手要接的音，结束时要记到他头上
+  if (!cands(G.faced, needTone()).length) {
     endGame('<b>你接不上了，这局我赢。</b>共接 ' + G.rounds + ' 轮。点「新一轮」再来。', 'bot');
     return;
   }
@@ -587,12 +880,15 @@ function userPlay(word) {
       msg('接不上：「' + word + '」读 ' + say(DB.starts[id]) + ' 开头，要接的是 ' + say(DB.ends[G.last]) + '。');
       return false;
     }
-    if (!G.allowTone && (DB.starts[id] & 7) !== tone) {
+    if (!G.allowTone && tone !== 5 && (DB.starts[id] & 7) !== tone) {
       msg('当前不允许改调：「' + word + '」是第 ' + (DB.starts[id] & 7) + ' 声，要接的是第 ' + tone + ' 声。');
       return false;
     }
   }
   msg('');
+  noteKnown(id);                       // 不管什么模式，打出来的词都算他的词汇储备
+  if (G.mode !== 'battle') noteAnswer(G.faced, 1);   // 学习模式：自己打出来算满份证据
+  G.faced = -1;
   play(id, 'user');
   return true;
 }
@@ -604,7 +900,7 @@ function submit() {
   inpEl.value = '';
   if (!userPlay(raw)) return;
   hintPanel.hidden = true;
-  setTimeout(botTurn, 220);
+  scheduleBot();
 }
 
 function init() {
@@ -612,7 +908,7 @@ function init() {
   inpEl = $('inp'); hintEl = $('btn-hint'); hintPanel = $('hintpanel');
 
   $('send').onclick = submit;
-  $('btn-new').onclick = function () { resetGame(true); };
+  $('btn-new').onclick = function () { resetGame(); };
   $('btn-giveup').onclick = giveUp;
   $('btn-hint').onclick = function () {
     G.showHint = !G.showHint;
@@ -630,8 +926,7 @@ function init() {
     Array.prototype.forEach.call(this.children, function (b) { b.classList.remove('on'); });
     btn.classList.add('on');
     G.mode = btn.dataset.mode;
-    G.showHint = (G.mode === 'study');
-    hintEl.classList.toggle('on', G.showHint);
+    hintEl.classList.toggle('on', G.showHint);   // 切模式不动提示开关，保留用户的选择
     msg('');
     renderStatus();
     renderHints();

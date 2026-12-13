@@ -1,0 +1,8 @@
+rows 30870
+tier counts 0/1/2/3 [2244, 1837, 1547, 25242]
+syllables total 386 with >=1 common(0/1) 343
+syl with >=1 common 343
+syl with >=2 common 307
+syl with >=3 common 266
+syl with >=5 common 222
+worst 15 by common count [('a', 0), ('pa', 0), ('beng', 0), ('ca', 0), ('ce', 0), ('chao', 0), ('chuai', 0), ('cuan', 0), ('dun', 0), ('fo', 0), ('ga', 0), ('ken', 0), ('kun', 0), ('kuo', 0), ('lie', 0)]

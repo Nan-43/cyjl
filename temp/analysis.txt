@@ -1,0 +1,9 @@
+n=30870 syls=392 code_range=1..3133
+zero_out_syllables=6 ['cou', 'fou', 'ha', 'niang', 'nou', 'yie']
+exit>=30: 254/392  avg_exit=78.8
+top heads=[('yi', 1358), ('bu', 638), ('shi', 570), ('wu', 526), ('ji', 493)]
+avg_branch=45.3 max=262
+tone_dist=[(1, 8993), (2, 8209), (3, 5134), (4, 8478), (5, 56)]
+punct_words=0
+len_dist=[(3, 92), (4, 29535), (5, 319), (6, 256), (7, 181), (8, 428), (9, 16), (10, 43)]
+syllables with exit<30: 132

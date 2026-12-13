@@ -21,17 +21,20 @@ syl_rows = sorted(csv.DictReader(open(os.path.join(OUT, "syllables.csv"), encodi
                   key=lambda x: int(x["id"]))
 syls = [s["syllable"] for s in syl_rows]
 
-words, a, b = [], [], []
+words, a, b, lv = [], [], [], []
 for r in rows:
     words.append(r["word"])
     a.append(enc(int(r["first_code"])))
     b.append(enc(int(r["last_code"])))
+    # 熟悉度 0..9，一位字符就够（0 = 两张词频表都没查到）
+    lv.append(ALPHA[int(r.get("level") or 0)])
 
 data = {
     "s": syls,
     "w": "\u0001".join(words),
     "a": "".join(a),
     "b": "".join(b),
+    "l": "".join(lv),
 }
 blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 

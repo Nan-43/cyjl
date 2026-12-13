@@ -1,0 +1,4874 @@
+[
+ {
+  "word": "半途而废",
+  "py": "bàn tú ér fèi",
+  "code": "T1",
+  "level": "最常用",
+  "range": "≥1000 次"
+ },
+ {
+  "word": "不计其数",
+  "py": "bù jì qí shù",
+  "code": "T1",
+  "level": "最常用",
+  "range": "≥1000 次"
+ },
+ {
+  "word": "不可思议",
+  "py": "bù kě sī yì",
+  "code": "T1",
+  "level": "最常用",
+  "range": "≥1000 次"
+ },
+ {
+  "word": "不约而同",
+  "py": "bù yuē ér tóng",
+  "code": "T1",
+  "level": "最常用",
+  "range": "≥1000 次"
+ },
+ {
+  "word": "不遗余力",
+  "py": "bù yí yú lì",
+  "code": "T1",
+  "level": "最常用",
+  "range": "≥1000 次"
+ },
+ {
+  "word": "不由自主",
+  "py": "bù yóu zì zhǔ",
+  "code": "T1",
+  "level": "最常用",
+  "range": "≥1000 次"
+ },
+ {
+  "word": "不折不扣",
+  "py": "bù zhé bù kòu",
+  "code": "T1",
+  "level": "最常用",
+  "range": "≥1000 次"
+ },
+ {
+  "word": "不知不觉",
+  "py": "bù zhī bù jué",
+  "code": "T1",
+  "level": "最常用",
+  "range": "≥1000 次"
+ },
+ {
+  "word": "不知所措",
+  "py": "bù zhī suǒ cuò",
+  "code": "T1",
+  "level": "最常用",
+  "range": "≥1000 次"
+ },
+ {
+  "word": "不择手段",
+  "py": "bù zé shǒu duàn",
+  "code": "T1",
+  "level": "最常用",
+  "range": "≥1000 次"
+ },
+ {
+  "word": "川流不息",
+  "py": "chuān liú bù xī",
+  "code": "T1",
+  "level": "最常用",
+  "range": "≥1000 次"
+ },
+ {
+  "word": "成千上万",
+  "py": "chéng qiān shàng wàn",
+  "code": "T1",
+  "level": "最常用",
+  "range": "≥1000 次"
+ },
+ {
+  "word": "出人意料",
+  "py": "chū rén yì liào",
+  "code": "T1",
+  "level": "最常用",
+  "range": "≥1000 次"
+ },
+ {
+  "word": "大惊小怪",
+  "py": "dà jīng xiǎo guài",
+  "code": "T1",
+  "level": "最常用",
+  "range": "≥1000 次"
+ },
+ {
+  "word": "大显身手",
+  "py": "dà xiǎn shēn shǒu",
+  "code": "T1",
+  "level": "最常用",
+  "range": "≥1000 次"
+ },
+ {
+  "word": "废寝忘食",
+  "py": "fèi qǐn wàng shí",
+  "code": "T1",
+  "level": "最常用",
+  "range": "≥1000 次"
+ },
+ {
+  "word": "丰富多彩",
+  "py": "fēng fù duō cǎi",
+  "code": "T1",
+  "level": "最常用",
+  "range": "≥1000 次"
+ },
+ {
+  "word": "各抒己见",
+  "py": "gè shū jǐ jiàn",
+  "code": "T1",
+  "level": "最常用",
+  "range": "≥1000 次"
+ },
+ {
+  "word": "活蹦乱跳",
+  "py": "huó bèng luàn tiào",
+  "code": "T1",
+  "level": "最常用",
+  "range": "≥1000 次"
+ },
+ {
+  "word": "恍然大悟",
+  "py": "huǎng rán dà wù",
+  "code": "T1",
+  "level": "最常用",
+  "range": "≥1000 次"
+ },
+ {
+  "word": "毫不犹豫",
+  "py": "háo bù yóu yù",
+  "code": "T1",
+  "level": "最常用",
+  "range": "≥1000 次"
+ },
+ {
+  "word": "和睦相处",
+  "py": "hé mù xiāng chǔ",
+  "code": "T1",
+  "level": "最常用",
+  "range": "≥1000 次"
+ },
+ {
+  "word": "见怪不怪",
+  "py": "jiàn guài bù guài",
+  "code": "T1",
+  "level": "最常用",
+  "range": "≥1000 次"
+ },
+ {
+  "word": "家喻户晓",
+  "py": "jiā yù hù xiǎo",
+  "code": "T1",
+  "level": "最常用",
+  "range": "≥1000 次"
+ },
+ {
+  "word": "坚持不懈",
+  "py": "jiān chí bù xiè",
+  "code": "T1",
+  "level": "最常用",
+  "range": "≥1000 次"
+ },
+ {
+  "word": "津津有味",
+  "py": "jīn jīn yǒu wèi",
+  "code": "T1",
+  "level": "最常用",
+  "range": "≥1000 次"
+ },
+ {
+  "word": "举世闻名",
+  "py": "jǔ shì wén míng",
+  "code": "T1",
+  "level": "最常用",
+  "range": "≥1000 次"
+ },
+ {
+  "word": "刻不容缓",
+  "py": "kè bù róng huǎn",
+  "code": "T1",
+  "level": "最常用",
+  "range": "≥1000 次"
+ },
+ {
+  "word": "恋恋不舍",
+  "py": "liàn liàn bù shě",
+  "code": "T1",
+  "level": "最常用",
+  "range": "≥1000 次"
+ },
+ {
+  "word": "络绎不绝",
+  "py": "luò yì bù jué",
+  "code": "T1",
+  "level": "最常用",
+  "range": "≥1000 次"
+ },
+ {
+  "word": "埋头苦干",
+  "py": "mái tóu kǔ gàn",
+  "code": "T1",
+  "level": "最常用",
+  "range": "≥1000 次"
+ },
+ {
+  "word": "名副其实",
+  "py": "míng fù qí shí",
+  "code": "T1",
+  "level": "最常用",
+  "range": "≥1000 次"
+ },
+ {
+  "word": "名列前茅",
+  "py": "míng liè qián máo",
+  "code": "T1",
+  "level": "最常用",
+  "range": "≥1000 次"
+ },
+ {
+  "word": "念念不忘",
+  "py": "niàn niàn bù wàng",
+  "code": "T1",
+  "level": "最常用",
+  "range": "≥1000 次"
+ },
+ {
+  "word": "恰到好处",
+  "py": "qià dào hǎo chù",
+  "code": "T1",
+  "level": "最常用",
+  "range": "≥1000 次"
+ },
+ {
+  "word": "千方百计",
+  "py": "qiān fāng bǎi jì",
+  "code": "T1",
+  "level": "最常用",
+  "range": "≥1000 次"
+ },
+ {
+  "word": "千辛万苦",
+  "py": "qiān xīn wàn kǔ",
+  "code": "T1",
+  "level": "最常用",
+  "range": "≥1000 次"
+ },
+ {
+  "word": "全力以赴",
+  "py": "quán lì yǐ fù",
+  "code": "T1",
+  "level": "最常用",
+  "range": "≥1000 次"
+ },
+ {
+  "word": "全心全意",
+  "py": "quán xīn quán yì",
+  "code": "T1",
+  "level": "最常用",
+  "range": "≥1000 次"
+ },
+ {
+  "word": "情不自禁",
+  "py": "qíng bù zì jìn",
+  "code": "T1",
+  "level": "最常用",
+  "range": "≥1000 次"
+ },
+ {
+  "word": "轻而易举",
+  "py": "qīng ér yì jǔ",
+  "code": "T1",
+  "level": "最常用",
+  "range": "≥1000 次"
+ },
+ {
+  "word": "取长补短",
+  "py": "qǔ cháng bǔ duǎn",
+  "code": "T1",
+  "level": "最常用",
+  "range": "≥1000 次"
+ },
+ {
+  "word": "任劳任怨",
+  "py": "rèn láo rèn yuàn",
+  "code": "T1",
+  "level": "最常用",
+  "range": "≥1000 次"
+ },
+ {
+  "word": "实事求是",
+  "py": "shí shì qiú shì",
+  "code": "T1",
+  "level": "最常用",
+  "range": "≥1000 次"
+ },
+ {
+  "word": "四面八方",
+  "py": "sì miàn bā fāng",
+  "code": "T1",
+  "level": "最常用",
+  "range": "≥1000 次"
+ },
+ {
+  "word": "三心二意",
+  "py": "sān xīn èr yì",
+  "code": "T1",
+  "level": "最常用",
+  "range": "≥1000 次"
+ },
+ {
+  "word": "同心协力",
+  "py": "tóng xīn xié lì",
+  "code": "T1",
+  "level": "最常用",
+  "range": "≥1000 次"
+ },
+ {
+  "word": "无动于衷",
+  "py": "wú dòng yú zhōng",
+  "code": "T1",
+  "level": "最常用",
+  "range": "≥1000 次"
+ },
+ {
+  "word": "无可奈何",
+  "py": "wú kě nài hé",
+  "code": "T1",
+  "level": "最常用",
+  "range": "≥1000 次"
+ },
+ {
+  "word": "无时无刻",
+  "py": "wú shí wú kè",
+  "code": "T1",
+  "level": "最常用",
+  "range": "≥1000 次"
+ },
+ {
+  "word": "无微不至",
+  "py": "wú wēi bù zhì",
+  "code": "T1",
+  "level": "最常用",
+  "range": "≥1000 次"
+ },
+ {
+  "word": "无忧无虑",
+  "py": "wú yōu wú lǜ",
+  "code": "T1",
+  "level": "最常用",
+  "range": "≥1000 次"
+ },
+ {
+  "word": "五光十色",
+  "py": "wǔ guāng shí sè",
+  "code": "T1",
+  "level": "最常用",
+  "range": "≥1000 次"
+ },
+ {
+  "word": "想方设法",
+  "py": "xiǎng fāng shè fǎ",
+  "code": "T1",
+  "level": "最常用",
+  "range": "≥1000 次"
+ },
+ {
+  "word": "小心翼翼",
+  "py": "xiǎo xīn yì yì",
+  "code": "T1",
+  "level": "最常用",
+  "range": "≥1000 次"
+ },
+ {
+  "word": "兴高采烈",
+  "py": "xìng gāo cǎi liè",
+  "code": "T1",
+  "level": "最常用",
+  "range": "≥1000 次"
+ },
+ {
+  "word": "兴致勃勃",
+  "py": "xìng zhì bó bó",
+  "code": "T1",
+  "level": "最常用",
+  "range": "≥1000 次"
+ },
+ {
+  "word": "心甘情愿",
+  "py": "xīn gān qíng yuàn",
+  "code": "T1",
+  "level": "最常用",
+  "range": "≥1000 次"
+ },
+ {
+  "word": "心旷神怡",
+  "py": "xīn kuàng shén yí",
+  "code": "T1",
+  "level": "最常用",
+  "range": "≥1000 次"
+ },
+ {
+  "word": "栩栩如生",
+  "py": "xǔ xǔ rú shēng",
+  "code": "T1",
+  "level": "最常用",
+  "range": "≥1000 次"
+ },
+ {
+  "word": "义不容辞",
+  "py": "yì bù róng cí",
+  "code": "T1",
+  "level": "最常用",
+  "range": "≥1000 次"
+ },
+ {
+  "word": "一举两得",
+  "py": "yī jǔ liǎng dé",
+  "code": "T1",
+  "level": "最常用",
+  "range": "≥1000 次"
+ },
+ {
+  "word": "一目了然",
+  "py": "yī mù liǎo rán",
+  "code": "T1",
+  "level": "最常用",
+  "range": "≥1000 次"
+ },
+ {
+  "word": "一如既往",
+  "py": "yī rú jì wǎng",
+  "code": "T1",
+  "level": "最常用",
+  "range": "≥1000 次"
+ },
+ {
+  "word": "一丝不苟",
+  "py": "yī sī bù gǒu",
+  "code": "T1",
+  "level": "最常用",
+  "range": "≥1000 次"
+ },
+ {
+  "word": "一心一意",
+  "py": "yī xīn yī yì",
+  "code": "T1",
+  "level": "最常用",
+  "range": "≥1000 次"
+ },
+ {
+  "word": "依依不舍",
+  "py": "yī yī bù shě",
+  "code": "T1",
+  "level": "最常用",
+  "range": "≥1000 次"
+ },
+ {
+  "word": "引人入胜",
+  "py": "yǐn rén rù shèng",
+  "code": "T1",
+  "level": "最常用",
+  "range": "≥1000 次"
+ },
+ {
+  "word": "引人注目",
+  "py": "yǐn rén zhù mù",
+  "code": "T1",
+  "level": "最常用",
+  "range": "≥1000 次"
+ },
+ {
+  "word": "勇往直前",
+  "py": "yǒng wǎng zhí qián",
+  "code": "T1",
+  "level": "最常用",
+  "range": "≥1000 次"
+ },
+ {
+  "word": "有声有色",
+  "py": "yǒu shēng yǒu sè",
+  "code": "T1",
+  "level": "最常用",
+  "range": "≥1000 次"
+ },
+ {
+  "word": "有条不紊",
+  "py": "yǒu tiáo bù wěn",
+  "code": "T1",
+  "level": "最常用",
+  "range": "≥1000 次"
+ },
+ {
+  "word": "再接再厉",
+  "py": "zài jiē zài lì",
+  "code": "T1",
+  "level": "最常用",
+  "range": "≥1000 次"
+ },
+ {
+  "word": "自言自语",
+  "py": "zì yán zì yǔ",
+  "code": "T1",
+  "level": "最常用",
+  "range": "≥1000 次"
+ },
+ {
+  "word": "安居乐业",
+  "py": "ān jū lè yè",
+  "code": "T1",
+  "level": "最常用",
+  "range": "≥1000 次"
+ },
+ {
+  "word": "变本加厉",
+  "py": "biàn běn jiā lì",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "不同凡响",
+  "py": "bù tóng fán xiǎng",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "悲欢离合",
+  "py": "bēi huān lí hé",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "触目惊心",
+  "py": "chù mù jīng xīn",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "出类拔萃",
+  "py": "chū lèi bá cuì",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "层出不穷",
+  "py": "céng chū bù qióng",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "喋喋不休",
+  "py": "dié dié bù xiū",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "大公无私",
+  "py": "dà gōng wú sī",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "大器晚成",
+  "py": "dà qì wǎn chéng",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "大同小异",
+  "py": "dà tóng xiǎo yì",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "独当一面",
+  "py": "dú dāng yī miàn",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "独一无二",
+  "py": "dú yī wú èr",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "呆若木鸡",
+  "py": "dāi ruò mù jī",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "浮想联翩",
+  "py": "fú xiǎng lián piān",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "发人深省",
+  "py": "fā rén shēn xǐng",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "翻来覆去",
+  "py": "fān lái fù qù",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "翻天覆地",
+  "py": "fān tiān fù dì",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "光明磊落",
+  "py": "guāng míng lěi luò",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "归根结底",
+  "py": "guī gēn jié dǐ",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "各式各样",
+  "py": "gè shì gè yàng",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "各显神通",
+  "py": "gè xiǎn shén tōng",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "顾名思义",
+  "py": "gù míng sī yì",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "根深蒂固",
+  "py": "gēn shēn dì gù",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "感同身受",
+  "py": "gǎn tóng shēn shòu",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "焕然一新",
+  "py": "huàn rán yī xīn",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "汗流浃背",
+  "py": "hàn liú jiā bèi",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "合情合理",
+  "py": "hé qíng hé lǐ",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "物美价廉",
+  "py": "jià lián wù měi",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "见多识广",
+  "py": "jiàn duō shí guǎng",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "见义勇为",
+  "py": "jiàn yì yǒng wéi",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "坚定不移",
+  "py": "jiān dìng bù yí",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "脚踏实地",
+  "py": "jiǎo tà shí dì",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "九牛一毛",
+  "py": "jiǔ niú yī máo",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "集思广益",
+  "py": "jí sī guǎng yì",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "聚精会神",
+  "py": "jù jīng huì shén",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "筋疲力尽",
+  "py": "jīn pí lì jìn",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "精打细算",
+  "py": "jīng dǎ xì suàn",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "兢兢业业",
+  "py": "jīng jīng yè yè",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "惊天动地",
+  "py": "jīng tiān dòng dì",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "惊心动魄",
+  "py": "jīng xīng dòng pò",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "精益求精",
+  "py": "jīng yì qiú jīng",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "举世瞩目",
+  "py": "jǔ shì zhǔ mù",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "举一反三",
+  "py": "jǔ yī fǎn sān",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "刻骨铭心",
+  "py": "kè gǔ míng xīn",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "侃侃而谈",
+  "py": "kǎn kǎn ér tán",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "口若悬河",
+  "py": "kǒu ruò xuán hé",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "寥寥无几",
+  "py": "liáo liáo wú jǐ",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "乐此不疲",
+  "py": "lè cǐ bù pí",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "力所能及",
+  "py": "lì suǒ néng jí",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "慢条斯理",
+  "py": "màn tiáo sī lǐ",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "眉飞色舞",
+  "py": "méi fēi sè wǔ",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "没完没了",
+  "py": "méi wán méi liǎo",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "名不虚传",
+  "py": "míng bù xū chuán",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "默默无闻",
+  "py": "mò mò wú wén",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "目不转睛",
+  "py": "mù bù zhuǎn jīng",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "目瞪口呆",
+  "py": "mù dèng kǒu dāi",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "美不胜收",
+  "py": "měi bù shèng shōu",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "迫不得已",
+  "py": "pò bù dé yǐ",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "披荆斩棘",
+  "py": "pī jīng zhǎn jí",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "千钧一发",
+  "py": "qiān jūn yī fà",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "千姿百态",
+  "py": "qiān zī bǎi tài",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "千载难逢",
+  "py": "qiān zǎi nán féng",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "全神贯注",
+  "py": "quán shén guàn zhù",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "情有独钟",
+  "py": "qíng yǒu dú zhōng",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "人山人海",
+  "py": "rén shān rén hǎi",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "日新月异",
+  "py": "rì xīn yuè yì",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "如释重负",
+  "py": "rú shì zhòng fù",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "如鱼得水",
+  "py": "rú yú dé shuǐ",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "忍无可忍",
+  "py": "rěn wú kě rěn",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "神采奕奕",
+  "py": "shén cǎi yì yì",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "势不可挡",
+  "py": "shì bù kě dǎng",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "适得其反",
+  "py": "shì dé qí fǎn",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "十全十美",
+  "py": "shí quán shí měi",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "顺理成章",
+  "py": "shùn lǐ chéng zhāng",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "深思熟虑",
+  "py": "shēn sī shú lǜ",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "生机勃勃",
+  "py": "shēng jī bó bó",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "手忙脚乱",
+  "py": "shǒu máng jiǎo luàn",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "四通八达",
+  "py": "sì tōng bā dá",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "三令五申",
+  "py": "sān lìng wǔ shēn",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "同舟共济",
+  "py": "tóng zhōu gòng jì",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "通情达理",
+  "py": "tōng qíng dá lǐ",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "万无一失",
+  "py": "wàn wú yī shī",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "望子成龙",
+  "py": "wàng zǐ chéng lóng",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "亡羊补牢",
+  "py": "wáng yáng bǔ láo",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "惟妙惟肖",
+  "py": "wéi miào wéi xiào",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "卧薪尝胆",
+  "py": "wò xīn cháng dǎn",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "无济于事",
+  "py": "wú jì yú shì",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "无与伦比",
+  "py": "wú yǔ lún bǐ",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "无中生有",
+  "py": "wú zhōng shēng yǒu",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "温故知新",
+  "py": "wēn gù zhī xīn",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "五彩缤纷",
+  "py": "wǔ cǎi bīn fēn",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "相提并论",
+  "py": "xiāng tí bìng lùn",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "胸有成竹",
+  "py": "xiōng yǒu chéng zhú",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "小题大做",
+  "py": "xiǎo tí dà zuò",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "信以为真",
+  "py": "xìn yǐ wéi zhēn",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "熙熙攘攘",
+  "py": "xī xī rǎng rǎng",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "心潮澎湃",
+  "py": "xīn cháo péng pài",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "心花怒放",
+  "py": "xīn huā nù fàng",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "心平气和",
+  "py": "xīn píng qì hé",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "欣欣向荣",
+  "py": "xīn xīn xiàng róng",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "扬长避短",
+  "py": "yáng cháng bì duǎn",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "夜深人静",
+  "py": "yè shēn rén jìng",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "意味深长",
+  "py": "yì wèi shēn cháng",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "义无反顾",
+  "py": "yì wú fǎn gù",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "一尘不染",
+  "py": "yī chén bù rǎn",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "一帆风顺",
+  "py": "yī fán fēng shùn",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "一见钟情",
+  "py": "yī jiàn zhōng qíng",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "一鸣惊人",
+  "py": "yī míng jīng rén",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "一马当先",
+  "py": "yī mǎ dāng xiān",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "一视同仁",
+  "py": "yī shì tóng rén",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "应有尽有",
+  "py": "yīng yǒu jìn yǒu",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "优柔寡断",
+  "py": "yōu róu guǎ duàn",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "眼花缭乱",
+  "py": "yǎn huā liáo luàn",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "语无伦次",
+  "py": "yǔ wú lún cì",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "与众不同",
+  "py": "yǔ zhòng bù tóng",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "专心致志",
+  "py": "zhuān xīn zhì zhì",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "志同道合",
+  "py": "zhì tóng dào hé",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "众志成城",
+  "py": "zhòng zhì chéng chéng",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "张灯结彩",
+  "py": "zhāng dēng jié cǎi",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "争分夺秒",
+  "py": "zhēng fēn duó miǎo",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "争先恐后",
+  "py": "zhēng xiān kǒng hòu",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "蒸蒸日上",
+  "py": "zhēng zhēng rì shàng",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "知己知彼",
+  "py": "zhī jǐ zhī bǐ",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "自食其力",
+  "py": "zì shí qí lì",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "爱不释手",
+  "py": "ài bù shì shǒu",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "安然无恙",
+  "py": "ān rán wú yàng",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "呕心沥血",
+  "py": "ǒu xīn lì xuè",
+  "code": "T2",
+  "level": "较常用",
+  "range": "600–999 次"
+ },
+ {
+  "word": "标新立异",
+  "py": "biāo xīn lì yì",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "闭门造车",
+  "py": "bì mén zào chē",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "避重就轻",
+  "py": "bì zhòng jiù qīng",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "不假思索",
+  "py": "bù jiǎ sī suǒ",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "不胫而走",
+  "py": "bù jìng ér zǒu",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "不容置疑",
+  "py": "bù róng zhì yí",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "不一而足",
+  "py": "bù yī ér zú",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "杯水车薪",
+  "py": "bēi shuǐ chē xīn",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "穿针引线",
+  "py": "chuān zhēn yǐn xiàn",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "察言观色",
+  "py": "chá yán guān sè",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "触类旁通",
+  "py": "chù lèi páng tōng",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "唇枪舌剑",
+  "py": "chún qiāng shé jiàn",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "车水马龙",
+  "py": "chē shuǐ mǎ lóng",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "嗤之以鼻",
+  "py": "chī zhī yǐ bí",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "充耳不闻",
+  "py": "chōng ěr bù wén",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "出奇制胜",
+  "py": "chū qí zhì shèng",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "出神入化",
+  "py": "chū shén rù huà",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "蠢蠢欲动",
+  "py": "chǔn chǔn yù dòng",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "寸步难行",
+  "py": "cùn bù nán xíng",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "沧海桑田",
+  "py": "cāng hǎi sāng tián",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "粗制滥造",
+  "py": "cū zhì làn zào",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "跌宕起伏",
+  "py": "diē dàng qǐ fú",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "对牛弹琴",
+  "py": "duì niú tán qín",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "多如牛毛",
+  "py": "duō rú niú máo",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "得不偿失",
+  "py": "dé bù cháng shī",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "得意忘形",
+  "py": "dé yì wàng xíng",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "独树一帜",
+  "py": "dú shù yī zhì",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "独占鳌头",
+  "py": "dú zhàn áo tóu",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "东施效颦",
+  "py": "dōng shī xiào pín",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "防微杜渐",
+  "py": "fáng wēi dù jiàn",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "奋不顾身",
+  "py": "fèn bù gù shēn",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "分道扬镳",
+  "py": "fēn dào yáng biāo",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "分秒必争",
+  "py": "fēn miǎo bì zhēng",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "敷衍了事",
+  "py": "fū yǎn liǎo shì",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "过犹不及",
+  "py": "guò yóu bù jí",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "刮目相看",
+  "py": "guā mù xiāng kàn",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "冠冕堂皇",
+  "py": "guān miǎn táng huáng",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "光怪陆离",
+  "py": "guāng guài lù lí",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "各执一词",
+  "py": "gè zhí yī cí",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "各自为政",
+  "py": "gè zì wéi zhèng",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "固执己见",
+  "py": "gù zhí jǐ jiàn",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "甘拜下风",
+  "py": "gān bài xià fēng",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "化险为夷",
+  "py": "huà xiǎn wéi yí",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "哗众取宠",
+  "py": "huá zhòng qǔ chǒng",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "华而不实",
+  "py": "huá ér bù shí",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "讳疾忌医",
+  "py": "huì jí jì yī",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "绘声绘色",
+  "py": "huì shēng huì sè",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "豁然开朗",
+  "py": "huò rán kāi lǎng",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "灰心丧气",
+  "py": "huī xīn sàng qì",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "含辛茹苦",
+  "py": "hán xīn rú kǔ",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "鹤立鸡群",
+  "py": "hè lì jī qún",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "后来居上",
+  "py": "hòu lái jū shàng",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "虎头蛇尾",
+  "py": "hǔ tóu shé wěi",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "匠心独运",
+  "py": "jiàng xīn dú yùn",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "竭尽全力",
+  "py": "jié jìn quán lì",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "截然不同",
+  "py": "jié rán bù tóng",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "家常便饭",
+  "py": "jiā cháng biàn fàn",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "将计就计",
+  "py": "jiāng jì jiù jì",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "交头接耳",
+  "py": "jiāo tóu jiē ěr",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "具体而微",
+  "py": "jù tǐ ér wēi",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "积少成多",
+  "py": "jī shǎo chéng duō",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "津津乐道",
+  "py": "jīn jīn lè dào",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "惊慌失措",
+  "py": "jīng huāng shī cuò",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "锦上添花",
+  "py": "jǐn shàng tiān huā",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "井井有条",
+  "py": "jǐng jǐng yǒu tiáo",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "举不胜举",
+  "py": "jǔ bù shèng jǔ",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "举足轻重",
+  "py": "jǔ zú qīng zhòng",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "脍炙人口",
+  "py": "kuài zhì rén kǒu",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "夸夸其谈",
+  "py": "kuā kuā qí tán",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "开门见山",
+  "py": "kāi mén jiàn shān",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "空穴来风",
+  "py": "kōng xué lái fēng",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "苦口婆心",
+  "py": "kǔ kǒu pó xīn",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "流连忘返",
+  "py": "liú lián wàng fǎn",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "两全其美",
+  "py": "liǎng quán qí měi",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "柳暗花明",
+  "py": "liǔ àn huā míng",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "落井下石",
+  "py": "luò jǐng xià shí",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "落落大方",
+  "py": "luò luò dà fāng",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "滥竽充数",
+  "py": "làn yú chōng shù",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "雷厉风行",
+  "py": "léi lì fēng xíng",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "炉火纯青",
+  "py": "lú huǒ chún qīng",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "老生常谈",
+  "py": "lǎo shēng cháng tán",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "理所当然",
+  "py": "lǐ suǒ dāng rán",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "屡见不鲜",
+  "py": "lǚ jiàn bù xiān",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "貌合神离",
+  "py": "mào hé shén lí",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "毛遂自荐",
+  "py": "máo suí zì jiàn",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "闷闷不乐",
+  "py": "mèn mèn bù lè",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "明察秋毫",
+  "py": "míng chá qiū háo",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "莫名其妙",
+  "py": "mò míng qí miào",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "目不暇接",
+  "py": "mù bù xiá jiē",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "目中无人",
+  "py": "mù zhōng wú rén",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "美中不足",
+  "py": "měi zhōng bù zú",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "马到成功",
+  "py": "mǎ dào chéng gōng",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "满腹经纶",
+  "py": "mǎn fù jīng lún",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "拈轻怕重",
+  "py": "niān qīng pà zhòng",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "南辕北辙",
+  "py": "nán yuán běi zhé",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "恼羞成怒",
+  "py": "nǎo xiū chéng nù",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "迫不及待",
+  "py": "pò bù jí dài",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "破釜沉舟",
+  "py": "pò fǔ chén zhōu",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "迫在眉睫",
+  "py": "pò zài méi jié",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "前所未有",
+  "py": "qián suǒ wèi yǒu",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "潜移默化",
+  "py": "qián yí mò huà",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "牵强附会",
+  "py": "qiān qiáng fù huì",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "强人所难",
+  "py": "qiǎng rén suǒ nán",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "七嘴八舌",
+  "py": "qī zuǐ bā shé",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "岂有此理",
+  "py": "qǐ yǒu cǐ lǐ",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "日积月累",
+  "py": "rì jī yuè lěi",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "如出一辙",
+  "py": "rú chū yī zhé",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "如火如荼",
+  "py": "rú huǒ rú tú",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "水到渠成",
+  "py": "shuǐ dào qú chéng",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "水落石出",
+  "py": "shuǐ luò shí chū",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "势如破竹",
+  "py": "shì rú pò zhú",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "拾金不昧",
+  "py": "shí jīn bù mèi",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "束手无策",
+  "py": "shù shǒu wú cè",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "身败名裂",
+  "py": "shēn bài míng liè",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "身临其境",
+  "py": "shēn lín qí jìng",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "深入浅出",
+  "py": "shēn rù qiǎn chū",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "声情并茂",
+  "py": "shēng qíng bìng mào",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "首屈一指",
+  "py": "shǒu qū yī zhǐ",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "守株待兔",
+  "py": "shǒu zhū dài tù",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "随波逐流",
+  "py": "suí bō zhú liú",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "三番五次",
+  "py": "sān fān wǔ cì",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "司空见惯",
+  "py": "sī kōng jiàn guàn",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "推陈出新",
+  "py": "tuī chén chū xīn",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "谈虎色变",
+  "py": "tán hǔ sè biàn",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "通宵达旦",
+  "py": "tōng xiāo dá dàn",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "突飞猛进",
+  "py": "tū fēi měng jìn",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "望梅止渴",
+  "py": "wàng méi zhǐ kě",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "完璧归赵",
+  "py": "wán bì guī zhào",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "未雨绸缪",
+  "py": "wèi yǔ chóu móu",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "闻鸡起舞",
+  "py": "wén jī qǐ wǔ",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "无所事事",
+  "py": "wú suǒ shì shì",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "无所作为",
+  "py": "wú suǒ zuò wéi",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "无为而治",
+  "py": "wú wéi ér zhì",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "微不足道",
+  "py": "wēi bù zú dào",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "危言耸听",
+  "py": "wēi yán sǒng tīng",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "五颜六色",
+  "py": "wǔ yán liù sè",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "相得益彰",
+  "py": "xiāng dé yì zhāng",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "雪中送炭",
+  "py": "xuě zhōng sòng tàn",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "循序渐进",
+  "py": "xún xù jiàn jìn",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "息息相关",
+  "py": "xī xī xiāng guān",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "喜出望外",
+  "py": "xǐ chū wàng wài",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "跃跃欲试",
+  "py": "yuè yuè yù shì",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "揠苗助长",
+  "py": "yà miáo zhù zhǎng",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "扬眉吐气",
+  "py": "yáng méi tǔ qì",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "异想天开",
+  "py": "yì xiǎng tiān kāi",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "应接不暇",
+  "py": "yìng jiē bù xiá",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "鱼龙混杂",
+  "py": "yú lóng hùn zá",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "一本正经",
+  "py": "yī běn zhèng jīng",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "一蹴而就",
+  "py": "yī cù ér jiù",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "一贫如洗",
+  "py": "yī pín rú xǐ",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "一清二楚",
+  "py": "yī qīng èr chǔ",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "一衣带水",
+  "py": "yī yī dài shuǐ",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "一针见血",
+  "py": "yī zhēn jiàn xiě",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "因材施教",
+  "py": "yīn cái shī jiào",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "因地制宜",
+  "py": "yīn dì zhì yí",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "以身作则",
+  "py": "yǐ shēn zuò zé",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "有条有理",
+  "py": "yǒu tiáo yǒu lǐ",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "语重心长",
+  "py": "yǔ zhòng xīn cháng",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "针锋相对",
+  "py": "zhēn fēng xiāng duì",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "斩钉截铁",
+  "py": "zhǎn dīng jié tiě",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "指鹿为马",
+  "py": "zhǐ lù wéi mǎ",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "纸上谈兵",
+  "py": "zhǐ shàng tán bīng",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "自给自足",
+  "py": "zì jǐ zì zú",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "自欺欺人",
+  "py": "zì qī qī rén",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "自相矛盾",
+  "py": "zì xiāng máo dùn",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "安分守己",
+  "py": "ān fèn shǒu jǐ",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "耳濡目染",
+  "py": "ěr rǔ mù rǎn",
+  "code": "T3",
+  "level": "次常用",
+  "range": "400–599 次"
+ },
+ {
+  "word": "别开生面",
+  "py": "bié kāi shēng miàn",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "半壁江山",
+  "py": "bàn bì jiāng shān",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "白驹过隙",
+  "py": "bái jū guò xì",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "步履维艰",
+  "py": "bù lǚ wéi jiān",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "吹毛求疵",
+  "py": "chuī máo qiú cī",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "叱咤风云",
+  "py": "chì zhà fēng yún",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "唇亡齿寒",
+  "py": "chún wáng chǐ hán",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "差强人意",
+  "py": "chā qiáng rén yì",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "超然物外",
+  "py": "chāo rán wù wài",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "沧海一粟",
+  "py": "cāng hǎi yī sù",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "惨淡经营",
+  "py": "cǎn dàn jīng yíng",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "草长莺飞",
+  "py": "cǎo zhǎng yīng fēi",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "短兵相接",
+  "py": "duǎn bīng xiāng jiē",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "大快朵颐",
+  "py": "dà kuài duǒ yí",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "洞若观火",
+  "py": "dòng ruò guān huǒ",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "独辟蹊径",
+  "py": "dú pì xī jìng",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "独善其身",
+  "py": "dú shàn qí shēn",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "凤毛麟角",
+  "py": "fèng máo lín jiǎo",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "附庸风雅",
+  "py": "fù yōng fēng yǎ",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "锋芒毕露",
+  "py": "fēng máng bì lù",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "风声鹤唳",
+  "py": "fēng shēng hè lì",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "粉墨登场",
+  "py": "fěn mò dēng chǎng",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "俯拾皆是",
+  "py": "fǔ shí jiē shì",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "过眼云烟",
+  "py": "guò yǎn yún yān",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "隔靴搔痒",
+  "py": "gé xuē sāo yǎng",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "故弄玄虚",
+  "py": "gù nòng xuán xū",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "甘之如饴",
+  "py": "gān zhī rú yí",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "刚愎自用",
+  "py": "gāng bì zì yòng",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "功成名就",
+  "py": "gōng chéng míng jiù",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "孤芳自赏",
+  "py": "gū fāng zì shǎng",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "蛊惑人心",
+  "py": "gǔ huò rén xīn",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "好高骛远",
+  "py": "hào gāo wù yuǎn",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "邯郸学步",
+  "py": "hán dān xué bù",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "含沙射影",
+  "py": "hán shā shè yǐng",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "和盘托出",
+  "py": "hé pán tuō chū",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "浑然一体",
+  "py": "hún rán yī tǐ",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "渐入佳境",
+  "py": "jiàn rù jiā jìng",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "借花献佛",
+  "py": "jiè huā xiàn fó",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "交相辉映",
+  "py": "jiāo xiāng huī yìng",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "皎如日星",
+  "py": "jiǎo rú rì xīng",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "卷土重来",
+  "py": "juǎn tǔ chóng lái",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "居功自傲",
+  "py": "jū gōng zì ào",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "举棋不定",
+  "py": "jǔ qí bù dìng",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "夸父逐日",
+  "py": "kuā fù zhú rì",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "开门揖盗",
+  "py": "kāi mén yī dào",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "慷慨解囊",
+  "py": "kāng kǎi jiě náng",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "可歌可泣",
+  "py": "kě gē kě qì",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "空前绝后",
+  "py": "kōng qián jué hòu",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "苦心孤诣",
+  "py": "kǔ xīn gū yì",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "量力而行",
+  "py": "liàng lì ér xíng",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "流芳百世",
+  "py": "liú fāng bǎi shì",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "两小无猜",
+  "py": "liǎng xiǎo wú cāi",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "落英缤纷",
+  "py": "luò yīng bīn fēn",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "乐善好施",
+  "py": "lè shàn hào shī",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "力挽狂澜",
+  "py": "lì wǎn kuáng lán",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "另起炉灶",
+  "py": "lìng qǐ lú zào",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "临阵磨枪",
+  "py": "lín zhèn mó qiāng",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "略见一斑",
+  "py": "lüè jiàn yī bān",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "冷嘲热讽",
+  "py": "lěng cháo rè fěng",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "老当益壮",
+  "py": "lǎo dāng yì zhuàng",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "老骥伏枥",
+  "py": "lǎo jì fú lì",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "瞒天过海",
+  "py": "mán tiān guò hǎi",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "没精打采",
+  "py": "méi jīng dǎ cǎi",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "门可罗雀",
+  "py": "mén kě luó què",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "明哲保身",
+  "py": "míng zhé bǎo shēn",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "墨守成规",
+  "py": "mò shǒu chéng guī",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "摩肩接踵",
+  "py": "mó jiān jiē zhǒng",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "目不识丁",
+  "py": "mù bù shí dīng",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "沐雨栉风",
+  "py": "mù yǔ zhì fēng",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "马革裹尸",
+  "py": "mǎ gé guǒ shī",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "满载而归",
+  "py": "mǎn zài ér guī",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "南柯一梦",
+  "py": "nán kē yī mèng",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "旁敲侧击",
+  "py": "páng qiāo cè jī",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "平分秋色",
+  "py": "píng fēn qiū sè",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "萍水相逢",
+  "py": "píng shuǐ xiāng féng",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "拍案叫绝",
+  "py": "pāi àn jiào jué",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "披星戴月",
+  "py": "pī xīng dài yuè",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "前车之鉴",
+  "py": "qián chē zhī jiàn",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "前功尽弃",
+  "py": "qián gōng jìn qì",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "求同存异",
+  "py": "qiú tóng cún yì",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "千锤百炼",
+  "py": "qiān chuí bǎi liàn",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "千头万绪",
+  "py": "qiān tóu wàn xù",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "巧夺天工",
+  "py": "qiǎo duó tiān gōng",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "棋逢对手",
+  "py": "qí féng duì shǒu",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "奇货可居",
+  "py": "qí huò kě jū",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "其貌不扬",
+  "py": "qí mào bù yáng",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "欺世盗名",
+  "py": "qī shì dào míng",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "屈指可数",
+  "py": "qū zhǐ kě shǔ",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "曲高和寡",
+  "py": "qǔ gāo hè guǎ",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "任重道远",
+  "py": "rèn zhòng dào yuǎn",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "如法炮制",
+  "py": "rú fǎ páo zhì",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "茹苦含辛",
+  "py": "rú kǔ hán xīn",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "如日中天",
+  "py": "rú rì zhōng tiān",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "硕果累累",
+  "py": "shuò guǒ lěi lěi",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "神机妙算",
+  "py": "shén jī miào suàn",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "势均力敌",
+  "py": "shì jūn lì dí",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "视若无睹",
+  "py": "shì ruò wú dǔ",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "世外桃源",
+  "py": "shì wài táo yuán",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "十拿九稳",
+  "py": "shí ná jiǔ wěn",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "石破天惊",
+  "py": "shí pò tiān jīng",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "顺水推舟",
+  "py": "shùn shuǐ tuī zhōu",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "杀鸡取卵",
+  "py": "shā jī qǔ luǎn",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "山穷水尽",
+  "py": "shān qióng shuǐ jìn",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "生龙活虎",
+  "py": "shēng lóng huó hǔ",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "声名鹊起",
+  "py": "shēng míng què qǐ",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "舍本逐末",
+  "py": "shě běn zhú mò",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "失魂落魄",
+  "py": "shī hún luò pò",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "殊途同归",
+  "py": "shū tú tóng guī",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "随声附和",
+  "py": "suí shēng fù hè",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "死心塌地",
+  "py": "sǐ xīn tā dì",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "天花乱坠",
+  "py": "tiān huā luàn zhuì",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "天经地义",
+  "py": "tiān jīng dì yì",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "天壤之别",
+  "py": "tiān rǎng zhī bié",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "脱颖而出",
+  "py": "tuō yǐng ér chū",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "泰然自若",
+  "py": "tài rán zì ruò",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "叹为观止",
+  "py": "tàn wéi guān zhǐ",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "谈笑风生",
+  "py": "tán xiào fēng shēng",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "提纲挈领",
+  "py": "tí gāng qiè lǐng",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "同甘共苦",
+  "py": "tóng gān gòng kǔ",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "投鼠忌器",
+  "py": "tóu shǔ jì qì",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "头头是道",
+  "py": "tóu tóu shì dào",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "图文并茂",
+  "py": "tú wén bìng mào",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "贪得无厌",
+  "py": "tān dé wú yàn",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "听天由命",
+  "py": "tīng tiān yóu mìng",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "望尘莫及",
+  "py": "wàng chén mò jí",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "望而却步",
+  "py": "wàng ér què bù",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "唯利是图",
+  "py": "wéi lì shì tú",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "为所欲为",
+  "py": "wéi suǒ yù wéi",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "物极必反",
+  "py": "wù jí bì fǎn",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "无地自容",
+  "py": "wú dì zì róng",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "无精打采",
+  "py": "wú jīng dǎ cǎi",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "无孔不入",
+  "py": "wú kǒng bù rù",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "无所适从",
+  "py": "wú suǒ shì cóng",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "无懈可击",
+  "py": "wú xiè kě jī",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "无足轻重",
+  "py": "wú zú qīng zhòng",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "挖空心思",
+  "py": "wā kōng xīn sī",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "委曲求全",
+  "py": "wěi qǔ qiú quán",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "稳扎稳打",
+  "py": "wěn zhā wěn dǎ",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "相濡以沫",
+  "py": "xiāng rú yǐ mò",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "相形见绌",
+  "py": "xiāng xíng jiàn chù",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "汹涌澎湃",
+  "py": "xiōng yǒng péng pài",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "细水长流",
+  "py": "xì shuǐ cháng liú",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "信口开河",
+  "py": "xìn kǒu kāi hé",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "循规蹈矩",
+  "py": "xún guī dǎo jǔ",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "心领神会",
+  "py": "xīn lǐng shén huì",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "心照不宣",
+  "py": "xīn zhào bù xuān",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "星罗棋布",
+  "py": "xīng luó qí bù",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "兴师动众",
+  "py": "xīng shī dòng zhòng",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "怨天尤人",
+  "py": "yuàn tiān yóu rén",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "源远流长",
+  "py": "yuán yuǎn liú cháng",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "异曲同工",
+  "py": "yì qǔ tóng gōng",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "义正词严",
+  "py": "yì zhèng cí yán",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "应运而生",
+  "py": "yìng yùn ér shēng",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "游刃有余",
+  "py": "yóu rèn yǒu yú",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "欲盖弥彰",
+  "py": "yù gài mí zhāng",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "欲擒故纵",
+  "py": "yù qín gù zòng",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "郁郁葱葱",
+  "py": "yù yù cōng cōng",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "一败涂地",
+  "py": "yī bài tú dì",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "一筹莫展",
+  "py": "yī chóu mò zhǎn",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "一概而论",
+  "py": "yī gài ér lùn",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "一见如故",
+  "py": "yī jiàn rú gù",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "一技之长",
+  "py": "yī jì zhī cháng",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "一劳永逸",
+  "py": "yī láo yǒng yì",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "一毛不拔",
+  "py": "yī máo bù bá",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "一目十行",
+  "py": "yī mù shí háng",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "一窍不通",
+  "py": "yī qiào bù tōng",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "一日千里",
+  "py": "yī rì qiān lǐ",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "一意孤行",
+  "py": "yī yì gū xíng",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "一语道破",
+  "py": "yī yǔ dào pò",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "一知半解",
+  "py": "yī zhī bàn jiě",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "因势利导",
+  "py": "yīn shì lì dǎo",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "忧心忡忡",
+  "py": "yōu xīn chōng chōng",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "掩耳盗铃",
+  "py": "yǎn ěr dào líng",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "养精蓄锐",
+  "py": "yǎng jīng xù ruì",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "引以为戒",
+  "py": "yǐn yǐ wéi jiè",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "永垂不朽",
+  "py": "yǒng chuí bù xiǔ",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "有备无患",
+  "py": "yǒu bèi wú huàn",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "有的放矢",
+  "py": "yǒu dǐ fàng shǐ",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "雨后春笋",
+  "py": "yǔ hòu chūn sǔn",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "与日俱增",
+  "py": "yǔ rì jù zēng",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "振振有词",
+  "py": "zhèn zhèn yǒu cí",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "郑重其事",
+  "py": "zhèng zhòng qí shì",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "志在必得",
+  "py": "zhì zài bì dé",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "执迷不悟",
+  "py": "zhí mí bù wù",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "众口一词",
+  "py": "zhòng kǒu yī cí",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "张牙舞爪",
+  "py": "zhāng yá wǔ zhǎo",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "真知灼见",
+  "py": "zhēn zhī zhuó jiàn",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "支离破碎",
+  "py": "zhī lí pò suì",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "中流砥柱",
+  "py": "zhōng liú dǐ zhù",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "忠贞不渝",
+  "py": "zhōng zhēn bù yú",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "周而复始",
+  "py": "zhōu ér fù shǐ",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "蛛丝马迹",
+  "py": "zhū sī mǎ jì",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "指手画脚",
+  "py": "zhǐ shǒu huà jiǎo",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "只争朝夕",
+  "py": "zhǐ zhēng zhāo xī",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "坐井观天",
+  "py": "zuò jǐng guān tiān",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "坐立不安",
+  "py": "zuò lì bù ān",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "载歌载舞",
+  "py": "zài gē zài wǔ",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "自吹自擂",
+  "py": "zì chuī zì léi",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "自告奋勇",
+  "py": "zì gào fèn yǒng",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "自私自利",
+  "py": "zì sī zì lì",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "自以为是",
+  "py": "zì yǐ wéi shì",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "自作自受",
+  "py": "zì zuò zì shòu",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "孜孜不倦",
+  "py": "zī zī bù juàn",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "走马观花",
+  "py": "zǒu mǎ guān huā",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "爱屋及乌",
+  "py": "ài wū jí wū",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "额手称庆",
+  "py": "é shǒu chēng qìng",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "耳提面命",
+  "py": "ěr tí miàn mìng",
+  "code": "T4",
+  "level": "一般常用",
+  "range": "200–399 次"
+ },
+ {
+  "word": "变生肘腋",
+  "py": "biàn shēng zhǒu yè",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "抱残守缺",
+  "py": "bào cán shǒu quē",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "抱薪救火",
+  "py": "bào xīn jiù huǒ",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "白云苍狗",
+  "py": "bái yún cāng gǒu",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "闭关却扫",
+  "py": "bì guān què sǎo",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "筚路蓝缕",
+  "py": "bì lù lán lǚ",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "敝帚自珍",
+  "py": "bì zhǒu zì zhēn",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "不落窠臼",
+  "py": "bù luò kē jiù",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "不蔓不枝",
+  "py": "bù màn bù zhī",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "不忍卒读",
+  "py": "bù rěn zú dú",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "不修边幅",
+  "py": "bù xiū biān fú",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "不足为训",
+  "py": "bù zú wéi xùn",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "杯弓蛇影",
+  "py": "bēi gōng shé yǐng",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "拨云见日",
+  "py": "bō yún jiàn rì",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "彼倡此和",
+  "py": "bǐ chàng cǐ hè",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "垂拱而治",
+  "py": "chuí gǒng ér zhì",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "椎心泣血",
+  "py": "chuí xīn qì xuè",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "川壅必溃",
+  "py": "chuān yōng bì kuì",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "蟾宫折桂",
+  "py": "chán gōng zhé guì",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "陈陈相因",
+  "py": "chén chén xiāng yīn",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "沉鱼落雁",
+  "py": "chén yú luò yàn",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "城下之盟",
+  "py": "chéng xià zhī méng",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "惩一儆百",
+  "py": "chéng yī jǐng bǎi",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "触类而长",
+  "py": "chù lèi ér cháng",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "车载斗量",
+  "py": "chē zài dǒu liáng",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "抽丝剥茧",
+  "py": "chōu sī bāo jiǎn",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "椿萱并茂",
+  "py": "chūn xuān bìng mào",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "春蚓秋蛇",
+  "py": "chūn yǐn qiū shé",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "曾几何时",
+  "py": "céng jǐ hé shí",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "刺股悬梁",
+  "py": "cì gǔ xuán liáng",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "存而不论",
+  "py": "cún ér bù lùn",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "苍黄翻覆",
+  "py": "cāng huáng fān fù",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "雕梁画栋",
+  "py": "diāo liáng huà dòng",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "断章取义",
+  "py": "duàn zhāng qǔ yì",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "夺胎换骨",
+  "py": "duó tāi huàn gǔ",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "箪食壶浆",
+  "py": "dān sì hú jiāng",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "灯火阑珊",
+  "py": "dēng huǒ lán shān",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "焚膏继晷",
+  "py": "fén gāo jì guǐ",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "逢场作戏",
+  "py": "féng chǎng zuò xì",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "敷衍塞责",
+  "py": "fū yǎn sè zé",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "俯仰无愧",
+  "py": "fǔ yǎng wú kuì",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "瓜田李下",
+  "py": "guā tián lǐ xià",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "高屋建瓴",
+  "py": "gāo wū jiàn líng",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "讳莫如深",
+  "py": "huì mò rú shēn",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "挥汗如雨",
+  "py": "huī hàn rú yǔ",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "沆瀣一气",
+  "py": "hàng xiè yī qì",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "竭泽而渔",
+  "py": "jié zé ér yú",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "揭竿而起",
+  "py": "jiē gān ér qǐ",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "集腋成裘",
+  "py": "jí yè chéng qiú",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "居心叵测",
+  "py": "jū xīn pǒ cè",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "刻舟求剑",
+  "py": "kè zhōu qiú jiàn",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "量体裁衣",
+  "py": "liàng tǐ cái yī",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "利令智昏",
+  "py": "lì lìng zhì hūn",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "鳞次栉比",
+  "py": "lín cì zhì bǐ",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "漏网之鱼",
+  "py": "lòu wǎng zhī yú",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "老气横秋",
+  "py": "lǎo qì héng qiū",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "沐猴而冠",
+  "py": "mù hóu ér guàn",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "美轮美奂",
+  "py": "měi lún měi huàn",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "买椟还珠",
+  "py": "mǎi dú huán zhū",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "米珠薪桂",
+  "py": "mǐ zhū xīn guì",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "南橘北枳",
+  "py": "nán jú běi zhǐ",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "期期艾艾",
+  "py": "qī qī ài ài",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "曲突徙薪",
+  "py": "qū tū xǐ xīn",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "趋炎附势",
+  "py": "qū yán fù shì",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "如椽大笔",
+  "py": "rú chuán dà bǐ",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "上下其手",
+  "py": "shàng xià qí shǒu",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "甚嚣尘上",
+  "py": "shèn xiāo chén shàng",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "势单力薄",
+  "py": "shì dān lì bó",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "首鼠两端",
+  "py": "shǒu shǔ liǎng duān",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "数典忘祖",
+  "py": "shǔ diǎn wàng zǔ",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "岁寒三友",
+  "py": "suì hán sā yǒu",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "色厉内荏",
+  "py": "sè lì nèi rěn",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "素昧平生",
+  "py": "sù mèi píng shēng",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "三缄其口",
+  "py": "sān jiān qí kǒu",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "天网恢恢",
+  "py": "tiān wǎng huī huī",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "堂而皇之",
+  "py": "táng ér huáng zhī",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "桃李满门",
+  "py": "táo lǐ mǎn mén",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "韬光养晦",
+  "py": "tāo guāng yǎng huì",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "听其自然",
+  "py": "tīng qí zì rán",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "偷梁换柱",
+  "py": "tōu liáng huàn zhù",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "万籁俱寂",
+  "py": "wàn lài jù jì",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "玩物丧志",
+  "py": "wán wù sàng zhì",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "蔚然成风",
+  "py": "wèi rán chéng fēng",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "蔚为大观",
+  "py": "wèi wéi dà guān",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "韦编三绝",
+  "py": "wéi biān sān jué",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "无的放矢",
+  "py": "wú dì fàng shǐ",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "吴下阿蒙",
+  "py": "wú xià ā méng",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "尾大不掉",
+  "py": "wěi dà bù diào",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "瓦釜雷鸣",
+  "py": "wǎ fǔ léi míng",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "下车伊始",
+  "py": "xià chē yī shǐ",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "宵衣旰食",
+  "py": "xiāo yī gàn shí",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "鲜为人知",
+  "py": "xiǎn wéi rén zhī",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "雪泥鸿爪",
+  "py": "xuě ní hóng zhǎo",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "席不暇暖",
+  "py": "xí bù xiá nuǎn",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "寻章摘句",
+  "py": "xún zhāng zhāi jù",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "息事宁人",
+  "py": "xī shì níng rén",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "虚与委蛇",
+  "py": "xū yǔ wēi yí",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "越俎代庖",
+  "py": "yuè zǔ dài páo",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "寅吃卯粮",
+  "py": "yín chī mǎo liáng",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "运筹帷幄",
+  "py": "yùn chóu wéi wò",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "一唱三叹",
+  "py": "yī chàng sān tàn",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "一鳞半爪",
+  "py": "yī lín bàn zhǎo",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "郢书燕说",
+  "py": "yǐng shū yān shuō",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "正本清源",
+  "py": "zhèng běn qīng yuán",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "折冲樽俎",
+  "py": "zhé chōng zūn zǔ",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "众口铄金",
+  "py": "zhòng kǒu shuò jīn",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "助纣为虐",
+  "py": "zhù zhòu wéi nüè",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "枕戈待旦",
+  "py": "zhěn gē dài dàn",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "知人论世",
+  "py": "zhī rén lùn shì",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "支吾其词",
+  "py": "zhī wū qí cí",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "煮豆燃萁",
+  "py": "zhǔ dòu rán qí",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "作壁上观",
+  "py": "zuò bì shàng guān",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "坐享其成",
+  "py": "zuò xiǎng qí chéng",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "载沉载浮",
+  "py": "zài chén zài fú",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "啧有烦言",
+  "py": "zé yǒu fán yán",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "自怨自艾",
+  "py": "zì yuàn zì yì",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "纵横捭阖",
+  "py": "zòng héng bǎi hé",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "走马章台",
+  "py": "zǒu mǎ zhāng tái",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "哀鸿遍野",
+  "py": "āi hóng biàn yě",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ },
+ {
+  "word": "耳鬓厮磨",
+  "py": "ěr bìn sī mó",
+  "code": "T5",
+  "level": "一般次常用",
+  "range": "100–199 次"
+ }
+]

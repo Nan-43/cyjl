@@ -19,21 +19,23 @@ const document = {
   createElement: () => fakeEl(), body: { scrollHeight: 0 },
 };
 
-// 假的云端：模拟 D1
+// 假的云端：模拟 D1，POST 时按 MAX(云端+1, 客户端累计) 合并
 const cloud = {};
 let online = true;
 const fetchMock = async (url, opts) => {
   if (!online) throw new Error('offline');
-  const name = opts && opts.method === 'POST'
-    ? JSON.parse(opts.body).name
-    : decodeURIComponent((url.split('name=')[1] || ''));
+  const body = opts && opts.method === 'POST' ? JSON.parse(opts.body) : null;
+  const name = body ? body.name : decodeURIComponent((url.split('name=')[1] || ''));
   if (!name) return { ok: false, status: 400, json: async () => ({ error: 'name' }) };
-  if (opts && opts.method === 'POST') cloud[name] = (cloud[name] || 0) + 1;
+  if (body) {
+    const claimed = Number.isInteger(body.rounds) && body.rounds >= 0 ? body.rounds : 0;
+    cloud[name] = Math.max((cloud[name] || 0) + 1, claimed);
+  }
   return { ok: true, status: 200, json: async () => ({ name, rounds: cloud[name] || 0 }) };
 };
 
 const ctx = {
-  document, window: { scrollTo() {} }, console, setTimeout, JSON, Math, Object, Int32Array,
+  document, window: { scrollTo() {} }, console, setTimeout, clearTimeout, JSON, Math, Object, Int32Array,
   isNaN, Promise, fetch: fetchMock,
   localStorage: { store: {}, getItem(k) { return this.store[k] || null; }, setItem(k, v) { this.store[k] = String(v); } },
 };
@@ -63,7 +65,7 @@ const tick = () => new Promise(r => setTimeout(r, 30));
 
   console.log('\n[3] 打完一局，局数 +1');
   ctx.resetGame();
-  ctx.userPlay('闭壁清野');           // 末字出口为 0，机器接不上
+  ctx.userPlay('不哼不哈');           // 末字 ha 出口为 0，机器接不上
   ctx.botTurn();
   await tick();
   check('对局已结束', ctx.G.over === true);
@@ -73,7 +75,7 @@ const tick = () => new Promise(r => setTimeout(r, 30));
 
   console.log('\n[4] 再打一局，局数累加');
   ctx.resetGame();
-  ctx.userPlay('闭壁清野');
+  ctx.userPlay('不哼不哈');
   ctx.botTurn();
   await tick();
   check('云端累加到 2', cloud['小明'] === 2);
@@ -108,7 +110,7 @@ const tick = () => new Promise(r => setTimeout(r, 30));
   await tick();
   check('标记为仅本机', ctx.acct.cloud === false);
   ctx.resetGame();
-  ctx.userPlay('闭壁清野');
+  ctx.userPlay('不哼不哈');
   ctx.botTurn();
   await tick();
   check('本地局数仍 +1', ctx.localStorage.store['cyjl.rounds.小红'] === '1', ctx.localStorage.store['cyjl.rounds.小红']);

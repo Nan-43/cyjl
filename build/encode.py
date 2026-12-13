@@ -20,10 +20,19 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 _CLEAN = os.path.join(ROOT, "data", "idiom_clean.json")
 SRC = _CLEAN if os.path.exists(_CLEAN) else os.path.join(ROOT, "data", "idiom.json")
 OUT = os.path.join(ROOT, "out")
+FREQ = os.path.join(ROOT, "data", "idiom_freq.json")
 os.makedirs(OUT, exist_ok=True)
 print("数据源:", os.path.basename(SRC))
 
-TONE_MARK = {0x0304: 1, 0x0301: 2, 0x030C: 3, 0x0300: 4, 0x0308: None}
+# 词频表（build/fetch_freq.py 生成）：{成语: {t: THUOCL 频次, s: SUBTLEX 频次, f: 融合分, l: 熟悉度 0..9}}
+FREQ_TAB = {}
+if os.path.exists(FREQ):
+    FREQ_TAB = json.load(open(FREQ, encoding="utf-8"))
+    print("词频表:", len(FREQ_TAB), "条")
+else:
+    print("词频表: 缺失（先跑 build/fetch_freq.py），按 0 处理")
+
+TONE_MARK = {0x0304: 1, 0x0301: 2, 0x030C: 3, 0x0300: 4}
 TONE_NAME = {1: "阴平", 2: "阳平", 3: "上声", 4: "去声", 5: "轻声"}
 # 字典数据里混入的“长得像字母”的符号：ɡ(U+0261)、ɑ(U+0251)、ŋ(U+014B)、ı(U+0131)
 CONFUSABLE = {"ɡ": "g", "ɑ": "a", "ŋ": "ng", "ı": "i", "ⅰ": "i", "ſ": "s"}
@@ -43,14 +52,23 @@ def parse_syllable(tok):
     for ch in unicodedata.normalize("NFD", tok):
         code = ord(ch)
         if 0x0300 <= code <= 0x036F:
+            if code == 0x0308:
+                # ü 的变音符：把前面的 u 改成 v（lǚ -> lv），而不是再追加一个 v
+                if out and out[-1] == "u":
+                    out[-1] = "v"
+                else:
+                    out.append("v")
+                continue
             t = TONE_MARK.get(code, None)
             if t:
                 tone = t
-            elif t is None and code == 0x0308:
-                out.append("v")
             continue
         out.append(ch)
     base = "".join(out).lower().replace("ü", "v").replace("u:", "v")
+    # 拼音正字法：j/q/x/y 后面的 ü 一律写成 u（jǜ 是 jù 的笔误，xǘ 是 xú，yǘ 是 yú），
+    # 只有 n/l 后面才真的保留 ü（nǚ、lǜ）
+    if base[:1] in ("j", "q", "x", "y"):
+        base = base.replace("v", "u")
     return base, tone
 
 
@@ -92,10 +110,17 @@ for idx, d in enumerate(json.load(open(SRC, encoding="utf-8"))):
 
     fb, ft = parsed[0]
     lb, lt = parsed[-1]
+    # 词频表里同一个成语可能同时有「带标点」与「不带标点」两条记录
+    # （如「挂羊头，卖狗肉」与「挂羊头卖狗肉」），取等级高的那条，别让标点版把常用度丢了。
+    fq = FREQ_TAB.get(raw_word) or {}
+    fq2 = FREQ_TAB.get(word) or {}
+    if fq2.get("l", 0) > fq.get("l", 0):
+        fq = fq2
     rows.append({
         "idx": idx, "word": word, "n_char": len(word), "punct": int(punct),
         "first_char": word[0], "first_syl": fb, "first_tone": ft,
         "last_char": word[-1], "last_syl": lb, "last_tone": lt,
+        "freq": fq.get("f", 0.0), "level": fq.get("l", 0),
     })
 
 # 音节表
@@ -119,11 +144,13 @@ for r in rows:
 with open(os.path.join(OUT, "idioms_coded.csv"), "w", encoding="utf-8-sig", newline="") as f:
     w = csv.writer(f)
     w.writerow(["idx", "word", "n_char", "punct", "first_char", "first_syl", "first_tone",
-                "first_code", "last_char", "last_syl", "last_tone", "last_code"])
+                "first_code", "last_char", "last_syl", "last_tone", "last_code",
+                "freq", "level"])
     for r in rows:
         w.writerow([r["idx"], r["word"], r["n_char"], r["punct"], r["first_char"],
                     r["first_syl"], r["first_tone"], r["first_code"],
-                    r["last_char"], r["last_syl"], r["last_tone"], r["last_code"]])
+                    r["last_char"], r["last_syl"], r["last_tone"], r["last_code"],
+                    r["freq"], r["level"]])
 
 with open(os.path.join(OUT, "syllables.csv"), "w", encoding="utf-8-sig", newline="") as f:
     w = csv.writer(f)

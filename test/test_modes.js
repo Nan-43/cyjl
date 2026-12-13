@@ -7,7 +7,8 @@ const appJs = html.match(/<script>\s*\n?([\s\S]*?)<\/script>/g)
 
 function fakeEl() {
   return { children: [], _html: '', textContent: '', hidden: false, disabled: false, value: '',
-    className: '', dataset: {}, onclick: null, style: {}, checked: true, classList: { add() {}, remove() {} },
+    className: '', dataset: {}, onclick: null, style: {}, checked: true,
+    classList: { add() {}, remove() {}, toggle() {} },
     appendChild(c) { this.children.push(c); }, addEventListener() {}, focus() {},
     querySelector() { return { dataset: { mode: 'normal' } }; },
     set innerHTML(v) { this._html = v; this.children = []; }, get innerHTML() { return this._html; } };
@@ -17,7 +18,7 @@ const document = {
   getElementById: id => id === 'bundle' ? { textContent: jsonText } : (reg[id] = reg[id] || fakeEl()),
   createElement: () => fakeEl(), body: { scrollHeight: 0 },
 };
-const ctx = { document, window: { scrollTo() {} }, console, setTimeout, JSON, Math, Object, Int32Array, isNaN };
+const ctx = { document, window: { scrollTo() {} }, console, setTimeout, clearTimeout, JSON, Math, Object, Int32Array, isNaN };
 vm.createContext(ctx);
 vm.runInContext(appJs, ctx);
 
@@ -57,7 +58,7 @@ for (let i = 0; i < 300; i++) {
   const pick = list[0];
   if ((DB.ends[pick] >> 3) === h) loops++;
   seq.push(DB.syls[DB.ends[pick] >> 3]);
-  ctx.pickOption(pick);              // 用户点选
+  ctx.userPlay(DB.words[pick]);      // 用户接这一手（不走 pick 的 220ms 定时器）
   ctx.botTurn();                     // 机器应对
   if (ctx.G.over) break;
 }
@@ -70,7 +71,16 @@ for (let i = 1; i < seq.length; i++) {
   if (run > maxRun) maxRun = run;
 }
 check('同一个音不会连着出现 3 次以上', maxRun < 3, `最长连 ${maxRun} 次`);
+// 尾音分散度：既不能老在同一个音上打转，也不该要求固定条数（步数本身随随机性波动）。
+// 标定：连跑 20 次 300 步，尾音种类 43–48 种（均值 46），最热的音占 21%–23%。
+// 之前写成 distinct/步数 >= 0.28 是错的——300 步最多也就 47 种，比值必然只有 0.15 左右，
+// 那个阈值无论实现多好都过不了。改成「种类数 + 最热音占比」两个都卡。
+const share = {};
+for (const s of seq) share[s] = (share[s] || 0) + 1;
+const maxShare = Math.max(...Object.values(share)) / seq.length;
 check('用到的尾音足够分散', distinct >= 30, `${distinct} 种 / ${seq.length} 步`);
+check('没有哪个音被反复用烂', maxShare < 0.35,
+  `最热的音占 ${(maxShare * 100).toFixed(0)}%`);
 
 // ---------- 3. 严格同调 ----------
 console.log('\n[3] 关闭「允许谐音」');
