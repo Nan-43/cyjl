@@ -35,18 +35,21 @@ build/fetch_freq.py     抓 THUOCL / SUBTLEX-CH 词频表 → 更新 data/idioms
 build/fetch_ccl.py      从北大 CCL 语料库取成语频次 → 更新 data/idioms.json
 build/merge_freq.py     三份证据合成 0..9 级常用度 → 就地更新 data/idioms.json
 build/encode.py         切音节、算声调、分配编码、统计转移 → out/
-build/build_web.py      压数据 + 拼装单文件 → dist/index.html
-src/template.html       页面模板（数据以 __DATA__ 占位）
-functions/api/user.js   账号接口：GET 查局数 / POST 累加一局
+build/build_web.py      压数据 + 拼装单文件 → dist/index.html 与 dist/admin.html
+src/template.html       主页面模板（数据以 __DATA__ 占位）
+src/admin.html          独立账号数据查询页模板（直接访问 /admin，主界面不设入口）
+functions/api/user.js   账号接口：GET 列表或详情 / POST 累加与单局明细 / PUT 合并画像
 schema.sql              D1 建表语句
 test/smoke.js           冒烟测试：加载、开局、非法输入
 test/test_modes.js      模式测试：四选一、严格同调、对抗
-test/test_account.js    账号测试：假云端，验证累加与断网回退
-test/regress.js         回归测试：调号、ü、定时器竞态、轻声、局数漂移
-test/test_ai.js         策略测试：提示默认关闭、回复不固定、画像隔离、难度爬升、常用库偏好
+test/test_account.js    账号测试：假云端，验证累加、画像双向合并与断网回退
+test/test_admin.js      查询页测试：验证 /admin 解码展示与主界面无入口按钮
+test/regress.js         回归测试：锁定已修的 bug
+test/test_ai.js         策略测试：提示默认关闭、回复不固定、个性化、常用库偏好
 test/player_model.js    测试共用玩家模型：词汇量 + 常用占比 + 会学
 test/curve.js           学习曲线测试：九类人群 × 100 局，看接龙次数怎么长起来
 dist/index.html         最终产物，双击即玩
+dist/admin.html         独立账号查询页（部署后访问 /admin）
 ```
 
 原始语料 `idiom.json`（10 MB，30 895 条）没有放进仓库，需要时：
@@ -57,23 +60,41 @@ curl -L -o data/idiom.json https://raw.githubusercontent.com/pwxcoo/chinese-xinh
 
 ## 账号与云端记录
 
-数据表只有一张：
+数据表两张（[schema.sql](schema.sql)）：
 
 ```sql
 CREATE TABLE IF NOT EXISTS users (
   name       TEXT PRIMARY KEY,
   rounds     INTEGER NOT NULL DEFAULT 0,
+  profile    TEXT,
+  replies    TEXT,
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS games (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  name       TEXT NOT NULL,
+  steps      INTEGER NOT NULL,
+  mode       TEXT NOT NULL DEFAULT 'study',
+  allow_tone INTEGER NOT NULL DEFAULT 1,
+  stuck_syl  TEXT NOT NULL DEFAULT '',
+  winner     TEXT NOT NULL DEFAULT '',
+  chain      TEXT,
+  played_at  TEXT NOT NULL
+);
 ```
 
-接口两个：
+接口四种用法：
 
 | 方法 | 路径 | 作用 |
 |---|---|---|
-| GET | `/api/user?name=小明` | 查该账号局数，没有就返回 0 |
-| POST | `/api/user` `{name, rounds}` | 局数取 `MAX(云端+1, 客户端累计)`，返回最新值 |
+| GET | `/api/user?list=1[&q=]` | 列出云端账号与画像摘要（供 `/admin` 查询页展示） |
+| GET | `/api/user?name=小明` | 查该账号局数、学习画像与回复历史（加 `&history=1` 同时返回每局记录与接龙链） |
+| POST | `/api/user` `{name, rounds, profile, replies, game}` | 局数取 `MAX(云端+1, 本机)`，更新画像并写入单局记录 |
+| PUT | `/api/user` `{name, rounds, profile, replies}` | 仅合并/补传画像与回复历史，不累加局数 |
+
+**独立查询页**：部署后在地址栏直接访问 `/admin`（例如 `https://cyjl-b8h.pages.dev/admin?name=11`）即可按账号查看学习画像、已会成语清单、音节熟悉度、每局记录与逐手接龙链，并支持导出 JSON；主界面不提供任何跳转按钮。
 
 **部署时的三步配置**（Cloudflare 控制台）：
 
@@ -88,11 +109,12 @@ CREATE TABLE IF NOT EXISTS users (
 ```bash
 # 平时只需要这两步：数据文件已经统一在 data/idioms.json
 python build/encode.py        # 重新编码 + 统计，生成 out/
-python build/build_web.py     # 生成 dist/index.html
+python build/build_web.py     # 生成 dist/index.html 与 dist/admin.html
 
 node test/smoke.js            # 冒烟测试
 node test/test_modes.js       # 模式测试
 node test/test_account.js     # 账号测试
+node test/test_admin.js       # 查询页测试
 node test/regress.js          # 回归测试（锁定已修的 bug）
 node test/test_ai.js          # 策略测试（提示、去重、个性化、常用库偏好）
 node test/curve.js            # 学习曲线（九类人群 × 100 局，约 3 分钟）
@@ -327,7 +349,7 @@ Settings → Pages → 分支 `main`、目录 `/dist`。
 - 常用度是**抽样标定**出来的：CCL 只查了 855 条（全查要下 14 GB），其余 6 937 条靠 THUOCL/SUBTLEX 回归预测，log 域中位误差约 1.43 倍；没进任何词频表的 23 080 条一律判 0 级，其中难免有个别其实不算生僻的；
 - 五级分级表与 CCL 的档位并不严格单调（T3 中位高于 T4），所以它只当软先验，严格命中 35.0%；
 - 贪心 + 一步预判，没有多层搜索；
-- 词汇画像只存在本机浏览器：换设备、清缓存就从头学起（局数有云端，画像没有）。想做跨设备画像，需要给 `users` 表加一个 `profile` 字段并让 POST 一起带上，这次没做；
+- 词汇画像、回复去重记录与单局明细均会同步至 Cloudflare D1（未部署 D1 时自动降级为仅本机 `localStorage` 缓存）；
 - 学习曲线测试里的玩家是**模拟**的：词汇量按「常用库抽 n·ratio 条、冷门库抽剩下的」给定，学到新词的概率 `P_SEE=0.45`、`P_REVIEW=0.25` 也是拍的，不是实测的人类学习速率。它验证的是「机器有没有能力把玩家带起来」，不是「真人一定学这么快」；
 - 对抗模式通常十几步就结束：词库里存在"没有任何成语以它开头"的音节，电脑会主动引过去，这是规则内的正解；
 - 释义、出处没有打包进去（会把文件撑到 2 MB 以上）。

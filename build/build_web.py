@@ -49,3 +49,11 @@ kb = os.path.getsize(path) / 1024
 print(f"成语 {len(words)} 条 | 音节 {len(syls)} 个")
 print(f"数据 {len(blob)/1024:.0f} KB | 单文件 {kb:.0f} KB")
 print("输出", path)
+
+admin_tpl = os.path.join(ROOT, "src", "admin.html")
+if os.path.exists(admin_tpl):
+    apage = open(admin_tpl, encoding="utf-8").read()
+    ahtml = apage.replace("__DATA__", blob).replace("__COUNT__", f"{len(words):,}".replace(",", " "))
+    apath = os.path.join(DIST, "admin.html")
+    open(apath, "w", encoding="utf-8").write(ahtml)
+    print(f"查询页 {os.path.getsize(apath)/1024:.0f} KB -> {apath}")

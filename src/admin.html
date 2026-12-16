@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>账号数据查询 · 成语接龙</title>
+<style>
+  :root{
+    --ink:#1f3864; --ink2:#2f4f8f; --paper:#f7f4ee; --card:#fffdf9;
+    --line:#e5dfd2; --text:#2b2b2b; --muted:#8a8272;
+    --ok:#276749; --okbg:#ebf8f0; --warn:#9c5718; --warnbg:#fdf5ea;
+    --bad:#a34a3a; --badbg:#fdf1ef;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  [hidden]{display:none!important}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--paper); color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    font-size:14.5px; line-height:1.55;
+  }
+  .shell{max-width:1180px;margin:0 auto;padding:18px 16px 48px}
+  .topbar{
+    display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+    background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;
+  }
+  .brand{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .brand h1{margin:0;font-size:20px;color:var(--ink);letter-spacing:.5px}
+  .brand .sub{font-size:12px;color:var(--muted)}
+  .qform{display:flex;gap:8px;align-items:center;flex-wrap:wrap;flex:1;justify-content:flex-end}
+  .qform input{
+    width:220px;max-width:100%;border:1px solid #d9d3c5;border-radius:9px;
+    padding:7px 11px;font-size:14px;font-family:inherit;background:#fff;outline:none;
+  }
+  .qform input:focus{border-color:var(--ink2);box-shadow:0 0 0 3px rgba(47,79,143,.12)}
+  button{font-family:inherit;cursor:pointer}
+  .btn{
+    border:0;border-radius:9px;padding:0 14px;height:34px;font-size:13px;
+    background:var(--ink);color:#fff;white-space:nowrap;
+  }
+  .btn.ghost{background:#fff;color:var(--ink);border:1px solid #cdc6b6}
+  .btn:disabled{opacity:.42;cursor:default}
+
+  .layout{
+    display:grid;grid-template-columns:295px minmax(0,1fr);gap:16px;margin-top:16px;align-items:start;
+  }
+  @media (max-width:840px){
+    .layout{grid-template-columns:1fr}
+    .qform{justify-content:flex-start}
+    .qform input{width:100%;flex:1;min-width:160px}
+  }
+
+  .panel{
+    background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;
+  }
+  .side-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+  .side-head h2{margin:0;font-size:15px;color:var(--ink)}
+  .side-meta{font-size:12px;color:var(--muted)}
+  .side-ctrl{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+  .side-ctrl input,.side-ctrl select,.ctrl-in,.ctrl-sel{
+    width:100%;border:1px solid #d9d3c5;border-radius:8px;padding:6px 9px;
+    font-size:13px;font-family:inherit;background:#fff;color:var(--text);outline:none;
+  }
+  .acct-list{display:flex;flex-direction:column;gap:7px;max-height:680px;overflow-y:auto;padding-right:2px}
+  .acct-item{
+    width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:10px;
+    padding:9px 11px;transition:.12s;display:flex;flex-direction:column;gap:4px;
+  }
+  .acct-item:hover{border-color:#b7bfce}
+  .acct-item.active{border-color:var(--ink);background:#f2f5fb;box-shadow:0 0 0 1px var(--ink)}
+  .acct-row{display:flex;align-items:center;justify-content:space-between;gap:6px}
+  .acct-name{font-weight:600;color:var(--ink);font-size:14px;word-break:break-all}
+  .acct-nums{font-size:12px;color:#5b5346;font-variant-numeric:tabular-nums;display:flex;gap:8px;flex-wrap:wrap}
+  .acct-time{font-size:11.5px;color:var(--muted)}
+
+  .pill{
+    display:inline-flex;align-items:center;border-radius:999px;padding:1px 8px;
+    font-size:11px;font-weight:500;line-height:1.5;white-space:nowrap;
+  }
+  .pill.ok{background:var(--okbg);color:var(--ok)}
+  .pill.warn{background:var(--warnbg);color:var(--warn)}
+  .pill.bad{background:var(--badbg);color:var(--bad)}
+  .pill.ink{background:#edf1f8;color:var(--ink)}
+  .pill.muted{background:#f2eee6;color:#6c6455}
+
+  .empty{
+    text-align:center;padding:42px 20px;color:var(--muted);font-size:14px;
+    border:1px dashed var(--line);border-radius:12px;background:#fcfaf5;
+  }
+  .banner{
+    display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;
+    padding-bottom:12px;border-bottom:1px solid var(--line);
+  }
+  .banner h2{margin:0;font-size:20px;color:var(--ink);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .banner .times{font-size:12px;color:var(--muted);margin-top:3px}
+
+  .notice{
+    margin-top:12px;padding:10px 12px;border-radius:10px;font-size:12.5px;
+    background:var(--warnbg);border:1px solid #efd8b8;color:#7a4412;
+  }
+  .notice.info{background:#f1f5fb;border-color:#d4dfef;color:var(--ink)}
+
+  .kpis{
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px;
+  }
+  @media (max-width:640px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .kpi{
+    background:#fff;border:1px solid var(--line);border-radius:11px;padding:10px 12px;
+  }
+  .kpi .k-label{font-size:12px;color:var(--muted)}
+  .kpi .k-val{font-size:21px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;margin-top:2px}
+  .kpi .k-sub{font-size:11.5px;color:#6b6355;margin-top:2px}
+
+  .tabs{
+    display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;border-bottom:1px solid var(--line);padding-bottom:10px;
+  }
+  .tab-btn{
+    background:#fff;color:#5b5346;border:1px solid #d8d2c4;border-radius:9px;
+    height:32px;padding:0 14px;font-size:13px;font-weight:500;
+  }
+  .tab-btn.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+  .section{margin-top:16px}
+  .sec-title{
+    margin:0 0 8px;font-size:14.5px;color:var(--ink);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  }
+  .chart-box{
+    background:#fff;border:1px solid var(--line);border-radius:11px;padding:12px;overflow-x:auto;
+  }
+  .chart-legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-bottom:6px;flex-wrap:wrap}
+  .chart-legend span{display:inline-flex;align-items:center;gap:5px}
+  .swatch{width:14px;height:3px;border-radius:2px;display:inline-block}
+
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:640px){.two-col{grid-template-columns:1fr}}
+  .subcard{background:#fff;border:1px solid var(--line);border-radius:11px;padding:11px 12px}
+  .subcard h4{margin:0 0 8px;font-size:13.5px;color:var(--ink)}
+  .chip-wrap{display:flex;flex-wrap:wrap;gap:6px}
+  .syl-chip{
+    display:inline-flex;align-items:center;gap:5px;border-radius:8px;padding:4px 8px;
+    font-size:12px;border:1px solid var(--line);background:#fcfaf5;
+  }
+  .syl-chip b{color:var(--ink)}
+
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+  .toolbar .ctrl-in{width:200px;flex:1;min-width:140px}
+  .toolbar .ctrl-sel{width:auto;min-width:130px}
+  .seg-sm{display:inline-flex;border:1px solid #d8d2c4;border-radius:8px;overflow:hidden;background:#fff}
+  .seg-sm button{background:#fff;color:#5b5346;border:0;height:30px;padding:0 10px;font-size:12px}
+  .seg-sm button.on{background:var(--ink);color:#fff}
+
+  .tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:#fff}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{padding:7px 10px;text-align:left;border-bottom:1px solid #f0ebe1;white-space:nowrap}
+  th{background:#faf7f0;color:#5b5346;font-weight:600;font-size:12px}
+  tr:last-child td{border-bottom:0}
+  .bar-track{width:84px;height:7px;background:#efeae0;border-radius:99px;overflow:hidden;display:inline-block;vertical-align:middle;margin-right:6px}
+  .bar-fill{height:100%;border-radius:99px}
+
+  .dist-strip{
+    display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;
+    background:#fff;border:1px solid var(--line);border-radius:11px;padding:10px;margin-bottom:12px;
+  }
+  @media (max-width:560px){.dist-strip{grid-template-columns:repeat(5,minmax(0,1fr))}}
+  .dist-cell{text-align:center;font-size:11.5px;color:#5b5346}
+  .dist-bar-wrap{height:38px;display:flex;align-items:flex-end;justify-content:center;margin-bottom:3px}
+  .dist-bar{width:18px;background:var(--ink2);border-radius:4px 4px 0 0;min-height:2px}
+
+  .syl-group{
+    background:#fff;border:1px solid var(--line);border-radius:11px;padding:10px 12px;margin-bottom:10px;
+  }
+  .syl-group-head{
+    display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;
+    font-size:13.5px;font-weight:600;color:var(--ink);
+  }
+  .word-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:8px}
+  .word-card{
+    background:#fff;border:1px solid var(--line);border-radius:9px;padding:7px 9px;
+  }
+  .word-card .w{font-size:15px;font-weight:600;color:var(--ink);letter-spacing:1px}
+  .word-card .meta{font-size:11.5px;color:var(--muted);display:flex;justify-content:space-between;gap:6px;margin-top:2px}
+
+  .game-card{
+    background:#fff;border:1px solid var(--line);border-radius:11px;padding:11px 13px;margin-bottom:9px;
+  }
+  .game-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .game-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px}
+  .game-time{font-size:12px;color:var(--muted)}
+  details.chain-box{margin-top:8px;border-top:1px dashed #ece5d8;padding-top:7px}
+  details.chain-box summary{cursor:pointer;font-size:12.5px;color:var(--ink2);user-select:none}
+  .chain-list{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:6px;margin-top:8px;
+  }
+  .step-item{
+    border:1px solid #ebe5d8;border-radius:8px;padding:6px 8px;background:#fcfaf5;font-size:12.5px;
+  }
+  .step-top{display:flex;align-items:center;justify-content:space-between;gap:4px;font-weight:600;color:var(--ink)}
+  .step-sub{font-size:11px;color:var(--muted);margin-top:2px;display:flex;justify-content:space-between;gap:6px}
+  details.rep-box{background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+  details.rep-box summary{cursor:pointer;font-size:13px;color:var(--ink);font-weight:500}
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="topbar">
+    <div class="brand">
+      <h1>账号数据查询</h1>
+      <span class="sub">词库 __COUNT__ 条 · 独立管理查询页</span>
+    </div>
+    <form class="qform" id="q-form">
+      <input id="q-name" type="text" maxlength="20" placeholder="输入账号名直接查询，例如 11" autocomplete="off">
+      <button class="btn" type="submit" id="btn-query">查询</button>
+      <button class="btn ghost" type="button" id="btn-refresh">刷新列表</button>
+      <button class="btn ghost" type="button" id="btn-export" disabled>导出 JSON</button>
+    </form>
+  </div>
+
+  <div class="layout">
+    <aside class="panel">
+      <div class="side-head">
+        <h2>云端账号列表</h2>
+        <span class="side-meta" id="list-meta">加载中…</span>
+      </div>
+      <div class="side-ctrl">
+        <input id="list-filter" type="text" placeholder="按账号名过滤…" autocomplete="off">
+        <select id="list-sort">
+          <option value="updated">排序：最近活跃</option>
+          <option value="rounds">排序：云端局数</option>
+          <option value="known">排序：已会成语</option>
+          <option value="best">排序：最高轮数</option>
+        </select>
+      </div>
+      <div class="acct-list" id="acct-list">
+        <div class="empty">正在读取账号列表…</div>
+      </div>
+    </aside>
+
+    <main class="panel" id="detail">
+      <div class="empty">请从左侧选择一个账号，或在顶部输入账号名（例如 <b>11</b>）点击「查询」。</div>
+    </main>
+  </div>
+</div>
+
+<script id="bundle" type="application/json">__DATA__</script>
+<script>
+/* ---------------- 内嵌词库解码 ---------------- */
+var B = JSON.parse(document.getElementById('bundle').textContent);
+var ALPHA = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_";
+
+var DB = (function () {
+  var words = B.w.split('\u0001');
+  var n = words.length, starts = new Int32Array(n), ends = new Int32Array(n);
+  var level = new Int8Array(n);
+  for (var i = 0; i < n; i++) {
+    var p = i * 2;
+    starts[i] = ALPHA.indexOf(B.a.charAt(p)) * 64 + ALPHA.indexOf(B.a.charAt(p + 1));
+    ends[i]   = ALPHA.indexOf(B.b.charAt(p)) * 64 + ALPHA.indexOf(B.b.charAt(p + 1));
+    level[i]  = ALPHA.indexOf(B.l.charAt(i));
+  }
+  return { words: words, n: n, starts: starts, ends: ends, syls: B.s, level: level };
+})();
+
+function sylOf(code) { return DB.syls[code >> 3] || ''; }
+function toneOf(code) { return code & 7; }
+
+var TONE_MARKS = { a:'āáǎà', o:'ōóǒò', e:'ēéěè', i:'īíǐì', u:'ūúǔù', 'ü':'ǖǘǚǜ' };
+function toneMark(syl, tone) {
+  var s = String(syl || '').replace(/v/g, 'ü');
+  if (tone < 1 || tone > 4) return s;
+  var i = -1, v = '';
+  if (s.indexOf('iu') >= 0) { i = s.indexOf('iu') + 1; v = 'u'; }
+  else if (s.indexOf('ui') >= 0) { i = s.indexOf('ui') + 1; v = 'i'; }
+  else {
+    var order = ['a', 'o', 'e', 'ü', 'i', 'u'];
+    for (var k = 0; k < order.length; k++) {
+      var p = s.indexOf(order[k]);
+      if (p >= 0) { i = p; v = order[k]; break; }
+    }
+  }
+  if (i < 0) return s + tone;
+  return s.slice(0, i) + TONE_MARKS[v].charAt(tone - 1) + s.slice(i + 1);
+}
+function say(code) { return toneMark(sylOf(code), toneOf(code)); }
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+  });
+}
+
+function fmtTime(iso) {
+  if (!iso) return '—';
+  var d = new Date(iso);
+  if (isNaN(d.getTime())) return String(iso);
+  var pad = function (x) { return x < 10 ? '0' + x : String(x); };
+  return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate())
+    + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+}
+
+var $ = function (id) { return document.getElementById(id); };
+
+var state = {
+  list: [],
+  listFilter: '',
+  listSort: 'updated',
+  listError: '',
+  selectedName: '',
+  rawAccount: null,
+  decoded: null,
+  loadingAccount: false,
+  accountError: '',
+  tab: 'profile',
+  sylFilter: '',
+  sylSort: 'fit_asc',
+  knFilter: '',
+  knTier: 'all',
+  knView: 'grouped',
+  histMode: 'all',
+  histOrder: 'desc'
+};
+
+function calcPlayerFit(ok, bad) {
+  if (ok + bad === 0) return 0;
+  var rate = (ok + 1) / (ok + bad + 2);
+  return 2 * rate - 1 + 0.35 * Math.min(1, ok / 2);
+}
+
+function decodeAccount(j) {
+  if (!j || typeof j !== 'object') return null;
+  var p = (j.profile && typeof j.profile === 'object' && !Array.isArray(j.profile)) ? j.profile : null;
+  var knMap = (p && p.kn && typeof p.kn === 'object') ? p.kn : {};
+  var snMap = (p && p.sn && typeof p.sn === 'object') ? p.sn : {};
+  var okMap = (p && p.ok && typeof p.ok === 'object') ? p.ok : {};
+  var badMap = (p && p.bad && typeof p.bad === 'object') ? p.bad : {};
+
+  var known = [], knownSeenId = Object.create(null);
+  var knownSylSet = Object.create(null);
+  var levelDist = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+  var knBySyl = Object.create(null);
+  var knownCommon = 0, knownRare = 0;
+
+  for (var kk in knMap) {
+    var arr = knMap[kk];
+    if (!Array.isArray(arr)) continue;
+    for (var i = 0; i < arr.length; i++) {
+      var id = arr[i];
+      if (typeof id !== 'number' || id < 0 || id >= DB.n || knownSeenId[id]) continue;
+      knownSeenId[id] = 1;
+      var sId = DB.starts[id] >> 3;
+      var syl = DB.syls[sId] || '';
+      var lv = DB.level[id] | 0;
+      var common = lv >= 3;
+      if (common) knownCommon++; else knownRare++;
+      if (lv >= 0 && lv <= 9) levelDist[lv]++;
+      knownSylSet[sId] = 1;
+      var item = {
+        id: id,
+        word: DB.words[id],
+        sylId: sId,
+        syl: syl,
+        startSay: say(DB.starts[id]),
+        endSay: say(DB.ends[id]),
+        endSyl: sylOf(DB.ends[id]),
+        level: lv,
+        common: common
+      };
+      known.push(item);
+      (knBySyl[sId] || (knBySyl[sId] = [])).push(item);
+    }
+  }
+  known.sort(function (a, b) {
+    if (b.level !== a.level) return b.level - a.level;
+    return a.syl < b.syl ? -1 : a.syl > b.syl ? 1 : a.id - b.id;
+  });
+
+  var seen = [], snBySyl = Object.create(null);
+  for (var sk in snMap) {
+    var sArr = snMap[sk];
+    if (!Array.isArray(sArr)) continue;
+    for (var j2 = 0; j2 < sArr.length; j2++) {
+      var e = sArr[j2];
+      if (!Array.isArray(e)) continue;
+      var sid = e[0];
+      if (typeof sid !== 'number' || sid < 0 || sid >= DB.n) continue;
+      var ssId = DB.starts[sid] >> 3;
+      var sItem = {
+        id: sid,
+        word: DB.words[sid],
+        sylId: ssId,
+        syl: DB.syls[ssId] || '',
+        startSay: say(DB.starts[sid]),
+        endSay: say(DB.ends[sid]),
+        level: DB.level[sid] | 0,
+        common: (DB.level[sid] | 0) >= 3,
+        weight: +(+e[1] || 0).toFixed(3),
+        game: e[2] | 0,
+        round: e[3] | 0
+      };
+      seen.push(sItem);
+      (snBySyl[ssId] || (snBySyl[ssId] = [])).push(sItem);
+    }
+  }
+  seen.sort(function (a, b) { return b.weight - a.weight || b.game - a.game; });
+
+  var allSylKeys = Object.create(null);
+  for (var k1 in okMap) allSylKeys[k1] = 1;
+  for (var k2 in badMap) allSylKeys[k2] = 1;
+  for (var k3 in knMap) allSylKeys[k3] = 1;
+  for (var k4 in snMap) allSylKeys[k4] = 1;
+
+  var sylStats = [];
+  for (var skey in allSylKeys) {
+    var h = parseInt(String(skey).replace(/^s/, ''), 10);
+    if (isNaN(h) || h < 0 || h >= DB.syls.length) continue;
+    var okv = +(+okMap[skey] || 0).toFixed(2);
+    var badv = +(+badMap[skey] || 0).toFixed(2);
+    var fit = calcPlayerFit(okv, badv);
+    sylStats.push({
+      sylId: h,
+      syl: DB.syls[h] || skey,
+      ok: okv,
+      bad: badv,
+      fit: +fit.toFixed(3),
+      knownCount: (knBySyl[h] || []).length,
+      seenCount: (snBySyl[h] || []).length
+    });
+  }
+
+  var weakSyls = sylStats.filter(function (x) { return x.bad > 0 || x.fit < 0; })
+    .sort(function (a, b) { return a.fit - b.fit || b.bad - a.bad; }).slice(0, 8);
+  var strongSyls = sylStats.filter(function (x) { return x.ok > 0 && x.fit > 0; })
+    .sort(function (a, b) { return b.fit - a.fit || b.ok - a.ok; }).slice(0, 8);
+
+  var repObj = (j.replies && typeof j.replies === 'object' && !Array.isArray(j.replies)) ? j.replies : {};
+  var replies = [];
+  for (var rk in repObj) {
+    var rh = parseInt(String(rk).replace(/^s/, ''), 10);
+    var rarr = Array.isArray(repObj[rk]) ? repObj[rk] : [];
+    var rwords = [];
+    for (var ri = 0; ri < rarr.length; ri++) {
+      var rid = rarr[ri];
+      if (typeof rid === 'number' && rid >= 0 && rid < DB.n) {
+        rwords.push({ id: rid, word: DB.words[rid], level: DB.level[rid] | 0 });
+      }
+    }
+    if (rwords.length) {
+      replies.push({
+        sylId: isNaN(rh) ? -1 : rh,
+        syl: (!isNaN(rh) && DB.syls[rh]) ? DB.syls[rh] : rk,
+        words: rwords
+      });
+    }
+  }
+
+  var rawHist = Array.isArray(j.history) ? j.history : [];
+  var history = [];
+  for (var hi = 0; hi < rawHist.length; hi++) {
+    var g = rawHist[hi] || {};
+    var chainDecoded = [];
+    if (Array.isArray(g.chain)) {
+      for (var ci = 0; ci < g.chain.length; ci++) {
+        var pair = g.chain[ci];
+        if (!Array.isArray(pair)) continue;
+        var cid = pair[0], who = pair[1];
+        if (typeof cid !== 'number' || cid < 0 || cid >= DB.n) continue;
+        chainDecoded.push({
+          step: ci + 1,
+          id: cid,
+          word: DB.words[cid],
+          startSay: say(DB.starts[cid]),
+          endSay: say(DB.ends[cid]),
+          level: DB.level[cid] | 0,
+          who: who,
+          roleText: who === 'b' ? '电脑' : (who === 'h' ? '提示' : '手打')
+        });
+      }
+    }
+    history.push({
+      idx: hi + 1,
+      id: g.id || 0,
+      steps: g.steps | 0,
+      mode: g.mode === 'battle' ? 'battle' : 'study',
+      allow_tone: g.allow_tone === 0 ? 0 : 1,
+      stuck_syl: g.stuck_syl || '',
+      winner: g.winner || '',
+      played_at: g.played_at || '',
+      chain: chainDecoded
+    });
+  }
+
+  var pGames = p ? (p.games | 0) : 0;
+  var pSum = p ? (+p.sum || 0) : 0;
+  var pBest = p ? (p.best | 0) : 0;
+  var avgNum = pGames > 0 ? (pSum / pGames) : 0;
+  var sb = pGames > 0 ? Math.max(-1, Math.min(1, (avgNum - 100) / 200)) : 0;
+  var skillLabel = !pGames ? '暂无画像数据'
+    : sb < -0.35 ? '新手'
+    : sb < -0.1 ? '入门'
+    : sb < 0.15 ? '进阶'
+    : sb < 0.5 ? '熟手' : '老手';
+
+  return {
+    name: j.name || '',
+    rounds: j.rounds | 0,
+    exists: !!j.exists,
+    created_at: j.created_at || '',
+    updated_at: j.updated_at || '',
+    hasProfile: !!p,
+    profile: p,
+    rawReplies: j.replies || null,
+    known: known,
+    knownCommon: knownCommon,
+    knownRare: knownRare,
+    knownSyls: Object.keys(knownSylSet).length,
+    levelDist: levelDist,
+    seen: seen,
+    sylStats: sylStats,
+    weakSyls: weakSyls,
+    strongSyls: strongSyls,
+    replies: replies,
+    history: history,
+    stats: {
+      games: pGames,
+      sum: pSum,
+      best: pBest,
+      avgNum: avgNum,
+      avg: pGames > 0 ? avgNum.toFixed(1) : '—',
+      skillBias: +sb.toFixed(3),
+      skillLabel: skillLabel
+    }
+  };
+}
+
+function renderList() {
+  var box = $('acct-list');
+  var meta = $('list-meta');
+  if (state.listError) {
+    meta.textContent = '加载失败';
+    box.innerHTML = '<div class="empty">' + esc(state.listError) + '</div>';
+    return;
+  }
+  var q = state.listFilter.trim().toLowerCase();
+  var items = state.list.filter(function (u) {
+    return !q || String(u.name || '').toLowerCase().indexOf(q) >= 0;
+  });
+  var sortBy = state.listSort;
+  items.sort(function (a, b) {
+    if (sortBy === 'rounds') return (b.rounds - a.rounds) || (b.best - a.best);
+    if (sortBy === 'known') return (b.known_count - a.known_count) || (b.rounds - a.rounds);
+    if (sortBy === 'best') return (b.best - a.best) || (b.rounds - a.rounds);
+    return String(b.updated_at || '').localeCompare(String(a.updated_at || ''));
+  });
+  meta.textContent = '共 ' + state.list.length + ' 个' + (items.length !== state.list.length ? '（显示 ' + items.length + '）' : '');
+  if (!items.length) {
+    box.innerHTML = '<div class="empty">' + (state.list.length ? '没有匹配的账号' : '云端暂无账号记录') + '</div>';
+    return;
+  }
+  box.innerHTML = items.map(function (u) {
+    var active = u.name === state.selectedName ? ' active' : '';
+    var badge = u.has_profile
+      ? '<span class="pill ok">画像</span>'
+      : '<span class="pill warn">未同步画像</span>';
+    return '<button type="button" class="acct-item' + active + '" data-name="' + esc(u.name) + '">' +
+      '<div class="acct-row"><span class="acct-name">' + esc(u.name) + '</span>' + badge + '</div>' +
+      '<div class="acct-nums"><span>' + (u.rounds | 0) + ' 局</span>' +
+      '<span>会 ' + (u.known_count | 0) + ' 词</span>' +
+      '<span>最高 ' + (u.best | 0) + ' 轮</span></div>' +
+      '<div class="acct-time">最近：' + esc(fmtTime(u.updated_at)) + '</div>' +
+      '</button>';
+  }).join('');
+}
+
+function renderTrendSvg(history) {
+  if (!history || history.length < 2) {
+    return '<div class="empty" style="padding:20px">至少需要 2 局带有明细的记录才能绘制接龙轮数趋势图（当前 ' +
+      (history ? history.length : 0) + ' 局）。</div>';
+  }
+  var W = 640, H = 178, PL = 36, PR = 14, PT = 14, PB = 24;
+  var pw = W - PL - PR, ph = H - PT - PB;
+  var maxS = 10;
+  for (var i = 0; i < history.length; i++) if (history[i].steps > maxS) maxS = history[i].steps;
+  maxS = Math.ceil(maxS * 1.15);
+  var pts = [], maPts = [];
+  for (var j = 0; j < history.length; j++) {
+    var x = PL + (history.length === 1 ? pw / 2 : (j / (history.length - 1)) * pw);
+    var y = PT + ph - (history[j].steps / maxS) * ph;
+    pts.push({ x: +x.toFixed(1), y: +y.toFixed(1), steps: history[j].steps, idx: history[j].idx });
+    var start = Math.max(0, j - 4), sum = 0;
+    for (var k = start; k <= j; k++) sum += history[k].steps;
+    var ma = sum / (j - start + 1);
+    var my = PT + ph - (ma / maxS) * ph;
+    maPts.push(x.toFixed(1) + ',' + my.toFixed(1));
+  }
+  var poly = pts.map(function (p) { return p.x + ',' + p.y; }).join(' ');
+  var grid = [0, 0.5, 1].map(function (r) {
+    var y = (PT + ph * (1 - r)).toFixed(1);
+    var val = Math.round(maxS * r);
+    return '<line x1="' + PL + '" y1="' + y + '" x2="' + (W - PR) + '" y2="' + y + '" stroke="#ece6da" stroke-width="1"/>' +
+      '<text x="' + (PL - 6) + '" y="' + (+y + 4) + '" text-anchor="end" font-size="10.5" fill="#8a8272">' + val + '</text>';
+  }).join('');
+  var dots = pts.map(function (p) {
+    return '<circle cx="' + p.x + '" cy="' + p.y + '" r="3.4" fill="#1f3864"><title>第 ' + p.idx + ' 局：' + p.steps + ' 轮</title></circle>';
+  }).join('');
+  return '<div class="chart-box">' +
+    '<div class="chart-legend">' +
+      '<span><i class="swatch" style="background:#1f3864"></i>单局接龙轮数</span>' +
+      '<span><i class="swatch" style="background:#c57b37"></i>近 5 局移动平均</span>' +
+    '</div>' +
+    '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;max-width:640px;height:auto;display:block">' +
+      grid +
+      '<polyline fill="none" stroke="#c57b37" stroke-width="2" stroke-dasharray="5,4" points="' + maPts.join(' ') + '"/>' +
+      '<polyline fill="none" stroke="#1f3864" stroke-width="2" points="' + poly + '"/>' +
+      dots +
+      '<text x="' + PL + '" y="' + (H - 5) + '" font-size="10.5" fill="#8a8272">第 1 局</text>' +
+      '<text x="' + (W - PR) + '" y="' + (H - 5) + '" text-anchor="end" font-size="10.5" fill="#8a8272">第 ' + history.length + ' 局</text>' +
+    '</svg></div>';
+}
+
+function renderProfileTab(d) {
+  var h = '';
+  h += '<div class="section"><h3 class="sec-title"><span>接龙轮数趋势</span></h3>' + renderTrendSvg(d.history) + '</div>';
+
+  h += '<div class="section two-col">';
+  h += '<div class="subcard"><h4>薄弱 / 易卡壳音节（Top 8）</h4><div class="chip-wrap">';
+  if (d.weakSyls.length) {
+    h += d.weakSyls.map(function (s) {
+      return '<span class="syl-chip"><b>' + esc(s.syl) + '</b> <span>fit ' + s.fit.toFixed(2) +
+        ' · 卡 ' + s.bad + '</span></span>';
+    }).join('');
+  } else {
+    h += '<span style="font-size:12.5px;color:var(--muted)">暂无卡壳音节记录</span>';
+  }
+  h += '</div></div>';
+
+  h += '<div class="subcard"><h4>擅长音节（Top 8）</h4><div class="chip-wrap">';
+  if (d.strongSyls.length) {
+    h += d.strongSyls.map(function (s) {
+      return '<span class="syl-chip"><b>' + esc(s.syl) + '</b> <span>fit +' + s.fit.toFixed(2) +
+        ' · 对 ' + s.ok + ' · 会 ' + s.knownCount + '</span></span>';
+    }).join('');
+  } else {
+    h += '<span style="font-size:12.5px;color:var(--muted)">暂无擅长音节记录</span>';
+  }
+  h += '</div></div></div>';
+
+  var sf = state.sylFilter.trim().toLowerCase();
+  var sylRows = d.sylStats.filter(function (s) {
+    return !sf || s.syl.toLowerCase().indexOf(sf) >= 0;
+  });
+  var sSort = state.sylSort;
+  sylRows.sort(function (a, b) {
+    if (sSort === 'fit_desc') return b.fit - a.fit || b.ok - a.ok;
+    if (sSort === 'bad_desc') return b.bad - a.bad || a.fit - b.fit;
+    if (sSort === 'ok_desc') return b.ok - a.ok || b.fit - a.fit;
+    if (sSort === 'kn_desc') return b.knownCount - a.knownCount || b.fit - a.fit;
+    return a.fit - b.fit || b.bad - a.bad;
+  });
+
+  h += '<div class="section"><div class="sec-title"><span>音节掌握明细（' + d.sylStats.length + ' 个音节）</span></div>';
+  h += '<div class="toolbar">' +
+    '<input class="ctrl-in" id="syl-filter" type="text" value="' + esc(state.sylFilter) + '" placeholder="过滤音节拼音，例如 yi / zhi">' +
+    '<select class="ctrl-sel" id="syl-sort">' +
+      '<option value="fit_asc"' + (sSort === 'fit_asc' ? ' selected' : '') + '>按熟悉度从低到高</option>' +
+      '<option value="fit_desc"' + (sSort === 'fit_desc' ? ' selected' : '') + '>按熟悉度从高到低</option>' +
+      '<option value="bad_desc"' + (sSort === 'bad_desc' ? ' selected' : '') + '>按卡壳次数从高到低</option>' +
+      '<option value="ok_desc"' + (sSort === 'ok_desc' ? ' selected' : '') + '>按成功次数从高到低</option>' +
+      '<option value="kn_desc"' + (sSort === 'kn_desc' ? ' selected' : '') + '>按已会词数从高到低</option>' +
+    '</select></div>';
+  if (sylRows.length) {
+    h += '<div class="tbl-wrap"><table><thead><tr>' +
+      '<th>音节</th><th>成功 (ok)</th><th>卡壳 (bad)</th><th>熟悉度 (playerFit)</th><th>已会成语</th><th>待巩固</th>' +
+      '</tr></thead><tbody>';
+    h += sylRows.map(function (s) {
+      var pct = Math.max(4, Math.min(100, Math.round(((s.fit + 0.65) / 2.0) * 100)));
+      var col = s.fit >= 0.25 ? '#276749' : s.fit >= -0.1 ? '#2f4f8f' : '#a34a3a';
+      return '<tr><td><b>' + esc(s.syl) + '</b></td>' +
+        '<td>' + s.ok + '</td><td>' + s.bad + '</td>' +
+        '<td><span class="bar-track"><span class="bar-fill" style="width:' + pct + '%;background:' + col + '"></span></span>' +
+          (s.fit >= 0 ? '+' : '') + s.fit.toFixed(2) + '</td>' +
+        '<td>' + s.knownCount + '</td><td>' + s.seenCount + '</td></tr>';
+    }).join('');
+    h += '</tbody></table></div>';
+  } else {
+    h += '<div class="empty" style="padding:22px">暂无匹配的音节数据</div>';
+  }
+  h += '</div>';
+
+  h += '<div class="section"><h3 class="sec-title"><span>待巩固成语 sn（' + d.seen.length + ' 条）</span></h3>';
+  if (d.seen.length) {
+    h += '<div class="tbl-wrap"><table><thead><tr>' +
+      '<th>成语</th><th>首音 → 尾音</th><th>常用分级</th><th>曝光权重</th><th>记录时机</th>' +
+      '</tr></thead><tbody>';
+    h += d.seen.map(function (s) {
+      return '<tr><td><b>' + esc(s.word) + '</b></td>' +
+        '<td>' + esc(s.startSay) + ' → ' + esc(s.endSay) + '</td>' +
+        '<td><span class="pill ' + (s.common ? 'ok' : 'muted') + '">Lv.' + s.level + '</span></td>' +
+        '<td>' + s.weight + '</td>' +
+        '<td>第 ' + s.game + ' 局 / 第 ' + s.round + ' 轮</td></tr>';
+    }).join('');
+    h += '</tbody></table></div>';
+  } else {
+    h += '<div class="empty" style="padding:18px">暂无待巩固成语</div>';
+  }
+  h += '</div>';
+
+  h += '<div class="section"><details class="rep-box"><summary>机器最近回复去重缓存 replies（覆盖 ' + d.replies.length + ' 个音节）</summary>';
+  if (d.replies.length) {
+    h += '<div class="tbl-wrap" style="margin-top:8px"><table><thead><tr><th>开头音节</th><th>最近机器回复</th></tr></thead><tbody>';
+    h += d.replies.map(function (r) {
+      return '<tr><td><b>' + esc(r.syl) + '</b></td><td style="white-space:normal">' +
+        r.words.map(function (w) { return esc(w.word) + '<span style="color:var(--muted)">(Lv.' + w.level + ')</span>'; }).join('、') +
+        '</td></tr>';
+    }).join('');
+    h += '</tbody></table></div>';
+  } else {
+    h += '<div style="margin-top:8px;color:var(--muted);font-size:12.5px">暂无去重回复缓存</div>';
+  }
+  h += '</details></div>';
+  return h;
+}
+
+function renderKnownTab(d) {
+  var h = '';
+  var maxDist = 1;
+  for (var di = 0; di < d.levelDist.length; di++) if (d.levelDist[di] > maxDist) maxDist = d.levelDist[di];
+
+  h += '<div class="section">';
+  h += '<div class="sec-title"><span>0–9 级常用度分布（共 ' + d.known.length + ' 条 · 常用 ' + d.knownCommon +
+    ' · 生僻 ' + d.knownRare + ' · 覆盖 ' + d.knownSyls + '/391 音节）</span></div>';
+  h += '<div class="dist-strip">';
+  for (var lv = 9; lv >= 0; lv--) {
+    var cnt = d.levelDist[lv];
+    var bh = cnt > 0 ? Math.max(4, Math.round((cnt / maxDist) * 34)) : 2;
+    h += '<div class="dist-cell"><div class="dist-bar-wrap"><div class="dist-bar" style="height:' + bh +
+      'px;background:' + (lv >= 3 ? '#2f4f8f' : '#b7afa0') + '"></div></div>' +
+      '<div>Lv.' + lv + '</div><div><b>' + cnt + '</b></div></div>';
+  }
+  h += '</div></div>';
+
+  var kw = state.knFilter.trim().toLowerCase();
+  var filtered = d.known.filter(function (w) {
+    if (state.knTier === 'common' && !w.common) return false;
+    if (state.knTier === 'rare' && w.common) return false;
+    if (!kw) return true;
+    return w.word.toLowerCase().indexOf(kw) >= 0
+      || w.syl.toLowerCase().indexOf(kw) >= 0
+      || w.endSyl.toLowerCase().indexOf(kw) >= 0;
+  });
+
+  h += '<div class="toolbar">' +
+    '<input class="ctrl-in" id="kn-filter" type="text" value="' + esc(state.knFilter) + '" placeholder="搜索成语汉字或首尾音节…">' +
+    '<div class="seg-sm" id="kn-tier">' +
+      '<button type="button" data-tier="all" class="' + (state.knTier === 'all' ? 'on' : '') + '">全部</button>' +
+      '<button type="button" data-tier="common" class="' + (state.knTier === 'common' ? 'on' : '') + '">常用 Lv≥3</button>' +
+      '<button type="button" data-tier="rare" class="' + (state.knTier === 'rare' ? 'on' : '') + '">生僻 Lv&lt;3</button>' +
+    '</div>' +
+    '<div class="seg-sm" id="kn-view">' +
+      '<button type="button" data-view="grouped" class="' + (state.knView === 'grouped' ? 'on' : '') + '">按首音分组</button>' +
+      '<button type="button" data-view="flat" class="' + (state.knView === 'flat' ? 'on' : '') + '">全部平铺</button>' +
+    '</div>' +
+  '</div>';
+
+  if (!filtered.length) {
+    h += '<div class="empty">没有匹配的已会成语记录</div>';
+    return h;
+  }
+
+  if (state.knView === 'flat') {
+    h += '<div class="word-grid">';
+    h += filtered.map(function (w) {
+      return '<div class="word-card"><div class="w">' + esc(w.word) + '</div>' +
+        '<div class="meta"><span>' + esc(w.startSay) + ' → ' + esc(w.endSay) + '</span>' +
+        '<span class="pill ' + (w.common ? 'ok' : 'muted') + '">Lv.' + w.level + '</span></div></div>';
+    }).join('');
+    h += '</div>';
+    return h;
+  }
+
+  var groups = Object.create(null), order = [];
+  for (var i = 0; i < filtered.length; i++) {
+    var item = filtered[i];
+    if (!groups[item.syl]) { groups[item.syl] = []; order.push(item.syl); }
+    groups[item.syl].push(item);
+  }
+  order.sort(function (a, b) { return groups[b].length - groups[a].length || (a < b ? -1 : 1); });
+
+  h += order.map(function (syl) {
+    var list = groups[syl];
+    return '<div class="syl-group">' +
+      '<div class="syl-group-head"><span>音节 <b>' + esc(syl) + '</b></span>' +
+      '<span class="pill ink">' + list.length + ' / 24 条</span></div>' +
+      '<div class="word-grid">' +
+      list.map(function (w) {
+        return '<div class="word-card"><div class="w">' + esc(w.word) + '</div>' +
+          '<div class="meta"><span>' + esc(w.startSay) + ' → ' + esc(w.endSay) + '</span>' +
+          '<span class="pill ' + (w.common ? 'ok' : 'muted') + '">Lv.' + w.level + '</span></div></div>';
+      }).join('') +
+      '</div></div>';
+  }).join('');
+  return h;
+}
+
+function renderHistoryTab(d) {
+  var h = '';
+  if (d.rounds > d.history.length) {
+    h += '<div class="notice info">云端累计完成 <b>' + d.rounds + '</b> 局，当前保留明细的对局为 <b>' +
+      d.history.length + '</b> 局（更早期的旧版本对局仅记录了总完成局数）。</div>';
+  }
+  h += '<div class="toolbar" style="margin-top:12px">' +
+    '<div class="seg-sm" id="hist-mode">' +
+      '<button type="button" data-mode="all" class="' + (state.histMode === 'all' ? 'on' : '') + '">全部模式</button>' +
+      '<button type="button" data-mode="study" class="' + (state.histMode === 'study' ? 'on' : '') + '">学习模式</button>' +
+      '<button type="button" data-mode="battle" class="' + (state.histMode === 'battle' ? 'on' : '') + '">对抗模式</button>' +
+    '</div>' +
+    '<div class="seg-sm" id="hist-order">' +
+      '<button type="button" data-order="desc" class="' + (state.histOrder === 'desc' ? 'on' : '') + '">最新优先</button>' +
+      '<button type="button" data-order="asc" class="' + (state.histOrder === 'asc' ? 'on' : '') + '">最早优先</button>' +
+    '</div>' +
+  '</div>';
+
+  var rows = d.history.filter(function (g) {
+    return state.histMode === 'all' || g.mode === state.histMode;
+  }).slice();
+  if (state.histOrder === 'desc') rows.reverse();
+
+  if (!rows.length) {
+    h += '<div class="empty">暂无符合条件的单局记录</div>';
+    return h;
+  }
+
+  h += rows.map(function (g) {
+    var modePill = '<span class="pill ink">' + (g.mode === 'battle' ? '对抗模式' : '学习模式') + '</span>';
+    var tonePill = '<span class="pill muted">' + (g.allow_tone ? '允许谐音' : '严格同调') + '</span>';
+    var outPill = g.winner === 'user' ? '<span class="pill ok">你赢</span>'
+      : g.winner === 'bot' ? '<span class="pill bad">机器赢</span>'
+      : '<span class="pill muted">中途重开</span>';
+    var stuckPill = g.stuck_syl ? '<span class="pill warn">卡在 ' + esc(g.stuck_syl) + '</span>' : '';
+    var chainHtml = '';
+    if (g.chain && g.chain.length) {
+      chainHtml = '<details class="chain-box"><summary>查看本局接龙（共 ' + g.chain.length + ' 步）</summary>' +
+        '<div class="chain-list">' +
+        g.chain.map(function (st) {
+          var rClass = st.who === 'b' ? 'muted' : (st.who === 'h' ? 'warn' : 'ink');
+          return '<div class="step-item"><div class="step-top"><span>' + st.step + '. ' + esc(st.word) +
+            '</span><span class="pill ' + rClass + '">' + esc(st.roleText) + '</span></div>' +
+            '<div class="step-sub"><span>' + esc(st.startSay) + ' → ' + esc(st.endSay) + '</span>' +
+            '<span>Lv.' + st.level + '</span></div></div>';
+        }).join('') +
+        '</div></details>';
+    } else {
+      chainHtml = '<div style="margin-top:6px;font-size:12px;color:var(--muted)">本局无逐手接龙链明细（早期对局格式）</div>';
+    }
+
+    return '<div class="game-card">' +
+      '<div class="game-head">' +
+        '<div class="game-title"><b>#' + g.idx + ' · 共 ' + g.steps + ' 轮</b>' + modePill + tonePill + outPill + stuckPill + '</div>' +
+        '<div class="game-time">' + esc(fmtTime(g.played_at)) + '</div>' +
+      '</div>' +
+      chainHtml +
+    '</div>';
+  }).join('');
+  return h;
+}
+
+function renderDetail() {
+  var panel = $('detail');
+  var expBtn = $('btn-export');
+  if (state.loadingAccount) {
+    expBtn.disabled = true;
+    panel.innerHTML = '<div class="empty">正在查询账号 <b>' + esc(state.selectedName) + '</b> 的云端数据…</div>';
+    return;
+  }
+  if (state.accountError) {
+    expBtn.disabled = true;
+    panel.innerHTML = '<div class="empty">查询失败：' + esc(state.accountError) + '</div>';
+    return;
+  }
+  var d = state.decoded;
+  if (!d) {
+    expBtn.disabled = true;
+    panel.innerHTML = '<div class="empty">请从左侧选择一个账号，或在顶部输入账号名（例如 <b>11</b>）点击「查询」。</div>';
+    return;
+  }
+  if (!d.exists) {
+    expBtn.disabled = true;
+    panel.innerHTML = '<div class="banner"><div><h2>' + esc(d.name) +
+      ' <span class="pill bad">账号不存在</span></h2></div></div>' +
+      '<div class="empty" style="margin-top:14px">云端数据库中未找到账号「<b>' + esc(d.name) + '</b>」。请确认大小写或先在游戏中玩过至少一局。</div>';
+    return;
+  }
+
+  expBtn.disabled = false;
+  var statusPill = d.hasProfile
+    ? '<span class="pill ok">已同步云端画像</span>'
+    : '<span class="pill warn">仅局数记录 · 画像尚未上云</span>';
+
+  var h = '';
+  h += '<div class="banner"><div><h2>' + esc(d.name) + ' ' + statusPill + '</h2>' +
+    '<div class="times">创建：' + esc(fmtTime(d.created_at)) + ' · 最近更新：' + esc(fmtTime(d.updated_at)) + '</div>' +
+    '</div></div>';
+
+  if (!d.hasProfile) {
+    h += '<div class="notice">该账号当前在云端仅保存了总完成局数（<b>' + d.rounds +
+      '</b> 局），学习画像仍存在玩家当时使用的浏览器本地。待玩家在新版本页面刷新或继续对局时，前端会自动把本地学习画像补传上云，且<b>不会重复增加已完成局数</b>。</div>';
+  }
+
+  h += '<div class="kpis">' +
+    '<div class="kpi"><div class="k-label">云端总完成局数</div><div class="k-val">' + d.rounds +
+      '</div><div class="k-sub">画像计入 ' + d.stats.games + ' 局</div></div>' +
+    '<div class="kpi"><div class="k-label">平均接龙轮数</div><div class="k-val">' + d.stats.avg +
+      '</div><div class="k-sub">水平：' + esc(d.stats.skillLabel) + '（' + d.stats.skillBias + '）</div></div>' +
+    '<div class="kpi"><div class="k-label">历史最高轮数</div><div class="k-val">' + d.stats.best +
+      '</div><div class="k-sub">累计 ' + Math.round(d.stats.sum) + ' 轮</div></div>' +
+    '<div class="kpi"><div class="k-label">已会成语</div><div class="k-val">' + d.known.length +
+      '</div><div class="k-sub">常用 ' + d.knownCommon + ' · 生僻 ' + d.knownRare + '</div></div>' +
+    '<div class="kpi"><div class="k-label">待巩固成语</div><div class="k-val">' + d.seen.length +
+      '</div><div class="k-sub">覆盖 ' + d.knownSyls + ' 个音节</div></div>' +
+    '<div class="kpi"><div class="k-label">每局明细记录</div><div class="k-val">' + d.history.length +
+      '</div><div class="k-sub">点击下方「每局记录」查看</div></div>' +
+  '</div>';
+
+  h += '<div class="tabs" id="tabs">' +
+    '<button type="button" class="tab-btn' + (state.tab === 'profile' ? ' on' : '') + '" data-tab="profile">学习画像</button>' +
+    '<button type="button" class="tab-btn' + (state.tab === 'known' ? ' on' : '') + '" data-tab="known">会的成语（' + d.known.length + '）</button>' +
+    '<button type="button" class="tab-btn' + (state.tab === 'history' ? ' on' : '') + '" data-tab="history">每局记录（' + d.history.length + '）</button>' +
+  '</div>';
+
+  h += '<div id="tab-body">';
+  if (state.tab === 'profile') h += renderProfileTab(d);
+  else if (state.tab === 'known') h += renderKnownTab(d);
+  else h += renderHistoryTab(d);
+  h += '</div>';
+
+  panel.innerHTML = h;
+  bindDetailControls();
+}
+
+function bindDetailControls() {
+  var tabs = $('tabs');
+  if (tabs) {
+    tabs.onclick = function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest('button[data-tab]') : null;
+      if (!btn) return;
+      state.tab = btn.dataset.tab;
+      renderDetail();
+    };
+  }
+  var sf = $('syl-filter');
+  if (sf) {
+    sf.oninput = function () {
+      state.sylFilter = this.value;
+      var pos = this.selectionStart;
+      renderDetail();
+      var nsf = $('syl-filter');
+      if (nsf && nsf.focus) { nsf.focus(); if (nsf.setSelectionRange && pos != null) nsf.setSelectionRange(pos, pos); }
+    };
+  }
+  var ss = $('syl-sort');
+  if (ss) ss.onchange = function () { state.sylSort = this.value; renderDetail(); };
+
+  var kf = $('kn-filter');
+  if (kf) {
+    kf.oninput = function () {
+      state.knFilter = this.value;
+      var pos = this.selectionStart;
+      renderDetail();
+      var nkf = $('kn-filter');
+      if (nkf && nkf.focus) { nkf.focus(); if (nkf.setSelectionRange && pos != null) nkf.setSelectionRange(pos, pos); }
+    };
+  }
+  var kt = $('kn-tier');
+  if (kt) {
+    kt.onclick = function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest('button[data-tier]') : null;
+      if (!btn) return;
+      state.knTier = btn.dataset.tier;
+      renderDetail();
+    };
+  }
+  var kv = $('kn-view');
+  if (kv) {
+    kv.onclick = function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest('button[data-view]') : null;
+      if (!btn) return;
+      state.knView = btn.dataset.view;
+      renderDetail();
+    };
+  }
+  var hm = $('hist-mode');
+  if (hm) {
+    hm.onclick = function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest('button[data-mode]') : null;
+      if (!btn) return;
+      state.histMode = btn.dataset.mode;
+      renderDetail();
+    };
+  }
+  var ho = $('hist-order');
+  if (ho) {
+    ho.onclick = function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest('button[data-order]') : null;
+      if (!btn) return;
+      state.histOrder = btn.dataset.order;
+      renderDetail();
+    };
+  }
+}
+
+function switchTab(tab) {
+  state.tab = tab;
+  renderDetail();
+}
+
+async function loadAccountList() {
+  state.listError = '';
+  try {
+    var r = await fetch('/api/user?list=1');
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    var j = await r.json();
+    state.list = Array.isArray(j.users) ? j.users : [];
+  } catch (e) {
+    state.listError = '获取账号列表失败：' + (e && e.message ? e.message : String(e));
+    state.list = [];
+  }
+  renderList();
+}
+
+async function loadAccount(name) {
+  var trimmed = String(name || '').trim();
+  if (!trimmed) return null;
+  state.selectedName = trimmed;
+  if ($('q-name')) $('q-name').value = trimmed;
+  state.loadingAccount = true;
+  state.accountError = '';
+  renderList();
+  renderDetail();
+
+  if (typeof history !== 'undefined' && typeof location !== 'undefined' && history.replaceState) {
+    try {
+      var u = new URL(location.href);
+      u.searchParams.set('name', trimmed);
+      history.replaceState(null, '', u.pathname + u.search);
+    } catch (e) {}
+  }
+
+  try {
+    var r = await fetch('/api/user?name=' + encodeURIComponent(trimmed) + '&history=1');
+    var j = await r.json().catch(function () { return null; });
+    if (!r.ok) {
+      throw new Error((j && j.error) ? j.error : ('HTTP ' + r.status));
+    }
+    state.rawAccount = j;
+    state.decoded = decodeAccount(j);
+  } catch (e) {
+    state.rawAccount = null;
+    state.decoded = null;
+    state.accountError = (e && e.message) ? e.message : String(e);
+  }
+  state.loadingAccount = false;
+  renderDetail();
+  return state.decoded;
+}
+
+function buildExportPayload(d) {
+  return {
+    exported_at: new Date().toISOString(),
+    name: d.name,
+    rounds: d.rounds,
+    exists: d.exists,
+    created_at: d.created_at,
+    updated_at: d.updated_at,
+    stats: d.stats,
+    profile_raw: d.profile,
+    known_idioms: d.known,
+    seen_idioms: d.seen,
+    syllable_stats: d.sylStats,
+    replies_raw: d.rawReplies,
+    replies_decoded: d.replies,
+    history: d.history
+  };
+}
+
+function exportCurrent() {
+  if (!state.decoded || !state.decoded.exists) return;
+  var payload = buildExportPayload(state.decoded);
+  if (typeof Blob === 'undefined' || typeof URL === 'undefined') return payload;
+  var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = state.decoded.name + '_cyjl_export.json';
+  a.click();
+  setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  return payload;
+}
+
+function init() {
+  $('q-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var name = $('q-name').value.trim();
+    if (name) loadAccount(name);
+  });
+  $('btn-refresh').addEventListener('click', function () {
+    loadAccountList();
+    if (state.selectedName) loadAccount(state.selectedName);
+  });
+  $('btn-export').addEventListener('click', exportCurrent);
+  $('list-filter').addEventListener('input', function () {
+    state.listFilter = this.value;
+    renderList();
+  });
+  $('list-sort').addEventListener('change', function () {
+    state.listSort = this.value;
+    renderList();
+  });
+  $('acct-list').addEventListener('click', function (e) {
+    var btn = e.target && e.target.closest ? e.target.closest('.acct-item') : null;
+    if (btn && btn.dataset && btn.dataset.name) loadAccount(btn.dataset.name);
+  });
+
+  loadAccountList();
+  if (typeof location !== 'undefined' && location.search) {
+    var q = new URLSearchParams(location.search).get('name');
+    if (q) loadAccount(q);
+  }
+}
+
+if (typeof document !== 'undefined' && $('acct-list')) init();
+</script>
+</body>
+</html>

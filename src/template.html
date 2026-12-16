@@ -10,6 +10,7 @@
     --text:#2b2b2b; --muted:#8a8272;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  [hidden]{display:none!important}
   html,body{margin:0;padding:0}
   body{
     background:var(--paper); color:var(--text);
@@ -217,7 +218,7 @@ function say(code) { return toneMark(sylOf(code), toneOf(code)); }
 /* ---------------- 账号 ---------------- */
 var LS_USER = 'cyjl.user';
 var LS_ROUND = 'cyjl.rounds.';
-var acct = { name: '', rounds: 0, cloud: null };   // cloud: null 未知 / true 已连接 / false 仅本地
+var acct = { name: '', rounds: 0, cloud: null, hasProfileApi: false };   // cloud: null 未知 / true 已连接 / false 仅本地
 
 function randTag() {
   var s = Math.random().toString(36).slice(2, 6).toUpperCase();
@@ -250,14 +251,35 @@ async function cloudGet(name) {
     return (j && typeof j.rounds === 'number') ? j : null;
   } catch (e) { return null; }
 }
-// POST 带上本机累计局数，服务端取 MAX(云端+1, 本机) 合并，
+// POST 带上本机累计局数与完整学习画像，服务端取 MAX(云端+1, 本机) 合并，
 // 这样离线打了几局再上线不会把云端计数甩在后面
-async function cloudInc(name, rounds) {
+async function cloudInc(name, rounds, profile, replies, game) {
   try {
+    var payload = { name: name, rounds: rounds };
+    if (profile) payload.profile = profile;
+    if (replies) payload.replies = replies;
+    if (game) payload.game = game;
     var r = await fetch('/api/user', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: name, rounds: rounds })
+      body: JSON.stringify(payload)
+    });
+    if (!r.ok) return null;
+    var j = await r.json();
+    return (j && typeof j.rounds === 'number') ? j : null;
+  } catch (e) { return null; }
+}
+// PUT 仅同步学习画像与回复记录，不累加局数
+async function cloudPut(name, rounds, profile, replies, keepalive) {
+  try {
+    var payload = { name: name, rounds: rounds };
+    if (profile) payload.profile = profile;
+    if (replies) payload.replies = replies;
+    var r = await fetch('/api/user', {
+      method: 'PUT',
+      keepalive: !!keepalive,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
     });
     if (!r.ok) return null;
     var j = await r.json();
@@ -278,35 +300,66 @@ function saveLocal(name, rounds) {
   try { localStorage.setItem(LS_ROUND + name, String(rounds)); } catch (e) {}
 }
 
+function applyCloudData(name, j) {
+  if (acct.name !== name) return;            // 期间切过账号，结果作废
+  if (!j) {
+    acct.cloud = false;
+    acct.hasProfileApi = false;
+    paintAcct('');
+    return;
+  }
+  acct.cloud = true;
+  acct.rounds = Math.max(j.rounds, acct.rounds);
+  saveLocal(name, acct.rounds);
+  if ('profile' in j) {
+    acct.hasProfileApi = true;
+    var cp = j.profile ? sanitizeProfile(j.profile) : null;
+    var mr = mergeProfile(PF, cp);
+    PF = mr.pf;
+    saveProfile(true);
+    var rpUpload = false;
+    if ('replies' in j && j.replies) {
+      var cr = sanitizeReplies(j.replies);
+      var rr = mergeReplies(RP, cr);
+      RP = rr.rp;
+      saveReplies();
+      rpUpload = rr.upload;
+    } else if (Object.keys(RP).length) {
+      rpUpload = true;
+    }
+    if (mr.upload || rpUpload) {
+      cloudPut(name, acct.rounds, PF, RP);
+    }
+  } else {
+    acct.hasProfileApi = false;
+  }
+  paintAcct('');
+  if (!G.over && !botTimer && (G.last < 0 || G.faced >= 0)) renderStatus();
+}
+
 async function initAcct() {
   acct.name = loadName();
   acct.rounds = localRounds(acct.name);
+  acct.hasProfileApi = false;
   loadProfile(acct.name);                     // 画像跟着账号走
   loadReplies(acct.name);
   paintAcct('');
   var name = acct.name;
   var j = await cloudGet(name);
-  if (acct.name !== name) return;            // 期间切过账号，结果作废
-  if (j) {
-    acct.cloud = true;
-    acct.rounds = Math.max(j.rounds, acct.rounds);
-    saveLocal(name, acct.rounds);
-  } else {
-    acct.cloud = false;
-  }
-  paintAcct('');
+  applyCloudData(name, j);
 }
 
-async function recordRound() {
+async function recordRound(gameMeta) {
   var name = acct.name;
   acct.rounds = bumpLocal(name);
   paintAcct('同步中…');
-  var j = await cloudInc(name, acct.rounds);
+  var j = await cloudInc(name, acct.rounds, PF, RP, gameMeta);
   if (acct.name !== name) return;            // 期间切过账号，别把结果写到别人头上
   if (j) {
     acct.cloud = true;
     acct.rounds = Math.max(j.rounds, acct.rounds);
     saveLocal(name, acct.rounds);
+    if ('profile' in j) acct.hasProfileApi = true;
     paintAcct('已记入云端');
   } else {
     acct.cloud = false;
@@ -315,19 +368,23 @@ async function recordRound() {
 }
 
 function setAccount(name) {
-  if (acct.name && name !== acct.name) { saveProfile(true); saveReplies(); }  // 换人前把上个人的存好
+  if (acct.name && name !== acct.name) {
+    saveProfile(true);
+    saveReplies();                           // 换人前把上个人的存好
+    if (acct.cloud === true && acct.hasProfileApi && hasProfileData(PF)) {
+      cloudPut(acct.name, acct.rounds, PF, RP);
+    }
+  }
   acct.name = name;
   try { localStorage.setItem(LS_USER, name); } catch (e) {}
   acct.rounds = localRounds(name);
   acct.cloud = null;
+  acct.hasProfileApi = false;
   loadProfile(name);                          // 换人 = 换画像，别把上个人的习惯带过来
   loadReplies(name);
   paintAcct('');
   cloudGet(name).then(function (j) {
-    if (acct.name !== name) return;
-    if (j) { acct.cloud = true; acct.rounds = Math.max(j.rounds, acct.rounds); saveLocal(name, acct.rounds); }
-    else { acct.cloud = false; }
-    paintAcct('');
+    applyCloudData(name, j);
   });
 }
 
@@ -339,7 +396,7 @@ function newGame() {
            sylUsed: new Int32Array(DB.syls.length),
            last: -1, rounds: 0, over: false, mode: 'study', allowTone: true,
            recent: [], showHint: false, finished: false, faced: -1,
-           revealed: [], revealHead: -1 };
+           revealed: [], revealHead: -1, winner: '', chain: [] };
 }
 var G = newGame();
 
@@ -447,6 +504,130 @@ function newProfile() {
 }
 var PF = newProfile();
 
+function sanitizeProfile(o) {
+  var p = newProfile();
+  if (!o || typeof o !== 'object') return p;
+  if (o.ok && typeof o.ok === 'object') for (var k in o.ok) p.ok[k] = +o.ok[k] || 0;
+  if (o.bad && typeof o.bad === 'object') for (var k2 in o.bad) p.bad[k2] = +o.bad[k2] || 0;
+  if (o.kn && typeof o.kn === 'object') {
+    for (var k3 in o.kn) {
+      var h = +k3.slice(1), arr = o.kn[k3], keep = [];
+      if (!Array.isArray(arr)) continue;
+      for (var i = 0; i < arr.length && keep.length < KN_CAP; i++) {
+        var id = arr[i];
+        // 词库换过版本就丢掉对不上的旧 id
+        if (typeof id === 'number' && id >= 0 && id < DB.n
+            && (DB.starts[id] >> 3) === h && keep.indexOf(id) < 0) keep.push(id);
+      }
+      if (keep.length) p.kn['s' + h] = keep;
+    }
+  }
+  if (o.sn && typeof o.sn === 'object') {
+    for (var k4 in o.sn) {
+      var h4 = +k4.slice(1), a4 = o.sn[k4], keep4 = [];
+      if (!Array.isArray(a4)) continue;
+      for (var j = 0; j < a4.length && keep4.length < SN_CAP; j++) {
+        var e = a4[j];
+        if (Array.isArray(e) && typeof e[0] === 'number' && e[0] >= 0 && e[0] < DB.n
+            && (DB.starts[e[0]] >> 3) === h4) keep4.push([e[0], +e[1] || 0, e[2] | 0, e[3] | 0]);
+      }
+      if (keep4.length) p.sn['s' + h4] = keep4;
+    }
+  }
+  p.games = Math.max(0, o.games | 0);
+  p.sum = Math.max(0, +o.sum || 0);
+  p.best = Math.max(0, o.best | 0);
+  return p;
+}
+
+function hasProfileData(p) {
+  if (!p) return false;
+  if (p.games > 0) return true;
+  for (var k in p.ok) return true;
+  for (var k2 in p.bad) return true;
+  for (var k3 in p.kn) return true;
+  for (var k4 in p.sn) return true;
+  return false;
+}
+
+function mergeProfile(local, cloud) {
+  if (!cloud) return { pf: local, upload: hasProfileData(local) };
+  if (!hasProfileData(local)) return { pf: cloud, upload: false };
+  if (JSON.stringify(local) === JSON.stringify(cloud)) return { pf: local, upload: false };
+  var allKnInCloud = true;
+  for (var lk in local.kn) {
+    var la = local.kn[lk], ca = cloud.kn[lk] || [];
+    for (var li = 0; li < la.length; li++) {
+      if (ca.indexOf(la[li]) < 0) { allKnInCloud = false; break; }
+    }
+    if (!allKnInCloud) break;
+  }
+  if (cloud.games >= local.games && cloud.sum >= local.sum && allKnInCloud) {
+    return { pf: cloud, upload: false };
+  }
+  var m = newProfile();
+  var okKeys = Object.create(null);
+  for (var ok1 in cloud.ok) okKeys[ok1] = 1;
+  for (var ok2 in local.ok) okKeys[ok2] = 1;
+  for (var okk in okKeys) m.ok[okk] = Math.max(local.ok[okk] || 0, cloud.ok[okk] || 0);
+
+  var badKeys = Object.create(null);
+  for (var bk1 in cloud.bad) badKeys[bk1] = 1;
+  for (var bk2 in local.bad) badKeys[bk2] = 1;
+  for (var bkk in badKeys) {
+    var hvL = bkk in local.bad, hvC = bkk in cloud.bad;
+    if (hvL && hvC) m.bad[bkk] = local.games >= cloud.games ? local.bad[bkk] : cloud.bad[bkk];
+    else m.bad[bkk] = hvL ? local.bad[bkk] : cloud.bad[bkk];
+  }
+
+  var knKeys = Object.create(null), knSet = Object.create(null);
+  for (var kk1 in cloud.kn) knKeys[kk1] = 1;
+  for (var kk2 in local.kn) knKeys[kk2] = 1;
+  for (var kk in knKeys) {
+    var primary = local.games >= cloud.games ? (cloud.kn[kk] || []) : (local.kn[kk] || []);
+    var secondary = local.games >= cloud.games ? (local.kn[kk] || []) : (cloud.kn[kk] || []);
+    var mergedKn = primary.slice();
+    for (var ki = 0; ki < secondary.length; ki++) {
+      if (mergedKn.indexOf(secondary[ki]) < 0) mergedKn.push(secondary[ki]);
+    }
+    if (mergedKn.length > KN_CAP) mergedKn = mergedKn.slice(mergedKn.length - KN_CAP);
+    if (mergedKn.length) {
+      m.kn[kk] = mergedKn;
+      for (var kj = 0; kj < mergedKn.length; kj++) knSet[mergedKn[kj]] = 1;
+    }
+  }
+
+  var snKeys = Object.create(null);
+  for (var sk1 in cloud.sn) snKeys[sk1] = 1;
+  for (var sk2 in local.sn) snKeys[sk2] = 1;
+  for (var sk in snKeys) {
+    var byId = Object.create(null), listSn = [];
+    var sources = [cloud.sn[sk] || [], local.sn[sk] || []];
+    for (var si = 0; si < sources.length; si++) {
+      var arrSn = sources[si];
+      for (var sj = 0; sj < arrSn.length; sj++) {
+        var e = arrSn[sj], sid = e[0];
+        if (knSet[sid]) continue;
+        var prev = byId[sid];
+        if (!prev) byId[sid] = [sid, e[1], e[2], e[3]];
+        else {
+          prev[1] = Math.max(prev[1], e[1]);
+          if (e[2] > prev[2] || (e[2] === prev[2] && e[3] > prev[3])) { prev[2] = e[2]; prev[3] = e[3]; }
+        }
+      }
+    }
+    for (var sidk in byId) listSn.push(byId[sidk]);
+    listSn.sort(function (a, b) { return b[1] - a[1]; });
+    if (listSn.length > SN_CAP) listSn = listSn.slice(0, SN_CAP);
+    if (listSn.length) m.sn[sk] = listSn;
+  }
+
+  m.games = Math.max(local.games, cloud.games);
+  m.sum = Math.max(local.sum, cloud.sum);
+  m.best = Math.max(local.best, cloud.best);
+  return { pf: m, upload: JSON.stringify(m) !== JSON.stringify(cloud) };
+}
+
 function loadProfile(name) {
   PF = newProfile();
   if (!name) return PF;
@@ -455,38 +636,7 @@ function loadProfile(name) {
     if (!raw) return PF;
     var o = JSON.parse(raw);
     if (!o || typeof o !== 'object') return PF;
-    var p = newProfile();
-    if (o.ok && typeof o.ok === 'object') for (var k in o.ok) p.ok[k] = +o.ok[k] || 0;
-    if (o.bad && typeof o.bad === 'object') for (var k2 in o.bad) p.bad[k2] = +o.bad[k2] || 0;
-    if (o.kn && typeof o.kn === 'object') {
-      for (var k3 in o.kn) {
-        var h = +k3.slice(1), arr = o.kn[k3], keep = [];
-        if (!Array.isArray(arr)) continue;
-        for (var i = 0; i < arr.length && keep.length < KN_CAP; i++) {
-          var id = arr[i];
-          // 词库换过版本就丢掉对不上的旧 id
-          if (typeof id === 'number' && id >= 0 && id < DB.n
-              && (DB.starts[id] >> 3) === h) keep.push(id);
-        }
-        if (keep.length) p.kn['s' + h] = keep;
-      }
-    }
-    if (o.sn && typeof o.sn === 'object') {
-      for (var k4 in o.sn) {
-        var h4 = +k4.slice(1), a4 = o.sn[k4], keep4 = [];
-        if (!Array.isArray(a4)) continue;
-        for (var j = 0; j < a4.length && keep4.length < SN_CAP; j++) {
-          var e = a4[j];
-          if (Array.isArray(e) && typeof e[0] === 'number' && e[0] >= 0 && e[0] < DB.n
-              && (DB.starts[e[0]] >> 3) === h4) keep4.push([e[0], +e[1] || 0, e[2] | 0, e[3] | 0]);
-        }
-        if (keep4.length) p.sn['s' + h4] = keep4;
-      }
-    }
-    p.games = Math.max(0, o.games | 0);
-    p.sum = Math.max(0, +o.sum || 0);
-    p.best = Math.max(0, o.best | 0);
-    PF = p;
+    PF = sanitizeProfile(o);
   } catch (e) { PF = newProfile(); }
   return PF;
 }
@@ -692,6 +842,39 @@ var RP_KEY = 'cyjl.rep.';
 var RP_KEEP = 3;
 var RP = Object.create(null);        // head -> [id, id, ...] 最近的在前
 
+function sanitizeReplies(o) {
+  var rp = Object.create(null);
+  if (!o || typeof o !== 'object') return rp;
+  for (var k in o) {
+    if (!Array.isArray(o[k])) continue;
+    var h = +k.slice(1), list = [];
+    for (var i = 0; i < o[k].length && list.length < RP_KEEP; i++) {
+      var id = o[k][i];
+      if (typeof id === 'number' && id >= 0 && id < DB.n
+          && (DB.starts[id] >> 3) === h && list.indexOf(id) < 0) list.push(id);   // 词库变了就丢弃旧记录
+    }
+    if (list.length) rp['s' + h] = list;
+  }
+  return rp;
+}
+
+function mergeReplies(local, cloud) {
+  var keys = Object.create(null), m = Object.create(null);
+  for (var ck in cloud) keys[ck] = 1;
+  for (var lk in local) keys[lk] = 1;
+  for (var k in keys) {
+    var la = local[k] || [], ca = cloud[k] || [], out = [];
+    for (var i = 0; i < la.length && out.length < RP_KEEP; i++) {
+      if (out.indexOf(la[i]) < 0) out.push(la[i]);
+    }
+    for (var j = 0; j < ca.length && out.length < RP_KEEP; j++) {
+      if (out.indexOf(ca[j]) < 0) out.push(ca[j]);
+    }
+    if (out.length) m[k] = out;
+  }
+  return { rp: m, upload: JSON.stringify(m) !== JSON.stringify(cloud) };
+}
+
 function loadReplies(name) {
   RP = Object.create(null);
   if (!name) return;
@@ -700,16 +883,7 @@ function loadReplies(name) {
     if (!raw) return;
     var o = JSON.parse(raw);
     if (!o || typeof o !== 'object') return;
-    for (var k in o) {
-      if (!Array.isArray(o[k])) continue;
-      var h = +k.slice(1), list = [];
-      for (var i = 0; i < o[k].length && list.length < RP_KEEP; i++) {
-        var id = o[k][i];
-        if (typeof id === 'number' && id >= 0 && id < DB.n
-            && (DB.starts[id] >> 3) === h) list.push(id);   // 词库变了就丢弃旧记录
-      }
-      if (list.length) RP['s' + h] = list;
-    }
+    RP = sanitizeReplies(o);
   } catch (e) { RP = Object.create(null); }
 }
 
@@ -916,12 +1090,13 @@ function resetGame() {
 
 /* 一局收尾：记局数、记画像。中途点「新一轮」也算一局。 */
 function finishRound() {
-  recordRound();
   G.revealed = [];
   G.revealHead = -1;
+  var stuckSyl = '';
   // 没接上就离开：只有「本来有词可接」才算他的问题，
   // 撞上词库里本来就没有出口的音（谁也没法接）不能记到他头上
   if (G.mode !== 'battle' && G.faced >= 0 && cands(G.faced, needTone()).length) {
+    stuckSyl = sylOf(G.faced * 8);
     noteAnswer(G.faced, -1);
     // 复盘：卡住的地方就是他的知识缺口，公布答案并记进「见过」，之后会再带他回来考
     G.revealHead = G.faced;
@@ -929,7 +1104,16 @@ function finishRound() {
     for (var i = 0; i < G.revealed.length; i++) noteSeen(G.revealed[i], 1.5);
   }
   G.faced = -1;
-  pfFinish(G.rounds);          // 强制落盘，把上面这条失败记录一起写进去
+  pfFinish(G.rounds);          // 先更新 PF 并强制落盘，再把完整画像一起记入云端
+  saveReplies();
+  recordRound({
+    steps: G.rounds,
+    mode: G.mode,
+    allowTone: G.allowTone ? 1 : 0,
+    stuck: stuckSyl,
+    winner: G.winner || '',
+    chain: G.chain
+  });
 }
 
 function revealText() {
@@ -959,7 +1143,7 @@ function giveUp() {
   endGame('<b>你认输了，这局我赢。</b>本局共接 ' + G.rounds + ' 轮。点「新一轮」再来。', 'bot');
 }
 
-function play(id, who) {
+function play(id, who, viaHint) {
   var prevTone = G.last >= 0 ? toneOf(DB.ends[G.last]) : 0;
   G.used[id] = 1;
   G.rem[DB.starts[id] >> 3]--;
@@ -970,6 +1154,7 @@ function play(id, who) {
   G.sylUsed[DB.ends[id] >> 3]++;
   G.recent.push(DB.ends[id] >> 3);
   if (G.recent.length > 6) G.recent.shift();
+  if (G.chain && G.chain.length < 500) G.chain.push([id, who === 'bot' ? 'b' : (viaHint ? 'h' : 'u')]);
   bubble(who, id, (G.rounds > 1 && (DB.starts[id] & 7) === prevTone) ? '同调' : '');
 }
 
@@ -986,7 +1171,7 @@ function pick(id) {
   if (G.over) return;
   if (G.mode !== 'battle') { noteSeen(id, 1.2); noteAnswer(G.faced, 0.15); }   // 提示只算极小成功信号，并记入待巩固
   G.faced = -1;
-  play(id, 'user');
+  play(id, 'user', true);
   hintPanel.hidden = true;
   scheduleBot();
 }
@@ -1096,6 +1281,16 @@ function init() {
     msg('');
     setAccount(v);
   };
+
+  if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+    window.addEventListener('pagehide', function () {
+      saveProfile(true);
+      saveReplies();
+      if (acct.cloud === true && acct.hasProfileApi && hasProfileData(PF)) {
+        cloudPut(acct.name, acct.rounds, PF, RP, true);
+      }
+    });
+  }
 
   initAcct();
   resetGame();

@@ -1,0 +1,51 @@
+name: Build, Test and Deploy to Cloudflare Pages
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Build single-file HTML bundles
+        run: |
+          python3 build/encode.py
+          python3 build/build_web.py
+
+      - name: Run test suites
+        run: |
+          node test/smoke.js
+          node test/test_modes.js
+          node test/test_account.js
+          node test/regress.js
+          node test/test_ai.js
+          node test/test_admin.js
+
+      - name: Deploy to Cloudflare Pages
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || '7053b906d2bdbdac99edefeb7d27ebc4' }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "Skipping Cloudflare deploy: set CLOUDFLARE_API_TOKEN repository secret to enable auto-deploy."
+            exit 0
+          fi
+          npx --yes wrangler@3 pages deploy dist --project-name=cyjl --branch=main --commit-dirty=true
