@@ -44,10 +44,14 @@ test/smoke.js           冒烟测试：加载、开局、非法输入
 test/test_modes.js      模式测试：四选一、严格同调、对抗
 test/test_account.js    账号测试：假云端，验证累加、画像双向合并与断网回退
 test/test_admin.js      查询页测试：验证 /admin 解码展示与主界面无入口按钮
+test/test_auto_player.py 独立自动接龙测试程序单测与真实 Chrome 端到端测试
 test/regress.js         回归测试：锁定已修的 bug
 test/test_ai.js         策略测试：提示默认关闭、回复不固定、个性化、常用库偏好
 test/player_model.js    测试共用玩家模型：词汇量 + 常用占比 + 会学
 test/curve.js           学习曲线测试：九类人群 × 100 局，看接龙次数怎么长起来
+tools/auto_player.py    独立自动接龙 CLI / 核心引擎（导入自定义词库、随机选词、<0.5s 反应）
+tools/auto_player_gui.py 独立自动接龙图形界面（Tkinter）
+tools/sample_vocab.txt  示例个人词库（500 条常用 + 100 条生僻）
 dist/index.html         最终产物，双击即玩
 dist/admin.html         独立账号查询页（部署后访问 /admin）
 ```
@@ -115,6 +119,7 @@ node test/smoke.js            # 冒烟测试
 node test/test_modes.js       # 模式测试
 node test/test_account.js     # 账号测试
 node test/test_admin.js       # 查询页测试
+python3 test/test_auto_player.py # 独立自动接龙测试程序（含真实 Chrome 端到端）
 node test/regress.js          # 回归测试（锁定已修的 bug）
 node test/test_ai.js          # 策略测试（提示、去重、个性化、常用库偏好）
 node test/curve.js            # 学习曲线（九类人群 × 100 局，约 3 分钟）
