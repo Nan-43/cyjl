@@ -41,11 +41,12 @@ class MockGatewayState:
             "qwen2.5-vl-7b-instruct",
             "qwen-max",
         ]
-        self.mode: str = "round1"  # round1 | round2 | forbidden403 | retry500
+        self.mode: str = "round1"  # round1 | round2 | forbidden403 | retry500 | length_retry_ok | length_retry_400
         self.requests_seen: list[dict[str, Any]] = []
         self.active_chat = 0
         self.max_active_chat = 0
         self.retry_counter = 0
+        self.length_attempts: dict[str, int] = {}
 
     def reset_metrics(self) -> None:
         with self.lock:
@@ -53,6 +54,7 @@ class MockGatewayState:
             self.active_chat = 0
             self.max_active_chat = 0
             self.retry_counter = 0
+            self.length_attempts.clear()
 
 
 def make_handler(state: MockGatewayState):
@@ -137,6 +139,57 @@ def make_handler(state: MockGatewayState):
             model = payload.get("model", "")
             messages = payload.get("messages", [])
             user_text = "\n".join(str(m.get("content", "")) for m in messages if m.get("role") == "user")
+            max_tokens_req = payload.get("max_tokens")
+
+            if state.mode in ("length_retry_ok", "length_retry_400"):
+                with state.lock:
+                    state.length_attempts[model] = state.length_attempts.get(model, 0) + 1
+                    att = state.length_attempts[model]
+                    state.requests_seen.append(
+                        {
+                            "model": model,
+                            "user_text": user_text,
+                            "max_tokens": max_tokens_req,
+                            "auth_present": self.headers.get("Authorization") == f"Bearer {FAKE_API_KEY}",
+                        }
+                    )
+                if att == 1:
+                    self._send_json(
+                        200,
+                        {
+                            "choices": [
+                                {
+                                    "message": {
+                                        "role": "assistant",
+                                        "content": "",
+                                        "reasoning_content": "partial reasoning cut off by length",
+                                    },
+                                    "finish_reason": "length",
+                                }
+                            ],
+                            "usage": {"prompt_tokens": 100, "completion_tokens": max_tokens_req or 0},
+                        },
+                    )
+                    return
+                if state.mode == "length_retry_400":
+                    self._send_json(400, {"error": {"message": "max_tokens exceeds model limit"}})
+                    return
+                self._send_json(
+                    200,
+                    {
+                        "choices": [
+                            {
+                                "message": {
+                                    "role": "assistant",
+                                    "content": "<think>short final check</think>\nVERDICT: AGREE\n扩容重试后完成。",
+                                },
+                                "finish_reason": "stop",
+                            }
+                        ],
+                        "usage": {"prompt_tokens": 100, "completion_tokens": 320},
+                    },
+                )
+                return
 
             with state.lock:
                 state.active_chat += 1
@@ -146,6 +199,7 @@ def make_handler(state: MockGatewayState):
                     {
                         "model": model,
                         "user_text": user_text,
+                        "max_tokens": max_tokens_req,
                         "auth_present": self.headers.get("Authorization") == f"Bearer {FAKE_API_KEY}",
                     }
                 )
@@ -395,6 +449,170 @@ class TongjiReviewTest(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(self.state.retry_counter, 2)
         self.assertIn("AGREE", data["choices"][0]["message"]["content"])
+
+    def test_length_truncation_auto_retry_and_400_fallback(self) -> None:
+        # Case A: finish_reason=length with empty content retries once at 2x max_tokens and recovers AGREE.
+        self.state.mode = "length_retry_ok"
+        self.state.reset_metrics()
+        rev = tmr.call_model_review(
+            provider_label="DeepSeek",
+            model_id="deepseek-r1",
+            base_url=self.base_url,
+            api_key=FAKE_API_KEY,
+            user_prompt="review please",
+            timeout=10,
+            max_tokens=16384,
+            temperature=0.2,
+        )
+        self.assertEqual(rev["status"], "ok")
+        self.assertEqual(rev["verdict"], "AGREE")
+        self.assertTrue(rev["retried_for_length"])
+        self.assertEqual(rev["max_tokens_used"], 32768)
+        self.assertEqual(rev["finish_reason"], "stop")
+        self.assertEqual([r["max_tokens"] for r in self.state.requests_seen], [16384, 32768])
+        self.assertIn("short final check", rev["reasoning_content"])
+        self.assertNotIn("<think>", rev["content"])
+        meta = tmr._format_review_meta(rev)
+        self.assertIn("finish=stop", meta)
+        self.assertIn("out=320 tok", meta)
+        self.assertIn("retried", meta)
+
+        # Case B: retry rejected with HTTP 400 falls back cleanly to attempt 1 instead of ERROR.
+        self.state.mode = "length_retry_400"
+        self.state.reset_metrics()
+        rev_fb = tmr.call_model_review(
+            provider_label="Qwen",
+            model_id="qwen-max",
+            base_url=self.base_url,
+            api_key=FAKE_API_KEY,
+            user_prompt="review please",
+            timeout=10,
+            max_tokens=16384,
+            temperature=0.2,
+        )
+        self.assertEqual(rev_fb["status"], "ok")
+        self.assertEqual(rev_fb["verdict"], "UNKNOWN")
+        self.assertFalse(rev_fb["retried_for_length"])
+        self.assertEqual(rev_fb["max_tokens_used"], 16384)
+        self.assertIn("partial reasoning cut off", rev_fb["reasoning_content"])
+
+    def test_extract_content_and_reasoning_variants(self) -> None:
+        # Inline <think>...</think> + message.reasoning field
+        c1, r1 = tmr._extract_content_and_reasoning(
+            {
+                "content": f"<think>检查密钥 {FAKE_API_KEY}</think>\n\nVERDICT: REVISE\n1. 修改页码。",
+                "reasoning": "前置思考",
+            },
+            FAKE_API_KEY,
+        )
+        self.assertEqual(tmr.parse_verdict(c1), "REVISE")
+        self.assertNotIn("<think>", c1)
+        self.assertIn("前置思考", r1)
+        self.assertIn("[REDACTED]", r1)
+        self._assert_no_secret_leak(c1, r1)
+
+        # message.thinking field + unclosed <think>
+        c2, r2 = tmr._extract_content_and_reasoning(
+            {"content": "<think>还未思考结束", "thinking": "思维链片段"},
+            FAKE_API_KEY,
+        )
+        self.assertEqual(c2, "")
+        self.assertEqual(tmr.parse_verdict(c2), "UNKNOWN")
+        self.assertIn("思维链片段", r2)
+        self.assertIn("还未思考结束", r2)
+
+    def test_read_context_file_lossless_real_summary_json(self) -> None:
+        summary_path = ROOT / "experiments" / "results" / "summary.json"
+        text, truncated, orig_len = tmr.read_context_file(summary_path, tmr.MAX_CONTEXT_CHARS)
+        self.assertFalse(truncated)
+        self.assertLess(orig_len, tmr.MAX_CONTEXT_CHARS)
+        parsed = json.loads(text)
+        for ds_key in ("vocab_600_s42", "vocab_600_s101", "vocab_1000_s42"):
+            self.assertIn(ds_key, parsed["datasets"])
+        self.assertIn("pooled_across_all_datasets", parsed)
+        self.assertIn("overall_auto_player_perf", parsed)
+
+    def test_step3_auto_attaches_steps_1_and_2(self) -> None:
+        self.state.mode = "round2"
+        self.state.reset_metrics()
+        proc = self._run_cli(
+            "--report-dir",
+            str(self.report_dir),
+            "--out-dir",
+            str(self.out_dir),
+            "--step",
+            "3",
+            "--round",
+            "1",
+        )
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertEqual(len(self.state.requests_seen), 2)
+        for req in self.state.requests_seen:
+            self.assertIn("引用 L01-L14 原理说明。", req["user_text"])
+            self.assertIn("受控基线与平均反应 42ms。", req["user_text"])
+        data = json.loads((self.out_dir / "review_round1.json").read_text(encoding="utf-8"))
+        ctx_files = data["steps"][0]["context_files"]
+        self.assertTrue(any("step1_principles.md" in c for c in ctx_files))
+        self.assertTrue(any("step2_experiments.md" in c for c in ctx_files))
+
+    def test_skip_all_unknown_prior_review_on_auto_detect(self) -> None:
+        self.out_dir.mkdir(parents=True, exist_ok=True)
+        bad_md = self.out_dir / "review_round1.md"
+        bad_json = self.out_dir / "review_round1.json"
+        bad_md.write_text("# Round 1\nUNUSABLE_PRIOR_MARKER\n", encoding="utf-8")
+        bad_json.write_text(
+            json.dumps(
+                {
+                    "round": 1,
+                    "steps": [
+                        {
+                            "step": 1,
+                            "reviews": {
+                                "deepseek": {"verdict": "UNKNOWN", "content": ""},
+                                "qwen": {"verdict": "UNKNOWN", "content": ""},
+                            },
+                        }
+                    ],
+                },
+                ensure_ascii=False,
+            ),
+            encoding="utf-8",
+        )
+        self.assertFalse(tmr.is_usable_prev_review(bad_md))
+
+        # Auto-detect should skip the unusable prior review.
+        self.state.mode = "round2"
+        self.state.reset_metrics()
+        p_auto = self._run_cli(
+            "--report-dir",
+            str(self.report_dir),
+            "--out-dir",
+            str(self.out_dir),
+            "--step",
+            "1",
+        )
+        self.assertEqual(p_auto.returncode, 0, p_auto.stdout + p_auto.stderr)
+        self.assertIn("已自动跳过", p_auto.stdout)
+        self.assertTrue(all("UNUSABLE_PRIOR_MARKER" not in r["user_text"] for r in self.state.requests_seen))
+        r2_data = json.loads((self.out_dir / "review_round2.json").read_text(encoding="utf-8"))
+        self.assertIsNone(r2_data["prev_review_file"])
+
+        # Explicit --prev-review must still attach the specified file.
+        self.state.reset_metrics()
+        p_explicit = self._run_cli(
+            "--report-dir",
+            str(self.report_dir),
+            "--out-dir",
+            str(self.out_dir),
+            "--step",
+            "1",
+            "--round",
+            "3",
+            "--prev-review",
+            str(bad_md),
+        )
+        self.assertEqual(p_explicit.returncode, 0, p_explicit.stdout + p_explicit.stderr)
+        self.assertTrue(all("UNUSABLE_PRIOR_MARKER" in r["user_text"] for r in self.state.requests_seen))
 
 
 if __name__ == "__main__":

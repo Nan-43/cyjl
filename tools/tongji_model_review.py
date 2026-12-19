@@ -30,13 +30,14 @@ from typing import Any
 DEFAULT_BASE_URL = "https://agi.tongji.edu.cn/v1"
 DEFAULT_REPORT_DIR = "report"
 DEFAULT_OUT_DIR = "report/reviews"
-DEFAULT_TIMEOUT = 180
-DEFAULT_MAX_TOKENS = 2500
+DEFAULT_TIMEOUT = 300
+DEFAULT_MAX_TOKENS = 16384
+MAX_AUTO_RETRY_TOKENS = 32768
 DEFAULT_TEMPERATURE = 0.2
 DEFAULT_SUMMARY_RELPATH = Path("experiments") / "results" / "summary.json"
 API_KEY_ENV = "TONGJI_AGI_API_KEY"
-MAX_CONTEXT_CHARS = 12000
-MAX_PREV_REVIEW_CHARS = 12000
+MAX_CONTEXT_CHARS = 250000
+MAX_PREV_REVIEW_CHARS = 80000
 RETRY_BACKOFF_SECONDS = 1.5
 RETRYABLE_STATUS_CODES = {429, 500, 502, 503, 504}
 
@@ -44,9 +45,10 @@ SYSTEM_PROMPT = (
     "你是一位严谨的《人工智能导论》课程报告评审专家。"
     "请完全依据所提供的待审材料与参考上下文进行独立、客观的学术审稿，不要客套，不要虚构未提供的数据或引用。\n"
     "输出格式硬性要求：\n"
-    "1. 回复的第一行必须严格为 `VERDICT: AGREE` 或 `VERDICT: REVISE`（不要在第一行前加导语或附加解释）。\n"
-    "2. 若判定为 `VERDICT: AGREE`，随后用 2–4 句简明说明核验要点与通过理由。\n"
-    "3. 若判定为 `VERDICT: REVISE`，随后给出编号的具体修改建议，指明问题位置、原因及可执行改法，区分关键问题与可选优化。"
+    "1. 如果你是带思考/推理过程的模型，在完成内部思考后，**必须**在最终正文输出（`content`）中给出完整审稿意见，切勿把结论只留在思考过程里。\n"
+    "2. 最终正文的第一行必须严格为 `VERDICT: AGREE` 或 `VERDICT: REVISE`（不要在第一行前加导语或附加解释）。\n"
+    "3. 若判定为 `VERDICT: AGREE`，随后简明扼要或详实地说明核验要点与通过理由。\n"
+    "4. 若判定为 `VERDICT: REVISE`，随后给出编号的具体修改建议，指明问题位置、原因及可执行改法，区分关键问题与可选优化。"
 )
 
 STEPS: dict[int, dict[str, str]] = {
@@ -94,6 +96,8 @@ _VERDICT_RE = re.compile(
     r"(?:[*_`~]+\s*)*(AGREE|REVISE)(?:\s*[*_`~]+)*\s*$",
     re.IGNORECASE,
 )
+_THINK_BLOCK_RE = re.compile(r"<think>(.*?)</think>", re.IGNORECASE | re.DOTALL)
+_UNCLOSED_THINK_RE = re.compile(r"^\s*<think>(.*)$", re.IGNORECASE | re.DOTALL)
 _ROUND_FILE_RE = re.compile(r"^review_round(\d+)\.(?:json|md)$")
 _PARAM_SIZE_RE = re.compile(r"(\d+(?:\.\d+)?)b\b", re.IGNORECASE)
 _VERSION_NUM_RE = re.compile(r"qwen(\d+(?:\.\d+)?)", re.IGNORECASE)
@@ -440,12 +444,65 @@ def read_text_truncated(path: Path, max_chars: int) -> tuple[str, bool, int]:
     return cut + notice, True, orig_len
 
 
+def read_context_file(path: Path, max_chars: int) -> tuple[str, bool, int]:
+    """Read a context file; compact large JSON losslessly before checking max_chars."""
+    full = path.read_text(encoding="utf-8", errors="replace")
+    text = full
+    if path.suffix.lower() == ".json" and len(full) > 40000:
+        try:
+            parsed = json.loads(full)
+            text = json.dumps(parsed, ensure_ascii=False, separators=(",", ":"))
+        except json.JSONDecodeError:
+            text = full
+    orig_len = len(text)
+    if orig_len <= max_chars:
+        return text, False, orig_len
+    cut = text[:max_chars]
+    nl = cut.rfind("\n")
+    if nl > int(max_chars * 0.7):
+        cut = cut[:nl]
+    notice = (
+        f"\n\n... [内容过长已截断：原始 {orig_len} 字符，仅保留前 {len(cut)} 字符]"
+    )
+    return cut + notice, True, orig_len
+
+
+def is_usable_prev_review(md_path: Path) -> bool:
+    """Return False only if sibling JSON confirms all prior reviews are empty UNKNOWN/ERROR."""
+    json_path = md_path.with_suffix(".json")
+    if not json_path.is_file():
+        return True
+    try:
+        data = json.loads(json_path.read_text(encoding="utf-8", errors="replace"))
+    except (OSError, json.JSONDecodeError):
+        return True
+    if not isinstance(data, dict):
+        return True
+    steps = data.get("steps")
+    if not isinstance(steps, list) or not steps:
+        return True
+    for step in steps:
+        if not isinstance(step, dict):
+            continue
+        reviews = step.get("reviews")
+        if not isinstance(reviews, dict):
+            continue
+        for rev in reviews.values():
+            if not isinstance(rev, dict):
+                continue
+            verdict = rev.get("verdict")
+            content = rev.get("content")
+            if verdict in ("AGREE", "REVISE") or (isinstance(content, str) and content.strip()):
+                return True
+    return False
+
+
 def collect_step_context_files(
     step_num: int,
     report_dir: Path,
     extra_context_paths: list[Path],
 ) -> list[Path]:
-    """Build deduplicated context file list; auto-attach summary.json for Step 2."""
+    """Build deduplicated context file list; auto-attach summary.json (Step 2) and Steps 1–2 (Step 3)."""
     files: list[Path] = []
     seen: set[Path] = set()
 
@@ -467,6 +524,11 @@ def collect_step_context_files(
             if cand.is_file():
                 _add(cand)
                 break
+    elif step_num == 3:
+        for ref_step in (1, 2):
+            cand = report_dir / STEPS[ref_step]["relpath"]
+            if cand.is_file():
+                _add(cand)
     return files
 
 
@@ -519,6 +581,58 @@ def build_user_prompt(
     return "\n".join(parts)
 
 
+def _extract_content_and_reasoning(message: dict[str, Any], api_key: str) -> tuple[str, str]:
+    """Extract content and reasoning across OpenAI-compatible variants, stripping <think> tags."""
+    raw_content = message.get("content")
+    if isinstance(raw_content, list):
+        raw_content = "\n".join(
+            part.get("text", "") if isinstance(part, dict) else str(part)
+            for part in raw_content
+        )
+    content_text = raw_content if isinstance(raw_content, str) else ""
+
+    reasoning_parts: list[str] = []
+    for field in ("reasoning_content", "reasoning", "thinking"):
+        val = message.get(field)
+        if isinstance(val, str) and val.strip():
+            reasoning_parts.append(val.strip())
+            break
+
+    inline_thinks = [m.strip() for m in _THINK_BLOCK_RE.findall(content_text) if m.strip()]
+    if inline_thinks:
+        reasoning_parts.extend(inline_thinks)
+        content_text = _THINK_BLOCK_RE.sub("", content_text)
+
+    content_text = content_text.strip()
+    if content_text:
+        unclosed = _UNCLOSED_THINK_RE.match(content_text)
+        if unclosed:
+            inner = unclosed.group(1).strip()
+            if inner:
+                reasoning_parts.append(inner)
+            content_text = ""
+
+    content = scrub_secret(content_text, api_key)
+    reasoning_content = scrub_secret("\n\n".join(reasoning_parts).strip(), api_key)
+    return content, reasoning_content
+
+
+def _format_review_meta(rev: dict[str, Any]) -> str:
+    """Build concise timing/finish/token diagnostic suffix for headings and console logs."""
+    parts = [f"{rev['elapsed_sec']}s"]
+    finish_reason = rev.get("finish_reason")
+    if finish_reason:
+        parts.append(f"finish={finish_reason}")
+    usage = rev.get("usage")
+    if isinstance(usage, dict):
+        comp_tokens = usage.get("completion_tokens")
+        if isinstance(comp_tokens, int) and not isinstance(comp_tokens, bool):
+            parts.append(f"out={comp_tokens} tok")
+    if rev.get("retried_for_length"):
+        parts.append("retried")
+    return " | ".join(parts)
+
+
 def call_model_review(
     provider_label: str,
     model_id: str,
@@ -531,17 +645,17 @@ def call_model_review(
 ) -> dict[str, Any]:
     """Call POST <base_url>/chat/completions for one model and parse response safely."""
     url = f"{normalize_base_url(base_url)}/chat/completions"
-    payload = {
-        "model": model_id,
-        "messages": [
-            {"role": "system", "content": SYSTEM_PROMPT},
-            {"role": "user", "content": user_prompt},
-        ],
-        "temperature": temperature,
-        "max_tokens": max_tokens,
-    }
-    t0 = time.monotonic()
-    try:
+
+    def _invoke(limit_tokens: int) -> dict[str, Any]:
+        payload = {
+            "model": model_id,
+            "messages": [
+                {"role": "system", "content": SYSTEM_PROMPT},
+                {"role": "user", "content": user_prompt},
+            ],
+            "temperature": temperature,
+            "max_tokens": limit_tokens,
+        }
         status, data = http_json_request(
             url,
             api_key=api_key,
@@ -550,7 +664,6 @@ def call_model_review(
             payload=payload,
             retry_once=True,
         )
-        elapsed = round(time.monotonic() - t0, 3)
         choices = data.get("choices") if isinstance(data, dict) else None
         if not isinstance(choices, list) or not choices:
             raise ApiRequestError(
@@ -560,30 +673,50 @@ def call_model_review(
             )
         choice0 = choices[0] if isinstance(choices[0], dict) else {}
         message = choice0.get("message") if isinstance(choice0.get("message"), dict) else {}
-        raw_content = message.get("content")
-        if isinstance(raw_content, list):
-            raw_content = "\n".join(
-                part.get("text", "") if isinstance(part, dict) else str(part)
-                for part in raw_content
-            )
-        content = scrub_secret((raw_content or "").strip() if isinstance(raw_content, str) else "", api_key)
-        raw_reasoning = message.get("reasoning_content")
-        reasoning_content = scrub_secret(
-            raw_reasoning.strip() if isinstance(raw_reasoning, str) else "",
-            api_key,
-        )
+        content, reasoning_content = _extract_content_and_reasoning(message, api_key)
         verdict = parse_verdict(content)
         return {
-            "provider_label": provider_label,
-            "model": model_id,
-            "status": "ok",
             "verdict": verdict,
             "content": content,
             "reasoning_content": reasoning_content,
             "finish_reason": choice0.get("finish_reason"),
             "usage": data.get("usage") if isinstance(data, dict) else None,
-            "elapsed_sec": elapsed,
             "http_status": status,
+            "max_tokens_used": limit_tokens,
+        }
+
+    t0 = time.monotonic()
+    retried_for_length = False
+    try:
+        parsed = _invoke(max_tokens)
+        if (
+            not parsed["content"]
+            and (parsed["finish_reason"] == "length" or bool(parsed["reasoning_content"]))
+            and max_tokens < MAX_AUTO_RETRY_TOKENS
+        ):
+            retry_max_tokens = min(MAX_AUTO_RETRY_TOKENS, max_tokens * 2)
+            try:
+                parsed = _invoke(retry_max_tokens)
+                retried_for_length = True
+            except ApiRequestError as retry_exc:
+                # Some gateways cap max_tokens per model with HTTP 400; fall back to attempt 1.
+                if retry_exc.status_code != 400:
+                    raise
+
+        elapsed = round(time.monotonic() - t0, 3)
+        return {
+            "provider_label": provider_label,
+            "model": model_id,
+            "status": "ok",
+            "verdict": parsed["verdict"],
+            "content": parsed["content"],
+            "reasoning_content": parsed["reasoning_content"],
+            "finish_reason": parsed["finish_reason"],
+            "usage": parsed["usage"],
+            "elapsed_sec": elapsed,
+            "http_status": parsed["http_status"],
+            "max_tokens_used": parsed["max_tokens_used"],
+            "retried_for_length": retried_for_length,
             "error": None,
             "hint": None,
         }
@@ -600,6 +733,8 @@ def call_model_review(
             "usage": None,
             "elapsed_sec": elapsed,
             "http_status": exc.status_code,
+            "max_tokens_used": max_tokens,
+            "retried_for_length": retried_for_length,
             "error": scrub_secret(exc.message, api_key),
             "hint": scrub_secret(exc.hint, api_key),
         }
@@ -616,6 +751,8 @@ def call_model_review(
             "usage": None,
             "elapsed_sec": elapsed,
             "http_status": None,
+            "max_tokens_used": max_tokens,
+            "retried_for_length": retried_for_length,
             "error": scrub_secret(f"未预期异常：{type(exc).__name__}: {exc}", api_key),
             "hint": "提示：请检查返回内容格式或稍后重试。",
         }
@@ -696,7 +833,7 @@ def render_markdown_report(result: dict[str, Any], md_filename: str) -> str:
             rev = step_res["reviews"][key]
             lines.extend([
                 "",
-                f"### {rev['provider_label']}（`{rev['model']}`）— `{rev['verdict']}`（{rev['elapsed_sec']}s）",
+                f"### {rev['provider_label']}（`{rev['model']}`）— `{rev['verdict']}`（{_format_review_meta(rev)}）",
                 "",
             ])
             if rev["status"] != "ok":
@@ -714,7 +851,7 @@ def render_markdown_report(result: dict[str, Any], md_filename: str) -> str:
             else:
                 lines.append("_（模型未返回正文 `content`。）_")
 
-            if rev.get("reasoning_content") and len(rev["content"]) < 40:
+            if rev.get("reasoning_content") and (len(rev["content"]) < 40 or rev["verdict"] == "UNKNOWN"):
                 lines.extend([
                     "",
                     "<details>",
@@ -906,7 +1043,10 @@ def main(argv: list[str] | None = None) -> int:
     elif round_num > 1:
         cand = out_dir / f"review_round{round_num - 1}.md"
         if cand.is_file():
-            prev_review_path = cand
+            if is_usable_prev_review(cand):
+                prev_review_path = cand
+            else:
+                print(f"提示：上一轮评审 {cand} 全部为 UNKNOWN/ERROR 且无正文，已自动跳过，不附带为复审参考。")
 
     if prev_review_path is not None:
         prev_review_text, truncated, orig_len = read_text_truncated(prev_review_path, MAX_PREV_REVIEW_CHARS)
@@ -955,7 +1095,9 @@ def main(argv: list[str] | None = None) -> int:
         ctx_paths = collect_step_context_files(s, report_dir, extra_ctx_paths)
         ctx_items: list[tuple[Path, str]] = []
         for cp in ctx_paths:
-            ctext, _, _ = read_text_truncated(cp, MAX_CONTEXT_CHARS)
+            ctext, truncated, orig_len = read_context_file(cp, MAX_CONTEXT_CHARS)
+            if truncated:
+                print(f"提示：参考文件 {cp} 较长（{orig_len} 字符），已截断后附带。")
             ctx_items.append((cp, ctext))
 
         prompt = build_user_prompt(
@@ -998,8 +1140,8 @@ def main(argv: list[str] | None = None) -> int:
         reviews = {"deepseek": rev_ds, "qwen": rev_qw}
         consensus = compute_step_consensus(reviews)
         print(
-            f"  DeepSeek: {rev_ds['verdict']} ({rev_ds['elapsed_sec']}s) | "
-            f"Qwen: {rev_qw['verdict']} ({rev_qw['elapsed_sec']}s) -> {_consensus_badge(consensus)}"
+            f"  DeepSeek: {rev_ds['verdict']} ({_format_review_meta(rev_ds)}) | "
+            f"Qwen: {rev_qw['verdict']} ({_format_review_meta(rev_qw)}) -> {_consensus_badge(consensus)}"
         )
         for rev in (rev_ds, rev_qw):
             if rev["status"] != "ok":
