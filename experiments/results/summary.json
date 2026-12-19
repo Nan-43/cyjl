@@ -1,0 +1,4237 @@
+{
+  "methodology": {
+    "data_source_dict": "data/idioms.json",
+    "dict_dedup_entries": 30859,
+    "dict_common_level_ge3": 7243,
+    "programs": {
+      "ours": "完整自适应系统（ours）",
+      "static_freq": "消融对照 · 仅常用词分级无学习（static_freq）",
+      "prob_weighted": "普通程序 A · 按可接概率加权（prob_weighted）",
+      "prob_greedy": "普通程序 B · 最大可接概率贪心（prob_greedy）"
+    },
+    "auto_player_args": {
+      "mode": "study",
+      "allow_tone": true,
+      "interval": 0,
+      "round_delay": 0.05,
+      "on_stuck": "giveup",
+      "headless": true,
+      "max_steps": 200,
+      "seed": 2026,
+      "workers": 4
+    },
+    "std_definition": "sample standard deviation (ddof=1)",
+    "bot_quality_caveat": "机器人出词质量基于 auto_player.py 输出的 MoveRecord.req_word（每手玩家作答前网页机器人给出的词）。在 outcome='user_vocab_empty' 的回合中，导致玩家无词可接的最后一条机器人词仅记录了 round.stuck_syl / stuck_tone，未写入 MoveRecord.req_word，因此 bot_quality 覆盖的是所有引出下一玩家回合的机器人出词。"
+  },
+  "vocabs": {
+    "vocab_600_s42": {
+      "file": "experiments/vocab_600_s42.txt",
+      "loaded": 600,
+      "common_level_ge3": 500,
+      "rare_level_lt3": 100,
+      "covered_syls": 220,
+      "covered_syls_pct_of_391": 56.27,
+      "yi_start_count": 29,
+      "top_5_start_syls": [
+        {
+          "syl": "bu",
+          "count": 31
+        },
+        {
+          "syl": "yi",
+          "count": 29
+        },
+        {
+          "syl": "shi",
+          "count": 13
+        },
+        {
+          "syl": "wu",
+          "count": 12
+        },
+        {
+          "syl": "da",
+          "count": 10
+        }
+      ]
+    },
+    "vocab_600_s101": {
+      "file": "experiments/vocab_600_s101.txt",
+      "loaded": 600,
+      "common_level_ge3": 500,
+      "rare_level_lt3": 100,
+      "covered_syls": 224,
+      "covered_syls_pct_of_391": 57.29,
+      "yi_start_count": 29,
+      "top_5_start_syls": [
+        {
+          "syl": "yi",
+          "count": 29
+        },
+        {
+          "syl": "bu",
+          "count": 21
+        },
+        {
+          "syl": "shi",
+          "count": 15
+        },
+        {
+          "syl": "da",
+          "count": 12
+        },
+        {
+          "syl": "ren",
+          "count": 12
+        }
+      ]
+    },
+    "vocab_1000_s42": {
+      "file": "experiments/vocab_1000_s42.txt",
+      "loaded": 1000,
+      "common_level_ge3": 800,
+      "rare_level_lt3": 200,
+      "covered_syls": 274,
+      "covered_syls_pct_of_391": 70.08,
+      "yi_start_count": 46,
+      "top_5_start_syls": [
+        {
+          "syl": "yi",
+          "count": 46
+        },
+        {
+          "syl": "bu",
+          "count": 41
+        },
+        {
+          "syl": "shi",
+          "count": 21
+        },
+        {
+          "syl": "da",
+          "count": 19
+        },
+        {
+          "syl": "wu",
+          "count": 19
+        }
+      ]
+    }
+  },
+  "datasets": {
+    "vocab_600_s42": {
+      "rounds_per_program": 15,
+      "early_range": "1-5",
+      "mid_range": "6-10",
+      "late_range": "11-15",
+      "programs": {
+        "ours": {
+          "account": "b_600s42_ours",
+          "url": "file:///home/antigravity/cyjl/cyjl/dist/index.html",
+          "vocab_loaded": 600,
+          "vocab_covered_syls": 220,
+          "rounds_completed": 15,
+          "stopped_early": false,
+          "invariants_ok": true,
+          "outcome_counts": {
+            "user_vocab_empty": 15
+          },
+          "total_chain_rows": {
+            "n": 15,
+            "mean": 72.4,
+            "median": 68.0,
+            "std": 51.28,
+            "min": 8,
+            "max": 170,
+            "sum": 1086,
+            "rounds": [
+              68,
+              58,
+              170,
+              16,
+              96,
+              94,
+              8,
+              70,
+              10,
+              144,
+              92,
+              58,
+              48,
+              12,
+              142
+            ],
+            "early": {
+              "range": "1-5",
+              "n": 5,
+              "mean": 81.6,
+              "median": 68.0,
+              "std": 57.16,
+              "min": 16,
+              "max": 170,
+              "sum": 408
+            },
+            "mid": {
+              "range": "6-10",
+              "n": 5,
+              "mean": 65.2,
+              "median": 70.0,
+              "std": 57.84,
+              "min": 8,
+              "max": 144,
+              "sum": 326
+            },
+            "late": {
+              "range": "11-15",
+              "n": 5,
+              "mean": 70.4,
+              "median": 58.0,
+              "std": 49.14,
+              "min": 12,
+              "max": 142,
+              "sum": 352
+            },
+            "late_minus_early": -11.2,
+            "late_over_early_pct": -13.73,
+            "late_over_early_ratio": 0.86
+          },
+          "player_moves": {
+            "n": 15,
+            "mean": 36.2,
+            "median": 34.0,
+            "std": 25.64,
+            "min": 4,
+            "max": 85,
+            "sum": 543,
+            "rounds": [
+              34,
+              29,
+              85,
+              8,
+              48,
+              47,
+              4,
+              35,
+              5,
+              72,
+              46,
+              29,
+              24,
+              6,
+              71
+            ],
+            "early": {
+              "range": "1-5",
+              "n": 5,
+              "mean": 40.8,
+              "median": 34.0,
+              "std": 28.58,
+              "min": 8,
+              "max": 85,
+              "sum": 204
+            },
+            "mid": {
+              "range": "6-10",
+              "n": 5,
+              "mean": 32.6,
+              "median": 35.0,
+              "std": 28.92,
+              "min": 4,
+              "max": 72,
+              "sum": 163
+            },
+            "late": {
+              "range": "11-15",
+              "n": 5,
+              "mean": 35.2,
+              "median": 29.0,
+              "std": 24.57,
+              "min": 6,
+              "max": 71,
+              "sum": 176
+            },
+            "late_minus_early": -5.6,
+            "late_over_early_pct": -13.73,
+            "late_over_early_ratio": 0.86
+          },
+          "bot_quality": {
+            "total_bot_words_observed": 528,
+            "matched_in_idioms_json": 528,
+            "unrecorded_final_bot_turns_on_stuck": 15,
+            "unique_bot_words": 375,
+            "unique_bot_word_ratio_pct": 71.02,
+            "common_level_ge3_count": 514,
+            "common_level_ge3_pct": 97.35,
+            "rare_level0_count": 14,
+            "rare_level0_pct": 2.65,
+            "avg_level": 6.42,
+            "median_level": 7.0,
+            "avg_distinct_bot_start_syls_per_round": 30.33,
+            "avg_distinct_bot_end_syls_per_round": 14.07,
+            "total_distinct_bot_start_syls": 120,
+            "total_distinct_bot_end_syls": 46,
+            "end_syl_entropy_bits": 4.2002,
+            "yi_end_count": 98,
+            "yi_end_pct": 18.56,
+            "top_bot_start_syls": [
+              {
+                "syl": "shi",
+                "count": 32,
+                "pct": 6.06
+              },
+              {
+                "syl": "xi",
+                "count": 20,
+                "pct": 3.79
+              },
+              {
+                "syl": "xie",
+                "count": 14,
+                "pct": 2.65
+              },
+              {
+                "syl": "jian",
+                "count": 12,
+                "pct": 2.27
+              },
+              {
+                "syl": "yi",
+                "count": 12,
+                "pct": 2.27
+              },
+              {
+                "syl": "jiang",
+                "count": 11,
+                "pct": 2.08
+              },
+              {
+                "syl": "duo",
+                "count": 10,
+                "pct": 1.89
+              },
+              {
+                "syl": "ran",
+                "count": 10,
+                "pct": 1.89
+              }
+            ],
+            "top_bot_end_syls": [
+              {
+                "syl": "yi",
+                "count": 98,
+                "pct": 18.56
+              },
+              {
+                "syl": "shi",
+                "count": 90,
+                "pct": 17.05
+              },
+              {
+                "syl": "ji",
+                "count": 40,
+                "pct": 7.58
+              },
+              {
+                "syl": "zhi",
+                "count": 40,
+                "pct": 7.58
+              },
+              {
+                "syl": "li",
+                "count": 38,
+                "pct": 7.2
+              },
+              {
+                "syl": "xin",
+                "count": 30,
+                "pct": 5.68
+              },
+              {
+                "syl": "yu",
+                "count": 26,
+                "pct": 4.92
+              },
+              {
+                "syl": "di",
+                "count": 15,
+                "pct": 2.84
+              }
+            ],
+            "stuck_analysis": {
+              "total_stuck_rounds": 15,
+              "stuck_zero_in_vocab": 12,
+              "stuck_exhausted_in_round": 3,
+              "top_stuck_syls": [
+                {
+                  "syl": "di",
+                  "count": 3,
+                  "pct_of_stuck": 20.0,
+                  "vocab_count_for_syl": 2
+                },
+                {
+                  "syl": "ni",
+                  "count": 2,
+                  "pct_of_stuck": 13.33,
+                  "vocab_count_for_syl": 0
+                },
+                {
+                  "syl": "ye",
+                  "count": 1,
+                  "pct_of_stuck": 6.67,
+                  "vocab_count_for_syl": 0
+                },
+                {
+                  "syl": "dao",
+                  "count": 1,
+                  "pct_of_stuck": 6.67,
+                  "vocab_count_for_syl": 0
+                },
+                {
+                  "syl": "mian",
+                  "count": 1,
+                  "pct_of_stuck": 6.67,
+                  "vocab_count_for_syl": 0
+                },
+                {
+                  "syl": "ju",
+                  "count": 1,
+                  "pct_of_stuck": 6.67,
+                  "vocab_count_for_syl": 0
+                },
+                {
+                  "syl": "nian",
+                  "count": 1,
+                  "pct_of_stuck": 6.67,
+                  "vocab_count_for_syl": 0
+                },
+                {
+                  "syl": "zhu",
+                  "count": 1,
+                  "pct_of_stuck": 6.67,
+                  "vocab_count_for_syl": 0
+                },
+                {
+                  "syl": "jiao",
+                  "count": 1,
+                  "pct_of_stuck": 6.67,
+                  "vocab_count_for_syl": 0
+                },
+                {
+                  "syl": "kong",
+                  "count": 1,
+                  "pct_of_stuck": 6.67,
+                  "vocab_count_for_syl": 0
+                }
+              ]
+            }
+          },
+          "auto_player_perf": {
+            "total_moves": 543,
+            "min_react_ms": 55.52,
+            "avg_react_ms": 119.77,
+            "median_react_ms": 112.49,
+            "p95_react_ms": 191.79,
+            "p99_react_ms": 253.26,
+            "max_react_ms": 297.02,
+            "moves_under_500ms": 543,
+            "moves_ge_500ms": 0,
+            "pct_under_500ms": 100.0
+          }
+        },
+        "static_freq": {
+          "account": "b_600s42_sf",
+          "url": "file:///home/antigravity/cyjl/cyjl/experiments/baseline_static_freq.html",
+          "vocab_loaded": 600,
+          "vocab_covered_syls": 220,
+          "rounds_completed": 15,
+          "stopped_early": false,
+          "invariants_ok": true,
+          "outcome_counts": {
+            "user_vocab_empty": 15
+          },
+          "total_chain_rows": {
+            "n": 15,
+            "mean": 41.07,
+            "median": 38.0,
+            "std": 22.71,
+            "min": 12,
+            "max": 92,
+            "sum": 616,
+            "rounds": [
+              44,
+              48,
+              76,
+              92,
+              12,
+              54,
+              60,
+              14,
+              36,
+              18,
+              26,
+              38,
+              20,
+              40,
+              38
+            ],
+            "early": {
+              "range": "1-5",
+              "n": 5,
+              "mean": 54.4,
+              "median": 48.0,
+              "std": 30.93,
+              "min": 12,
+              "max": 92,
+              "sum": 272
+            },
+            "mid": {
+              "range": "6-10",
+              "n": 5,
+              "mean": 36.4,
+              "median": 36.0,
+              "std": 20.66,
+              "min": 14,
+              "max": 60,
+              "sum": 182
+            },
+            "late": {
+              "range": "11-15",
+              "n": 5,
+              "mean": 32.4,
+              "median": 38.0,
+              "std": 8.88,
+              "min": 20,
+              "max": 40,
+              "sum": 162
+            },
+            "late_minus_early": -22.0,
+            "late_over_early_pct": -40.44,
+            "late_over_early_ratio": 0.6
+          },
+          "player_moves": {
+            "n": 15,
+            "mean": 20.53,
+            "median": 19.0,
+            "std": 11.36,
+            "min": 6,
+            "max": 46,
+            "sum": 308,
+            "rounds": [
+              22,
+              24,
+              38,
+              46,
+              6,
+              27,
+              30,
+              7,
+              18,
+              9,
+              13,
+              19,
+              10,
+              20,
+              19
+            ],
+            "early": {
+              "range": "1-5",
+              "n": 5,
+              "mean": 27.2,
+              "median": 24.0,
+              "std": 15.47,
+              "min": 6,
+              "max": 46,
+              "sum": 136
+            },
+            "mid": {
+              "range": "6-10",
+              "n": 5,
+              "mean": 18.2,
+              "median": 18.0,
+              "std": 10.33,
+              "min": 7,
+              "max": 30,
+              "sum": 91
+            },
+            "late": {
+              "range": "11-15",
+              "n": 5,
+              "mean": 16.2,
+              "median": 19.0,
+              "std": 4.44,
+              "min": 10,
+              "max": 20,
+              "sum": 81
+            },
+            "late_minus_early": -11.0,
+            "late_over_early_pct": -40.44,
+            "late_over_early_ratio": 0.6
+          },
+          "bot_quality": {
+            "total_bot_words_observed": 293,
+            "matched_in_idioms_json": 293,
+            "unrecorded_final_bot_turns_on_stuck": 15,
+            "unique_bot_words": 269,
+            "unique_bot_word_ratio_pct": 91.81,
+            "common_level_ge3_count": 290,
+            "common_level_ge3_pct": 98.98,
+            "rare_level0_count": 3,
+            "rare_level0_pct": 1.02,
+            "avg_level": 7.38,
+            "median_level": 8.0,
+            "avg_distinct_bot_start_syls_per_round": 18.2,
+            "avg_distinct_bot_end_syls_per_round": 15.8,
+            "total_distinct_bot_start_syls": 119,
+            "total_distinct_bot_end_syls": 76,
+            "end_syl_entropy_bits": 5.3867,
+            "yi_end_count": 38,
+            "yi_end_pct": 12.97,
+            "top_bot_start_syls": [
+              {
+                "syl": "shi",
+                "count": 10,
+                "pct": 3.41
+              },
+              {
+                "syl": "fan",
+                "count": 8,
+                "pct": 2.73
+              },
+              {
+                "syl": "ran",
+                "count": 7,
+                "pct": 2.39
+              },
+              {
+                "syl": "dao",
+                "count": 6,
+                "pct": 2.05
+              },
+              {
+                "syl": "tian",
+                "count": 6,
+                "pct": 2.05
+              },
+              {
+                "syl": "ying",
+                "count": 6,
+                "pct": 2.05
+              },
+              {
+                "syl": "yi",
+                "count": 6,
+                "pct": 2.05
+              },
+              {
+                "syl": "bi",
+                "count": 5,
+                "pct": 1.71
+              }
+            ],
+            "top_bot_end_syls": [
+              {
+                "syl": "yi",
+                "count": 38,
+                "pct": 12.97
+              },
+              {
+                "syl": "shi",
+                "count": 27,
+                "pct": 9.22
+              },
+              {
+                "syl": "ji",
+                "count": 17,
+                "pct": 5.8
+              },
+              {
+                "syl": "zhi",
+                "count": 17,
+                "pct": 5.8
+              },
+              {
+                "syl": "wu",
+                "count": 11,
+                "pct": 3.75
+              },
+              {
+                "syl": "xin",
+                "count": 10,
+                "pct": 3.41
+              },
+              {
+                "syl": "li",
+                "count": 9,
+                "pct": 3.07
+              },
+              {
+                "syl": "yu",
+                "count": 8,
+                "pct": 2.73
+              }
+            ],
+            "stuck_analysis": {
+              "total_stuck_rounds": 15,
+              "stuck_zero_in_vocab": 14,
+              "stuck_exhausted_in_round": 1,
+              "top_stuck_syls": [
+                {
+                  "syl": "ju",
+                  "count": 5,
+                  "pct_of_stuck": 33.33,
+                  "vocab_count_for_syl": 0
+                },
+                {
+                  "syl": "ye",
+                  "count": 2,
+                  "pct_of_stuck": 13.33,
+                  "vocab_count_for_syl": 0
+                },
+                {
+                  "syl": "shuo",
+                  "count": 1,
+                  "pct_of_stuck": 6.67,
+                  "vocab_count_for_syl": 0
+                },
+                {
+                  "syl": "tu",
+                  "count": 1,
+                  "pct_of_stuck": 6.67,
+                  "vocab_count_for_syl": 0
+                },
+                {
+                  "syl": "jin",
+                  "count": 1,
+                  "pct_of_stuck": 6.67,
+                  "vocab_count_for_syl": 1
+                },
+                {
+                  "syl": "ke",
+                  "count": 1,
+                  "pct_of_stuck": 6.67,
+                  "vocab_count_for_syl": 0
+                },
+                {
+                  "syl": "zhu",
+                  "count": 1,
+                  "pct_of_stuck": 6.67,
+                  "vocab_count_for_syl": 0
+                },
+                {
+                  "syl": "lei",
+                  "count": 1,
+                  "pct_of_stuck": 6.67,
+                  "vocab_count_for_syl": 0
+                },
+                {
+                  "syl": "dao",
+                  "count": 1,
+                  "pct_of_stuck": 6.67,
+                  "vocab_count_for_syl": 0
+                },
+                {
+                  "syl": "tan",
+                  "count": 1,
+                  "pct_of_stuck": 6.67,
+                  "vocab_count_for_syl": 0
+                }
+              ]
+            }
+          },
+          "auto_player_perf": {
+            "total_moves": 308,
+            "min_react_ms": 55.17,
+            "avg_react_ms": 117.31,
+            "median_react_ms": 109.84,
+            "p95_react_ms": 201.55,
+            "p99_react_ms": 266.25,
+            "max_react_ms": 284.96,
+            "moves_under_500ms": 308,
+            "moves_ge_500ms": 0,
+            "pct_under_500ms": 100.0
+          }
+        },
+        "prob_weighted": {
+          "account": "b_600s42_pw",
+          "url": "file:///home/antigravity/cyjl/cyjl/experiments/baseline_prob_weighted.html",
+          "vocab_loaded": 600,
+          "vocab_covered_syls": 220,
+          "rounds_completed": 15,
+          "stopped_early": false,
+          "invariants_ok": true,
+          "outcome_counts": {
+            "user_vocab_empty": 15
+          },
+          "total_chain_rows": {
+            "n": 15,
+            "mean": 31.47,
+            "median": 26.0,
+            "std": 26.31,
+            "min": 2,
+            "max": 80,
+            "sum": 472,
+            "rounds": [
+              68,
+              32,
+              2,
+              34,
+              14,
+              26,
+              60,
+              24,
+              80,
+              6,
+              36,
+              18,
+              68,
+              2,
+              2
+            ],
+            "early": {
+              "range": "1-5",
+              "n": 5,
+              "mean": 30.0,
+              "median": 32.0,
+              "std": 25.02,
+              "min": 2,
+              "max": 68,
+              "sum": 150
+            },
+            "mid": {
+              "range": "6-10",
+              "n": 5,
+              "mean": 39.2,
+              "median": 26.0,
+              "std": 30.02,
+              "min": 6,
+              "max": 80,
+              "sum": 196
+            },
+            "late": {
+              "range": "11-15",
+              "n": 5,
+              "mean": 25.2,
+              "median": 18.0,
+              "std": 27.73,
+              "min": 2,
+              "max": 68,
+              "sum": 126
+            },
+            "late_minus_early": -4.8,
+            "late_over_early_pct": -16.0,
+            "late_over_early_ratio": 0.84
+          },
+          "player_moves": {
+            "n": 15,
+            "mean": 15.73,
+            "median": 13.0,
+            "std": 13.16,
+            "min": 1,
+            "max": 40,
+            "sum": 236,
+            "rounds": [
+              34,
+              16,
+              1,
+              17,
+              7,
+              13,
+              30,
+              12,
+              40,
+              3,
+              18,
+              9,
+              34,
+              1,
+              1
+            ],
+            "early": {
+              "range": "1-5",
+              "n": 5,
+              "mean": 15.0,
+              "median": 16.0,
+              "std": 12.51,
+              "min": 1,
+              "max": 34,
+              "sum": 75
+            },
+            "mid": {
+              "range": "6-10",
+              "n": 5,
+              "mean": 19.6,
+              "median": 13.0,
+              "std": 15.01,
+              "min": 3,
+              "max": 40,
+              "sum": 98
+            },
+            "late": {
+              "range": "11-15",
+              "n": 5,
+              "mean": 12.6,
+              "median": 9.0,
+              "std": 13.87,
+              "min": 1,
+              "max": 34,
+              "sum": 63
+            },
+            "late_minus_early": -2.4,
+            "late_over_early_pct": -16.0,
+            "late_over_early_ratio": 0.84
+          },
+          "bot_quality": {
+            "total_bot_words_observed": 221,
+            "matched_in_idioms_json": 221,
+            "unrecorded_final_bot_turns_on_stuck": 15,
+            "unique_bot_words": 216,
+            "unique_bot_word_ratio_pct": 97.74,
+            "common_level_ge3_count": 66,
+            "common_level_ge3_pct": 29.86,
+            "rare_level0_count": 150,
+            "rare_level0_pct": 67.87,
+            "avg_level": 1.85,
+            "median_level": 0.0,
+            "avg_distinct_bot_start_syls_per_round": 13.67,
+            "avg_distinct_bot_end_syls_per_round": 10.53,
+            "total_distinct_bot_start_syls": 112,
+            "total_distinct_bot_end_syls": 75,
+            "end_syl_entropy_bits": 5.2755,
+            "yi_end_count": 28,
+            "yi_end_pct": 12.67,
+            "top_bot_start_syls": [
+              {
+                "syl": "shi",
+                "count": 9,
+                "pct": 4.07
+              },
+              {
+                "syl": "tian",
+                "count": 8,
+                "pct": 3.62
+              },
+              {
+                "syl": "duo",
+                "count": 7,
+                "pct": 3.17
+              },
+              {
+                "syl": "yi",
+                "count": 6,
+                "pct": 2.71
+              },
+              {
+                "syl": "bi",
+                "count": 5,
+                "pct": 2.26
+              },
+              {
+                "syl": "bu",
+                "count": 4,
+                "pct": 1.81
+              },
+              {
+                "syl": "xie",
+                "count": 4,
+                "pct": 1.81
+              },
+              {
+                "syl": "xi",
+                "count": 4,
+                "pct": 1.81
+              }
+            ],
+            "top_bot_end_syls": [
+              {
+                "syl": "shi",
+                "count": 28,
+                "pct": 12.67
+              },
+              {
+                "syl": "yi",
+                "count": 28,
+                "pct": 12.67
+              },
+              {
+                "syl": "yu",
+                "count": 16,
+                "pct": 7.24
+              },
+              {
+                "syl": "ji",
+                "count": 15,
+                "pct": 6.79
+              },
+              {
+                "syl": "zhi",
+                "count": 7,
+                "pct": 3.17
+              },
+              {
+                "syl": "fu",
+                "count": 7,
+                "pct": 3.17
+              },
+              {
+                "syl": "qi",
+                "count": 6,
+                "pct": 2.71
+              },
+              {
+                "syl": "ren",
+                "count": 5,
+                "pct": 2.26
+              }
+            ],
+            "stuck_analysis": {
+              "total_stuck_rounds": 15,
+              "stuck_zero_in_vocab": 13,
+              "stuck_exhausted_in_round": 2,
+              "top_stuck_syls": [
+                {
+                  "syl": "jin",
+                  "count": 2,
+                  "pct_of_stuck": 13.33,
+                  "vocab_count_for_syl": 1
+                },
+                {
+                  "syl": "dao",
+                  "count": 2,
+                  "pct_of_stuck": 13.33,
+                  "vocab_count_for_syl": 0
+                },
+                {
+                  "syl": "huo",
+                  "count": 1,
+                  "pct_of_stuck": 6.67,
+                  "vocab_count_for_syl": 0
+                },
+                {
+                  "syl": "dang",
+                  "count": 1,
+                  "pct_of_stuck": 6.67,
+                  "vocab_count_for_syl": 0
+                },
+                {
+                  "syl": "zhu",
+                  "count": 1,
+                  "pct_of_stuck": 6.67,
+                  "vocab_count_for_syl": 0
+                },
+                {
+                  "syl": "cui",
+                  "count": 1,
+                  "pct_of_stuck": 6.67,
+                  "vocab_count_for_syl": 0
+                },
+                {
+                  "syl": "pei",
+                  "count": 1,
+                  "pct_of_stuck": 6.67,
+                  "vocab_count_for_syl": 0
+                },
+                {
+                  "syl": "ke",
+                  "count": 1,
+                  "pct_of_stuck": 6.67,
+                  "vocab_count_for_syl": 0
+                },
+                {
+                  "syl": "dou",
+                  "count": 1,
+                  "pct_of_stuck": 6.67,
+                  "vocab_count_for_syl": 0
+                },
+                {
+                  "syl": "tui",
+                  "count": 1,
+                  "pct_of_stuck": 6.67,
+                  "vocab_count_for_syl": 0
+                }
+              ]
+            }
+          },
+          "auto_player_perf": {
+            "total_moves": 236,
+            "min_react_ms": 40.58,
+            "avg_react_ms": 116.63,
+            "median_react_ms": 109.84,
+            "p95_react_ms": 193.52,
+            "p99_react_ms": 220.39,
+            "max_react_ms": 266.31,
+            "moves_under_500ms": 236,
+            "moves_ge_500ms": 0,
+            "pct_under_500ms": 100.0
+          }
+        },
+        "prob_greedy": {
+          "account": "b_600s42_pg",
+          "url": "file:///home/antigravity/cyjl/cyjl/experiments/baseline_prob_greedy.html",
+          "vocab_loaded": 600,
+          "vocab_covered_syls": 220,
+          "rounds_completed": 15,
+          "stopped_early": false,
+          "invariants_ok": true,
+          "outcome_counts": {
+            "user_vocab_empty": 15
+          },
+          "total_chain_rows": {
+            "n": 15,
+            "mean": 76.13,
+            "median": 76.0,
+            "std": 2.67,
+            "min": 72,
+            "max": 80,
+            "sum": 1142,
+            "rounds": [
+              80,
+              76,
+              78,
+              72,
+              74,
+              76,
+              72,
+              78,
+              76,
+              80,
+              76,
+              76,
+              80,
+              74,
+              74
+            ],
+            "early": {
+              "range": "1-5",
+              "n": 5,
+              "mean": 76.0,
+              "median": 76.0,
+              "std": 3.16,
+              "min": 72,
+              "max": 80,
+              "sum": 380
+            },
+            "mid": {
+              "range": "6-10",
+              "n": 5,
+              "mean": 76.4,
+              "median": 76.0,
+              "std": 2.97,
+              "min": 72,
+              "max": 80,
+              "sum": 382
+            },
+            "late": {
+              "range": "11-15",
+              "n": 5,
+              "mean": 76.0,
+              "median": 76.0,
+              "std": 2.45,
+              "min": 74,
+              "max": 80,
+              "sum": 380
+            },
+            "late_minus_early": 0.0,
+            "late_over_early_pct": 0.0,
+            "late_over_early_ratio": 1.0
+          },
+          "player_moves": {
+            "n": 15,
+            "mean": 38.07,
+            "median": 38.0,
+            "std": 1.33,
+            "min": 36,
+            "max": 40,
+            "sum": 571,
+            "rounds": [
+              40,
+              38,
+              39,
+              36,
+              37,
+              38,
+              36,
+              39,
+              38,
+              40,
+              38,
+              38,
+              40,
+              37,
+              37
+            ],
+            "early": {
+              "range": "1-5",
+              "n": 5,
+              "mean": 38.0,
+              "median": 38.0,
+              "std": 1.58,
+              "min": 36,
+              "max": 40,
+              "sum": 190
+            },
+            "mid": {
+              "range": "6-10",
+              "n": 5,
+              "mean": 38.2,
+              "median": 38.0,
+              "std": 1.48,
+              "min": 36,
+              "max": 40,
+              "sum": 191
+            },
+            "late": {
+              "range": "11-15",
+              "n": 5,
+              "mean": 38.0,
+              "median": 38.0,
+              "std": 1.22,
+              "min": 37,
+              "max": 40,
+              "sum": 190
+            },
+            "late_minus_early": 0.0,
+            "late_over_early_pct": 0.0,
+            "late_over_early_ratio": 1.0
+          },
+          "bot_quality": {
+            "total_bot_words_observed": 556,
+            "matched_in_idioms_json": 556,
+            "unrecorded_final_bot_turns_on_stuck": 15,
+            "unique_bot_words": 164,
+            "unique_bot_word_ratio_pct": 29.5,
+            "common_level_ge3_count": 154,
+            "common_level_ge3_pct": 27.7,
+            "rare_level0_count": 402,
+            "rare_level0_pct": 72.3,
+            "avg_level": 1.74,
+            "median_level": 0.0,
+            "avg_distinct_bot_start_syls_per_round": 34.0,
+            "avg_distinct_bot_end_syls_per_round": 5.53,
+            "total_distinct_bot_start_syls": 68,
+            "total_distinct_bot_end_syls": 7,
+            "end_syl_entropy_bits": 1.2373,
+            "yi_end_count": 433,
+            "yi_end_pct": 77.88,
+            "top_bot_start_syls": [
+              {
+                "syl": "li",
+                "count": 30,
+                "pct": 5.4
+              },
+              {
+                "syl": "shi",
+                "count": 24,
+                "pct": 4.32
+              },
+              {
+                "syl": "fan",
+                "count": 20,
+                "pct": 3.6
+              },
+              {
+                "syl": "jian",
+                "count": 20,
+                "pct": 3.6
+              },
+              {
+                "syl": "ran",
+                "count": 20,
+                "pct": 3.6
+              },
+              {
+                "syl": "hai",
+                "count": 17,
+                "pct": 3.06
+              },
+              {
+                "syl": "da",
+                "count": 16,
+                "pct": 2.88
+              },
+              {
+                "syl": "zhi",
+                "count": 16,
+                "pct": 2.88
+              }
+            ],
+            "top_bot_end_syls": [
+              {
+                "syl": "yi",
+                "count": 433,
+                "pct": 77.88
+              },
+              {
+                "syl": "shi",
+                "count": 54,
+                "pct": 9.71
+              },
+              {
+                "syl": "ji",
+                "count": 22,
+                "pct": 3.96
+              },
+              {
+                "syl": "wu",
+                "count": 19,
+                "pct": 3.42
+              },
+              {
+                "syl": "yu",
+                "count": 19,
+                "pct": 3.42
+              },
+              {
+                "syl": "zhi",
+                "count": 5,
+                "pct": 0.9
+              },
+              {
+                "syl": "bu",
+                "count": 4,
+                "pct": 0.72
+              }
+            ],
+            "stuck_analysis": {
+              "total_stuck_rounds": 15,
+              "stuck_zero_in_vocab": 0,
+              "stuck_exhausted_in_round": 15,
+              "top_stuck_syls": [
+                {
+                  "syl": "yi",
+                  "count": 15,
+                  "pct_of_stuck": 100.0,
+                  "vocab_count_for_syl": 29
+                }
+              ]
+            }
+          },
+          "auto_player_perf": {
+            "total_moves": 571,
+            "min_react_ms": 51.84,
+            "avg_react_ms": 117.47,
+            "median_react_ms": 109.69,
+            "p95_react_ms": 185.04,
+            "p99_react_ms": 239.23,
+            "max_react_ms": 334.39,
+            "moves_under_500ms": 571,
+            "moves_ge_500ms": 0,
+            "pct_under_500ms": 100.0
+          }
+        }
+      },
+      "comparisons": {
+        "ours_vs_prob_weighted": {
+          "total_chain_rows": {
+            "ours_mean": 72.4,
+            "base_mean": 31.47,
+            "diff": 40.93,
+            "ratio": 2.3,
+            "gain_pct": 130.06
+          },
+          "player_moves": {
+            "ours_mean": 36.2,
+            "base_mean": 15.73,
+            "diff": 20.47,
+            "ratio": 2.3,
+            "gain_pct": 130.13
+          },
+          "total_chain_rows_late": {
+            "ours_mean": 70.4,
+            "base_mean": 25.2,
+            "diff": 45.2,
+            "ratio": 2.79,
+            "gain_pct": 179.37
+          },
+          "player_moves_late": {
+            "ours_mean": 35.2,
+            "base_mean": 12.6,
+            "diff": 22.6,
+            "ratio": 2.79,
+            "gain_pct": 179.37
+          }
+        },
+        "ours_vs_prob_greedy": {
+          "total_chain_rows": {
+            "ours_mean": 72.4,
+            "base_mean": 76.13,
+            "diff": -3.73,
+            "ratio": 0.95,
+            "gain_pct": -4.9
+          },
+          "player_moves": {
+            "ours_mean": 36.2,
+            "base_mean": 38.07,
+            "diff": -1.87,
+            "ratio": 0.95,
+            "gain_pct": -4.91
+          },
+          "total_chain_rows_late": {
+            "ours_mean": 70.4,
+            "base_mean": 76.0,
+            "diff": -5.6,
+            "ratio": 0.93,
+            "gain_pct": -7.37
+          },
+          "player_moves_late": {
+            "ours_mean": 35.2,
+            "base_mean": 38.0,
+            "diff": -2.8,
+            "ratio": 0.93,
+            "gain_pct": -7.37
+          }
+        },
+        "ours_vs_static_freq": {
+          "total_chain_rows": {
+            "ours_mean": 72.4,
+            "base_mean": 41.07,
+            "diff": 31.33,
+            "ratio": 1.76,
+            "gain_pct": 76.28
+          },
+          "player_moves": {
+            "ours_mean": 36.2,
+            "base_mean": 20.53,
+            "diff": 15.67,
+            "ratio": 1.76,
+            "gain_pct": 76.33
+          },
+          "total_chain_rows_late": {
+            "ours_mean": 70.4,
+            "base_mean": 32.4,
+            "diff": 38.0,
+            "ratio": 2.17,
+            "gain_pct": 117.28
+          },
+          "player_moves_late": {
+            "ours_mean": 35.2,
+            "base_mean": 16.2,
+            "diff": 19.0,
+            "ratio": 2.17,
+            "gain_pct": 117.28
+          }
+        }
+      },
+      "ablation_from_prob_weighted": {
+        "total_chain_rows": {
+          "base": "prob_weighted",
+          "base_mean": 31.47,
+          "static_freq_mean": 41.07,
+          "ours_mean": 72.4,
+          "total_gain": 40.93,
+          "static_freq_gain": 9.6,
+          "online_learning_gain": 31.33,
+          "static_share_pct": 23.45,
+          "learning_share_pct": 76.55
+        },
+        "player_moves": {
+          "base": "prob_weighted",
+          "base_mean": 15.73,
+          "static_freq_mean": 20.53,
+          "ours_mean": 36.2,
+          "total_gain": 20.47,
+          "static_freq_gain": 4.8,
+          "online_learning_gain": 15.67,
+          "static_share_pct": 23.45,
+          "learning_share_pct": 76.55
+        }
+      },
+      "ablation_from_prob_greedy": {
+        "total_chain_rows": {
+          "base": "prob_greedy",
+          "base_mean": 76.13,
+          "static_freq_mean": 41.07,
+          "ours_mean": 72.4,
+          "total_gain": -3.73,
+          "static_freq_gain": -35.06,
+          "online_learning_gain": 31.33,
+          "static_share_pct": 939.95,
+          "learning_share_pct": -839.95
+        },
+        "player_moves": {
+          "base": "prob_greedy",
+          "base_mean": 38.07,
+          "static_freq_mean": 20.53,
+          "ours_mean": 36.2,
+          "total_gain": -1.87,
+          "static_freq_gain": -17.54,
+          "online_learning_gain": 15.67,
+          "static_share_pct": 937.97,
+          "learning_share_pct": -837.97
+        }
+      }
+    },
+    "vocab_600_s101": {
+      "rounds_per_program": 10,
+      "early_range": "1-3",
+      "mid_range": "4-7",
+      "late_range": "8-10",
+      "programs": {
+        "ours": {
+          "account": "b_600s101_ours",
+          "url": "file:///home/antigravity/cyjl/cyjl/dist/index.html",
+          "vocab_loaded": 600,
+          "vocab_covered_syls": 224,
+          "rounds_completed": 10,
+          "stopped_early": false,
+          "invariants_ok": true,
+          "outcome_counts": {
+            "user_vocab_empty": 10
+          },
+          "total_chain_rows": {
+            "n": 10,
+            "mean": 41.0,
+            "median": 37.0,
+            "std": 38.32,
+            "min": 2,
+            "max": 136,
+            "sum": 410,
+            "rounds": [
+              136,
+              30,
+              16,
+              46,
+              2,
+              54,
+              30,
+              2,
+              50,
+              44
+            ],
+            "early": {
+              "range": "1-3",
+              "n": 3,
+              "mean": 60.67,
+              "median": 30.0,
+              "std": 65.62,
+              "min": 16,
+              "max": 136,
+              "sum": 182
+            },
+            "mid": {
+              "range": "4-7",
+              "n": 4,
+              "mean": 33.0,
+              "median": 38.0,
+              "std": 22.95,
+              "min": 2,
+              "max": 54,
+              "sum": 132
+            },
+            "late": {
+              "range": "8-10",
+              "n": 3,
+              "mean": 32.0,
+              "median": 44.0,
+              "std": 26.15,
+              "min": 2,
+              "max": 50,
+              "sum": 96
+            },
+            "late_minus_early": -28.67,
+            "late_over_early_pct": -47.25,
+            "late_over_early_ratio": 0.53
+          },
+          "player_moves": {
+            "n": 10,
+            "mean": 20.5,
+            "median": 18.5,
+            "std": 19.16,
+            "min": 1,
+            "max": 68,
+            "sum": 205,
+            "rounds": [
+              68,
+              15,
+              8,
+              23,
+              1,
+              27,
+              15,
+              1,
+              25,
+              22
+            ],
+            "early": {
+              "range": "1-3",
+              "n": 3,
+              "mean": 30.33,
+              "median": 15.0,
+              "std": 32.81,
+              "min": 8,
+              "max": 68,
+              "sum": 91
+            },
+            "mid": {
+              "range": "4-7",
+              "n": 4,
+              "mean": 16.5,
+              "median": 19.0,
+              "std": 11.47,
+              "min": 1,
+              "max": 27,
+              "sum": 66
+            },
+            "late": {
+              "range": "8-10",
+              "n": 3,
+              "mean": 16.0,
+              "median": 22.0,
+              "std": 13.08,
+              "min": 1,
+              "max": 25,
+              "sum": 48
+            },
+            "late_minus_early": -14.33,
+            "late_over_early_pct": -47.25,
+            "late_over_early_ratio": 0.53
+          },
+          "bot_quality": {
+            "total_bot_words_observed": 195,
+            "matched_in_idioms_json": 195,
+            "unrecorded_final_bot_turns_on_stuck": 10,
+            "unique_bot_words": 188,
+            "unique_bot_word_ratio_pct": 96.41,
+            "common_level_ge3_count": 193,
+            "common_level_ge3_pct": 98.97,
+            "rare_level0_count": 2,
+            "rare_level0_pct": 1.03,
+            "avg_level": 6.91,
+            "median_level": 7.0,
+            "avg_distinct_bot_start_syls_per_round": 17.8,
+            "avg_distinct_bot_end_syls_per_round": 8.9,
+            "total_distinct_bot_start_syls": 86,
+            "total_distinct_bot_end_syls": 39,
+            "end_syl_entropy_bits": 3.9772,
+            "yi_end_count": 48,
+            "yi_end_pct": 24.62,
+            "top_bot_start_syls": [
+              {
+                "syl": "shi",
+                "count": 8,
+                "pct": 4.1
+              },
+              {
+                "syl": "chang",
+                "count": 6,
+                "pct": 3.08
+              },
+              {
+                "syl": "gai",
+                "count": 6,
+                "pct": 3.08
+              },
+              {
+                "syl": "hui",
+                "count": 6,
+                "pct": 3.08
+              },
+              {
+                "syl": "feng",
+                "count": 5,
+                "pct": 2.56
+              },
+              {
+                "syl": "li",
+                "count": 5,
+                "pct": 2.56
+              },
+              {
+                "syl": "yuan",
+                "count": 5,
+                "pct": 2.56
+              },
+              {
+                "syl": "gu",
+                "count": 4,
+                "pct": 2.05
+              }
+            ],
+            "top_bot_end_syls": [
+              {
+                "syl": "yi",
+                "count": 48,
+                "pct": 24.62
+              },
+              {
+                "syl": "shi",
+                "count": 31,
+                "pct": 15.9
+              },
+              {
+                "syl": "ji",
+                "count": 25,
+                "pct": 12.82
+              },
+              {
+                "syl": "ren",
+                "count": 12,
+                "pct": 6.15
+              },
+              {
+                "syl": "zhi",
+                "count": 10,
+                "pct": 5.13
+              },
+              {
+                "syl": "xin",
+                "count": 7,
+                "pct": 3.59
+              },
+              {
+                "syl": "yan",
+                "count": 5,
+                "pct": 2.56
+              },
+              {
+                "syl": "di",
+                "count": 5,
+                "pct": 2.56
+              }
+            ],
+            "stuck_analysis": {
+              "total_stuck_rounds": 10,
+              "stuck_zero_in_vocab": 9,
+              "stuck_exhausted_in_round": 1,
+              "top_stuck_syls": [
+                {
+                  "syl": "la",
+                  "count": 7,
+                  "pct_of_stuck": 70.0,
+                  "vocab_count_for_syl": 0
+                },
+                {
+                  "syl": "mu",
+                  "count": 1,
+                  "pct_of_stuck": 10.0,
+                  "vocab_count_for_syl": 1
+                },
+                {
+                  "syl": "chu",
+                  "count": 1,
+                  "pct_of_stuck": 10.0,
+                  "vocab_count_for_syl": 0
+                },
+                {
+                  "syl": "nu",
+                  "count": 1,
+                  "pct_of_stuck": 10.0,
+                  "vocab_count_for_syl": 0
+                }
+              ]
+            }
+          },
+          "auto_player_perf": {
+            "total_moves": 205,
+            "min_react_ms": 50.44,
+            "avg_react_ms": 115.5,
+            "median_react_ms": 112.83,
+            "p95_react_ms": 167.89,
+            "p99_react_ms": 215.18,
+            "max_react_ms": 275.37,
+            "moves_under_500ms": 205,
+            "moves_ge_500ms": 0,
+            "pct_under_500ms": 100.0
+          }
+        },
+        "static_freq": {
+          "account": "b_600s101_sf",
+          "url": "file:///home/antigravity/cyjl/cyjl/experiments/baseline_static_freq.html",
+          "vocab_loaded": 600,
+          "vocab_covered_syls": 224,
+          "rounds_completed": 10,
+          "stopped_early": false,
+          "invariants_ok": true,
+          "outcome_counts": {
+            "user_vocab_empty": 10
+          },
+          "total_chain_rows": {
+            "n": 10,
+            "mean": 37.4,
+            "median": 26.0,
+            "std": 28.17,
+            "min": 2,
+            "max": 76,
+            "sum": 374,
+            "rounds": [
+              12,
+              74,
+              28,
+              24,
+              16,
+              76,
+              2,
+              24,
+              42,
+              76
+            ],
+            "early": {
+              "range": "1-3",
+              "n": 3,
+              "mean": 38.0,
+              "median": 28.0,
+              "std": 32.19,
+              "min": 12,
+              "max": 74,
+              "sum": 114
+            },
+            "mid": {
+              "range": "4-7",
+              "n": 4,
+              "mean": 29.5,
+              "median": 20.0,
+              "std": 32.31,
+              "min": 2,
+              "max": 76,
+              "sum": 118
+            },
+            "late": {
+              "range": "8-10",
+              "n": 3,
+              "mean": 47.33,
+              "median": 42.0,
+              "std": 26.41,
+              "min": 24,
+              "max": 76,
+              "sum": 142
+            },
+            "late_minus_early": 9.33,
+            "late_over_early_pct": 24.56,
+            "late_over_early_ratio": 1.25
+          },
+          "player_moves": {
+            "n": 10,
+            "mean": 18.7,
+            "median": 13.0,
+            "std": 14.09,
+            "min": 1,
+            "max": 38,
+            "sum": 187,
+            "rounds": [
+              6,
+              37,
+              14,
+              12,
+              8,
+              38,
+              1,
+              12,
+              21,
+              38
+            ],
+            "early": {
+              "range": "1-3",
+              "n": 3,
+              "mean": 19.0,
+              "median": 14.0,
+              "std": 16.09,
+              "min": 6,
+              "max": 37,
+              "sum": 57
+            },
+            "mid": {
+              "range": "4-7",
+              "n": 4,
+              "mean": 14.75,
+              "median": 10.0,
+              "std": 16.15,
+              "min": 1,
+              "max": 38,
+              "sum": 59
+            },
+            "late": {
+              "range": "8-10",
+              "n": 3,
+              "mean": 23.67,
+              "median": 21.0,
+              "std": 13.2,
+              "min": 12,
+              "max": 38,
+              "sum": 71
+            },
+            "late_minus_early": 4.67,
+            "late_over_early_pct": 24.56,
+            "late_over_early_ratio": 1.25
+          },
+          "bot_quality": {
+            "total_bot_words_observed": 177,
+            "matched_in_idioms_json": 177,
+            "unrecorded_final_bot_turns_on_stuck": 10,
+            "unique_bot_words": 168,
+            "unique_bot_word_ratio_pct": 94.92,
+            "common_level_ge3_count": 177,
+            "common_level_ge3_pct": 100.0,
+            "rare_level0_count": 0,
+            "rare_level0_pct": 0.0,
+            "avg_level": 7.46,
+            "median_level": 8.0,
+            "avg_distinct_bot_start_syls_per_round": 15.4,
+            "avg_distinct_bot_end_syls_per_round": 13.7,
+            "total_distinct_bot_start_syls": 83,
+            "total_distinct_bot_end_syls": 57,
+            "end_syl_entropy_bits": 5.0522,
+            "yi_end_count": 30,
+            "yi_end_pct": 16.95,
+            "top_bot_start_syls": [
+              {
+                "syl": "shi",
+                "count": 13,
+                "pct": 7.34
+              },
+              {
+                "syl": "ji",
+                "count": 7,
+                "pct": 3.95
+              },
+              {
+                "syl": "yi",
+                "count": 6,
+                "pct": 3.39
+              },
+              {
+                "syl": "chang",
+                "count": 5,
+                "pct": 2.82
+              },
+              {
+                "syl": "feng",
+                "count": 4,
+                "pct": 2.26
+              },
+              {
+                "syl": "su",
+                "count": 4,
+                "pct": 2.26
+              },
+              {
+                "syl": "huo",
+                "count": 4,
+                "pct": 2.26
+              },
+              {
+                "syl": "dao",
+                "count": 4,
+                "pct": 2.26
+              }
+            ],
+            "top_bot_end_syls": [
+              {
+                "syl": "yi",
+                "count": 30,
+                "pct": 16.95
+              },
+              {
+                "syl": "shi",
+                "count": 15,
+                "pct": 8.47
+              },
+              {
+                "syl": "zhi",
+                "count": 8,
+                "pct": 4.52
+              },
+              {
+                "syl": "ji",
+                "count": 8,
+                "pct": 4.52
+              },
+              {
+                "syl": "yu",
+                "count": 8,
+                "pct": 4.52
+              },
+              {
+                "syl": "wu",
+                "count": 8,
+                "pct": 4.52
+              },
+              {
+                "syl": "jian",
+                "count": 6,
+                "pct": 3.39
+              },
+              {
+                "syl": "ming",
+                "count": 5,
+                "pct": 2.82
+              }
+            ],
+            "stuck_analysis": {
+              "total_stuck_rounds": 10,
+              "stuck_zero_in_vocab": 10,
+              "stuck_exhausted_in_round": 0,
+              "top_stuck_syls": [
+                {
+                  "syl": "chu",
+                  "count": 3,
+                  "pct_of_stuck": 30.0,
+                  "vocab_count_for_syl": 0
+                },
+                {
+                  "syl": "la",
+                  "count": 2,
+                  "pct_of_stuck": 20.0,
+                  "vocab_count_for_syl": 0
+                },
+                {
+                  "syl": "shang",
+                  "count": 1,
+                  "pct_of_stuck": 10.0,
+                  "vocab_count_for_syl": 0
+                },
+                {
+                  "syl": "chen",
+                  "count": 1,
+                  "pct_of_stuck": 10.0,
+                  "vocab_count_for_syl": 0
+                },
+                {
+                  "syl": "xiong",
+                  "count": 1,
+                  "pct_of_stuck": 10.0,
+                  "vocab_count_for_syl": 0
+                },
+                {
+                  "syl": "mai",
+                  "count": 1,
+                  "pct_of_stuck": 10.0,
+                  "vocab_count_for_syl": 0
+                },
+                {
+                  "syl": "huo",
+                  "count": 1,
+                  "pct_of_stuck": 10.0,
+                  "vocab_count_for_syl": 0
+                }
+              ]
+            }
+          },
+          "auto_player_perf": {
+            "total_moves": 187,
+            "min_react_ms": 52.57,
+            "avg_react_ms": 113.96,
+            "median_react_ms": 113.03,
+            "p95_react_ms": 155.35,
+            "p99_react_ms": 177.09,
+            "max_react_ms": 209.51,
+            "moves_under_500ms": 187,
+            "moves_ge_500ms": 0,
+            "pct_under_500ms": 100.0
+          }
+        },
+        "prob_weighted": {
+          "account": "b_600s101_pw",
+          "url": "file:///home/antigravity/cyjl/cyjl/experiments/baseline_prob_weighted.html",
+          "vocab_loaded": 600,
+          "vocab_covered_syls": 224,
+          "rounds_completed": 10,
+          "stopped_early": false,
+          "invariants_ok": true,
+          "outcome_counts": {
+            "user_vocab_empty": 10
+          },
+          "total_chain_rows": {
+            "n": 10,
+            "mean": 43.0,
+            "median": 35.0,
+            "std": 31.17,
+            "min": 2,
+            "max": 90,
+            "sum": 430,
+            "rounds": [
+              20,
+              24,
+              36,
+              58,
+              90,
+              10,
+              34,
+              72,
+              84,
+              2
+            ],
+            "early": {
+              "range": "1-3",
+              "n": 3,
+              "mean": 26.67,
+              "median": 24.0,
+              "std": 8.33,
+              "min": 20,
+              "max": 36,
+              "sum": 80
+            },
+            "mid": {
+              "range": "4-7",
+              "n": 4,
+              "mean": 48.0,
+              "median": 46.0,
+              "std": 34.18,
+              "min": 10,
+              "max": 90,
+              "sum": 192
+            },
+            "late": {
+              "range": "8-10",
+              "n": 3,
+              "mean": 52.67,
+              "median": 72.0,
+              "std": 44.29,
+              "min": 2,
+              "max": 84,
+              "sum": 158
+            },
+            "late_minus_early": 26.0,
+            "late_over_early_pct": 97.5,
+            "late_over_early_ratio": 1.97
+          },
+          "player_moves": {
+            "n": 10,
+            "mean": 21.5,
+            "median": 17.5,
+            "std": 15.59,
+            "min": 1,
+            "max": 45,
+            "sum": 215,
+            "rounds": [
+              10,
+              12,
+              18,
+              29,
+              45,
+              5,
+              17,
+              36,
+              42,
+              1
+            ],
+            "early": {
+              "range": "1-3",
+              "n": 3,
+              "mean": 13.33,
+              "median": 12.0,
+              "std": 4.16,
+              "min": 10,
+              "max": 18,
+              "sum": 40
+            },
+            "mid": {
+              "range": "4-7",
+              "n": 4,
+              "mean": 24.0,
+              "median": 23.0,
+              "std": 17.09,
+              "min": 5,
+              "max": 45,
+              "sum": 96
+            },
+            "late": {
+              "range": "8-10",
+              "n": 3,
+              "mean": 26.33,
+              "median": 36.0,
+              "std": 22.14,
+              "min": 1,
+              "max": 42,
+              "sum": 79
+            },
+            "late_minus_early": 13.0,
+            "late_over_early_pct": 97.5,
+            "late_over_early_ratio": 1.97
+          },
+          "bot_quality": {
+            "total_bot_words_observed": 205,
+            "matched_in_idioms_json": 205,
+            "unrecorded_final_bot_turns_on_stuck": 10,
+            "unique_bot_words": 199,
+            "unique_bot_word_ratio_pct": 97.07,
+            "common_level_ge3_count": 39,
+            "common_level_ge3_pct": 19.02,
+            "rare_level0_count": 162,
+            "rare_level0_pct": 79.02,
+            "avg_level": 1.17,
+            "median_level": 0.0,
+            "avg_distinct_bot_start_syls_per_round": 18.4,
+            "avg_distinct_bot_end_syls_per_round": 14.7,
+            "total_distinct_bot_start_syls": 100,
+            "total_distinct_bot_end_syls": 74,
+            "end_syl_entropy_bits": 5.3822,
+            "yi_end_count": 26,
+            "yi_end_pct": 12.68,
+            "top_bot_start_syls": [
+              {
+                "syl": "shi",
+                "count": 9,
+                "pct": 4.39
+              },
+              {
+                "syl": "li",
+                "count": 7,
+                "pct": 3.41
+              },
+              {
+                "syl": "wei",
+                "count": 7,
+                "pct": 3.41
+              },
+              {
+                "syl": "xiao",
+                "count": 6,
+                "pct": 2.93
+              },
+              {
+                "syl": "chang",
+                "count": 6,
+                "pct": 2.93
+              },
+              {
+                "syl": "yan",
+                "count": 5,
+                "pct": 2.44
+              },
+              {
+                "syl": "lun",
+                "count": 4,
+                "pct": 1.95
+              },
+              {
+                "syl": "xiang",
+                "count": 4,
+                "pct": 1.95
+              }
+            ],
+            "top_bot_end_syls": [
+              {
+                "syl": "shi",
+                "count": 27,
+                "pct": 13.17
+              },
+              {
+                "syl": "yi",
+                "count": 26,
+                "pct": 12.68
+              },
+              {
+                "syl": "yu",
+                "count": 10,
+                "pct": 4.88
+              },
+              {
+                "syl": "feng",
+                "count": 6,
+                "pct": 2.93
+              },
+              {
+                "syl": "ren",
+                "count": 6,
+                "pct": 2.93
+              },
+              {
+                "syl": "ji",
+                "count": 6,
+                "pct": 2.93
+              },
+              {
+                "syl": "yan",
+                "count": 5,
+                "pct": 2.44
+              },
+              {
+                "syl": "xin",
+                "count": 5,
+                "pct": 2.44
+              }
+            ],
+            "stuck_analysis": {
+              "total_stuck_rounds": 10,
+              "stuck_zero_in_vocab": 9,
+              "stuck_exhausted_in_round": 1,
+              "top_stuck_syls": [
+                {
+                  "syl": "zhou",
+                  "count": 2,
+                  "pct_of_stuck": 20.0,
+                  "vocab_count_for_syl": 0
+                },
+                {
+                  "syl": "shang",
+                  "count": 1,
+                  "pct_of_stuck": 10.0,
+                  "vocab_count_for_syl": 0
+                },
+                {
+                  "syl": "luo",
+                  "count": 1,
+                  "pct_of_stuck": 10.0,
+                  "vocab_count_for_syl": 0
+                },
+                {
+                  "syl": "ce",
+                  "count": 1,
+                  "pct_of_stuck": 10.0,
+                  "vocab_count_for_syl": 0
+                },
+                {
+                  "syl": "lin",
+                  "count": 1,
+                  "pct_of_stuck": 10.0,
+                  "vocab_count_for_syl": 0
+                },
+                {
+                  "syl": "gu",
+                  "count": 1,
+                  "pct_of_stuck": 10.0,
+                  "vocab_count_for_syl": 1
+                },
+                {
+                  "syl": "lan",
+                  "count": 1,
+                  "pct_of_stuck": 10.0,
+                  "vocab_count_for_syl": 0
+                },
+                {
+                  "syl": "xiong",
+                  "count": 1,
+                  "pct_of_stuck": 10.0,
+                  "vocab_count_for_syl": 0
+                },
+                {
+                  "syl": "ma",
+                  "count": 1,
+                  "pct_of_stuck": 10.0,
+                  "vocab_count_for_syl": 0
+                }
+              ]
+            }
+          },
+          "auto_player_perf": {
+            "total_moves": 215,
+            "min_react_ms": 64.6,
+            "avg_react_ms": 134.39,
+            "median_react_ms": 128.9,
+            "p95_react_ms": 222.43,
+            "p99_react_ms": 281.79,
+            "max_react_ms": 305.65,
+            "moves_under_500ms": 215,
+            "moves_ge_500ms": 0,
+            "pct_under_500ms": 100.0
+          }
+        },
+        "prob_greedy": {
+          "account": "b_600s101_pg",
+          "url": "file:///home/antigravity/cyjl/cyjl/experiments/baseline_prob_greedy.html",
+          "vocab_loaded": 600,
+          "vocab_covered_syls": 224,
+          "rounds_completed": 10,
+          "stopped_early": false,
+          "invariants_ok": true,
+          "outcome_counts": {
+            "user_vocab_empty": 10
+          },
+          "total_chain_rows": {
+            "n": 10,
+            "mean": 61.2,
+            "median": 69.0,
+            "std": 20.18,
+            "min": 16,
+            "max": 78,
+            "sum": 612,
+            "rounds": [
+              32,
+              68,
+              72,
+              70,
+              78,
+              16,
+              70,
+              68,
+              70,
+              68
+            ],
+            "early": {
+              "range": "1-3",
+              "n": 3,
+              "mean": 57.33,
+              "median": 68.0,
+              "std": 22.03,
+              "min": 32,
+              "max": 72,
+              "sum": 172
+            },
+            "mid": {
+              "range": "4-7",
+              "n": 4,
+              "mean": 58.5,
+              "median": 70.0,
+              "std": 28.58,
+              "min": 16,
+              "max": 78,
+              "sum": 234
+            },
+            "late": {
+              "range": "8-10",
+              "n": 3,
+              "mean": 68.67,
+              "median": 68.0,
+              "std": 1.15,
+              "min": 68,
+              "max": 70,
+              "sum": 206
+            },
+            "late_minus_early": 11.33,
+            "late_over_early_pct": 19.77,
+            "late_over_early_ratio": 1.2
+          },
+          "player_moves": {
+            "n": 10,
+            "mean": 30.6,
+            "median": 34.5,
+            "std": 10.09,
+            "min": 8,
+            "max": 39,
+            "sum": 306,
+            "rounds": [
+              16,
+              34,
+              36,
+              35,
+              39,
+              8,
+              35,
+              34,
+              35,
+              34
+            ],
+            "early": {
+              "range": "1-3",
+              "n": 3,
+              "mean": 28.67,
+              "median": 34.0,
+              "std": 11.02,
+              "min": 16,
+              "max": 36,
+              "sum": 86
+            },
+            "mid": {
+              "range": "4-7",
+              "n": 4,
+              "mean": 29.25,
+              "median": 35.0,
+              "std": 14.29,
+              "min": 8,
+              "max": 39,
+              "sum": 117
+            },
+            "late": {
+              "range": "8-10",
+              "n": 3,
+              "mean": 34.33,
+              "median": 34.0,
+              "std": 0.58,
+              "min": 34,
+              "max": 35,
+              "sum": 103
+            },
+            "late_minus_early": 5.67,
+            "late_over_early_pct": 19.77,
+            "late_over_early_ratio": 1.2
+          },
+          "bot_quality": {
+            "total_bot_words_observed": 296,
+            "matched_in_idioms_json": 296,
+            "unrecorded_final_bot_turns_on_stuck": 10,
+            "unique_bot_words": 131,
+            "unique_bot_word_ratio_pct": 44.26,
+            "common_level_ge3_count": 62,
+            "common_level_ge3_pct": 20.95,
+            "rare_level0_count": 228,
+            "rare_level0_pct": 77.03,
+            "avg_level": 1.4,
+            "median_level": 0.0,
+            "avg_distinct_bot_start_syls_per_round": 25.6,
+            "avg_distinct_bot_end_syls_per_round": 5.1,
+            "total_distinct_bot_start_syls": 53,
+            "total_distinct_bot_end_syls": 7,
+            "end_syl_entropy_bits": 1.0197,
+            "yi_end_count": 247,
+            "yi_end_pct": 83.45,
+            "top_bot_start_syls": [
+              {
+                "syl": "chang",
+                "count": 18,
+                "pct": 6.08
+              },
+              {
+                "syl": "ci",
+                "count": 17,
+                "pct": 5.74
+              },
+              {
+                "syl": "shi",
+                "count": 17,
+                "pct": 5.74
+              },
+              {
+                "syl": "zhi",
+                "count": 15,
+                "pct": 5.07
+              },
+              {
+                "syl": "xi",
+                "count": 11,
+                "pct": 3.72
+              },
+              {
+                "syl": "ying",
+                "count": 10,
+                "pct": 3.38
+              },
+              {
+                "syl": "jin",
+                "count": 10,
+                "pct": 3.38
+              },
+              {
+                "syl": "guo",
+                "count": 10,
+                "pct": 3.38
+              }
+            ],
+            "top_bot_end_syls": [
+              {
+                "syl": "yi",
+                "count": 247,
+                "pct": 83.45
+              },
+              {
+                "syl": "shi",
+                "count": 14,
+                "pct": 4.73
+              },
+              {
+                "syl": "bu",
+                "count": 12,
+                "pct": 4.05
+              },
+              {
+                "syl": "ji",
+                "count": 11,
+                "pct": 3.72
+              },
+              {
+                "syl": "tian",
+                "count": 9,
+                "pct": 3.04
+              },
+              {
+                "syl": "wu",
+                "count": 2,
+                "pct": 0.68
+              },
+              {
+                "syl": "yu",
+                "count": 1,
+                "pct": 0.34
+              }
+            ],
+            "stuck_analysis": {
+              "total_stuck_rounds": 10,
+              "stuck_zero_in_vocab": 2,
+              "stuck_exhausted_in_round": 8,
+              "top_stuck_syls": [
+                {
+                  "syl": "yi",
+                  "count": 8,
+                  "pct_of_stuck": 80.0,
+                  "vocab_count_for_syl": 29
+                },
+                {
+                  "syl": "cu",
+                  "count": 2,
+                  "pct_of_stuck": 20.0,
+                  "vocab_count_for_syl": 0
+                }
+              ]
+            }
+          },
+          "auto_player_perf": {
+            "total_moves": 306,
+            "min_react_ms": 67.17,
+            "avg_react_ms": 124.88,
+            "median_react_ms": 118.86,
+            "p95_react_ms": 199.41,
+            "p99_react_ms": 249.99,
+            "max_react_ms": 348.71,
+            "moves_under_500ms": 306,
+            "moves_ge_500ms": 0,
+            "pct_under_500ms": 100.0
+          }
+        }
+      },
+      "comparisons": {
+        "ours_vs_prob_weighted": {
+          "total_chain_rows": {
+            "ours_mean": 41.0,
+            "base_mean": 43.0,
+            "diff": -2.0,
+            "ratio": 0.95,
+            "gain_pct": -4.65
+          },
+          "player_moves": {
+            "ours_mean": 20.5,
+            "base_mean": 21.5,
+            "diff": -1.0,
+            "ratio": 0.95,
+            "gain_pct": -4.65
+          },
+          "total_chain_rows_late": {
+            "ours_mean": 32.0,
+            "base_mean": 52.67,
+            "diff": -20.67,
+            "ratio": 0.61,
+            "gain_pct": -39.24
+          },
+          "player_moves_late": {
+            "ours_mean": 16.0,
+            "base_mean": 26.33,
+            "diff": -10.33,
+            "ratio": 0.61,
+            "gain_pct": -39.23
+          }
+        },
+        "ours_vs_prob_greedy": {
+          "total_chain_rows": {
+            "ours_mean": 41.0,
+            "base_mean": 61.2,
+            "diff": -20.2,
+            "ratio": 0.67,
+            "gain_pct": -33.01
+          },
+          "player_moves": {
+            "ours_mean": 20.5,
+            "base_mean": 30.6,
+            "diff": -10.1,
+            "ratio": 0.67,
+            "gain_pct": -33.01
+          },
+          "total_chain_rows_late": {
+            "ours_mean": 32.0,
+            "base_mean": 68.67,
+            "diff": -36.67,
+            "ratio": 0.47,
+            "gain_pct": -53.4
+          },
+          "player_moves_late": {
+            "ours_mean": 16.0,
+            "base_mean": 34.33,
+            "diff": -18.33,
+            "ratio": 0.47,
+            "gain_pct": -53.39
+          }
+        },
+        "ours_vs_static_freq": {
+          "total_chain_rows": {
+            "ours_mean": 41.0,
+            "base_mean": 37.4,
+            "diff": 3.6,
+            "ratio": 1.1,
+            "gain_pct": 9.63
+          },
+          "player_moves": {
+            "ours_mean": 20.5,
+            "base_mean": 18.7,
+            "diff": 1.8,
+            "ratio": 1.1,
+            "gain_pct": 9.63
+          },
+          "total_chain_rows_late": {
+            "ours_mean": 32.0,
+            "base_mean": 47.33,
+            "diff": -15.33,
+            "ratio": 0.68,
+            "gain_pct": -32.39
+          },
+          "player_moves_late": {
+            "ours_mean": 16.0,
+            "base_mean": 23.67,
+            "diff": -7.67,
+            "ratio": 0.68,
+            "gain_pct": -32.4
+          }
+        }
+      },
+      "ablation_from_prob_weighted": {
+        "total_chain_rows": {
+          "base": "prob_weighted",
+          "base_mean": 43.0,
+          "static_freq_mean": 37.4,
+          "ours_mean": 41.0,
+          "total_gain": -2.0,
+          "static_freq_gain": -5.6,
+          "online_learning_gain": 3.6,
+          "static_share_pct": 280.0,
+          "learning_share_pct": -180.0
+        },
+        "player_moves": {
+          "base": "prob_weighted",
+          "base_mean": 21.5,
+          "static_freq_mean": 18.7,
+          "ours_mean": 20.5,
+          "total_gain": -1.0,
+          "static_freq_gain": -2.8,
+          "online_learning_gain": 1.8,
+          "static_share_pct": 280.0,
+          "learning_share_pct": -180.0
+        }
+      },
+      "ablation_from_prob_greedy": {
+        "total_chain_rows": {
+          "base": "prob_greedy",
+          "base_mean": 61.2,
+          "static_freq_mean": 37.4,
+          "ours_mean": 41.0,
+          "total_gain": -20.2,
+          "static_freq_gain": -23.8,
+          "online_learning_gain": 3.6,
+          "static_share_pct": 117.82,
+          "learning_share_pct": -17.82
+        },
+        "player_moves": {
+          "base": "prob_greedy",
+          "base_mean": 30.6,
+          "static_freq_mean": 18.7,
+          "ours_mean": 20.5,
+          "total_gain": -10.1,
+          "static_freq_gain": -11.9,
+          "online_learning_gain": 1.8,
+          "static_share_pct": 117.82,
+          "learning_share_pct": -17.82
+        }
+      }
+    },
+    "vocab_1000_s42": {
+      "rounds_per_program": 10,
+      "early_range": "1-3",
+      "mid_range": "4-7",
+      "late_range": "8-10",
+      "programs": {
+        "ours": {
+          "account": "b_1ks42_ours",
+          "url": "file:///home/antigravity/cyjl/cyjl/dist/index.html",
+          "vocab_loaded": 1000,
+          "vocab_covered_syls": 274,
+          "rounds_completed": 10,
+          "stopped_early": false,
+          "invariants_ok": true,
+          "outcome_counts": {
+            "user_vocab_empty": 10
+          },
+          "total_chain_rows": {
+            "n": 10,
+            "mean": 215.0,
+            "median": 205.0,
+            "std": 104.61,
+            "min": 46,
+            "max": 380,
+            "sum": 2150,
+            "rounds": [
+              156,
+              164,
+              220,
+              308,
+              190,
+              270,
+              46,
+              98,
+              380,
+              318
+            ],
+            "early": {
+              "range": "1-3",
+              "n": 3,
+              "mean": 180.0,
+              "median": 164.0,
+              "std": 34.87,
+              "min": 156,
+              "max": 220,
+              "sum": 540
+            },
+            "mid": {
+              "range": "4-7",
+              "n": 4,
+              "mean": 203.5,
+              "median": 230.0,
+              "std": 115.95,
+              "min": 46,
+              "max": 308,
+              "sum": 814
+            },
+            "late": {
+              "range": "8-10",
+              "n": 3,
+              "mean": 265.33,
+              "median": 318.0,
+              "std": 148.19,
+              "min": 98,
+              "max": 380,
+              "sum": 796
+            },
+            "late_minus_early": 85.33,
+            "late_over_early_pct": 47.41,
+            "late_over_early_ratio": 1.47
+          },
+          "player_moves": {
+            "n": 10,
+            "mean": 107.5,
+            "median": 102.5,
+            "std": 52.31,
+            "min": 23,
+            "max": 190,
+            "sum": 1075,
+            "rounds": [
+              78,
+              82,
+              110,
+              154,
+              95,
+              135,
+              23,
+              49,
+              190,
+              159
+            ],
+            "early": {
+              "range": "1-3",
+              "n": 3,
+              "mean": 90.0,
+              "median": 82.0,
+              "std": 17.44,
+              "min": 78,
+              "max": 110,
+              "sum": 270
+            },
+            "mid": {
+              "range": "4-7",
+              "n": 4,
+              "mean": 101.75,
+              "median": 115.0,
+              "std": 57.97,
+              "min": 23,
+              "max": 154,
+              "sum": 407
+            },
+            "late": {
+              "range": "8-10",
+              "n": 3,
+              "mean": 132.67,
+              "median": 159.0,
+              "std": 74.1,
+              "min": 49,
+              "max": 190,
+              "sum": 398
+            },
+            "late_minus_early": 42.67,
+            "late_over_early_pct": 47.41,
+            "late_over_early_ratio": 1.47
+          },
+          "bot_quality": {
+            "total_bot_words_observed": 1065,
+            "matched_in_idioms_json": 1065,
+            "unrecorded_final_bot_turns_on_stuck": 10,
+            "unique_bot_words": 663,
+            "unique_bot_word_ratio_pct": 62.25,
+            "common_level_ge3_count": 1041,
+            "common_level_ge3_pct": 97.75,
+            "rare_level0_count": 24,
+            "rare_level0_pct": 2.25,
+            "avg_level": 6.42,
+            "median_level": 7.0,
+            "avg_distinct_bot_start_syls_per_round": 75.3,
+            "avg_distinct_bot_end_syls_per_round": 31.8,
+            "total_distinct_bot_start_syls": 163,
+            "total_distinct_bot_end_syls": 71,
+            "end_syl_entropy_bits": 4.7491,
+            "yi_end_count": 175,
+            "yi_end_pct": 16.43,
+            "top_bot_start_syls": [
+              {
+                "syl": "shi",
+                "count": 35,
+                "pct": 3.29
+              },
+              {
+                "syl": "li",
+                "count": 33,
+                "pct": 3.1
+              },
+              {
+                "syl": "yi",
+                "count": 30,
+                "pct": 2.82
+              },
+              {
+                "syl": "ji",
+                "count": 27,
+                "pct": 2.54
+              },
+              {
+                "syl": "di",
+                "count": 24,
+                "pct": 2.25
+              },
+              {
+                "syl": "dao",
+                "count": 23,
+                "pct": 2.16
+              },
+              {
+                "syl": "yan",
+                "count": 23,
+                "pct": 2.16
+              },
+              {
+                "syl": "xi",
+                "count": 21,
+                "pct": 1.97
+              }
+            ],
+            "top_bot_end_syls": [
+              {
+                "syl": "yi",
+                "count": 175,
+                "pct": 16.43
+              },
+              {
+                "syl": "shi",
+                "count": 133,
+                "pct": 12.49
+              },
+              {
+                "syl": "ji",
+                "count": 91,
+                "pct": 8.54
+              },
+              {
+                "syl": "li",
+                "count": 53,
+                "pct": 4.98
+              },
+              {
+                "syl": "yu",
+                "count": 47,
+                "pct": 4.41
+              },
+              {
+                "syl": "ren",
+                "count": 46,
+                "pct": 4.32
+              },
+              {
+                "syl": "zhi",
+                "count": 45,
+                "pct": 4.23
+              },
+              {
+                "syl": "jin",
+                "count": 33,
+                "pct": 3.1
+              }
+            ],
+            "stuck_analysis": {
+              "total_stuck_rounds": 10,
+              "stuck_zero_in_vocab": 7,
+              "stuck_exhausted_in_round": 3,
+              "top_stuck_syls": [
+                {
+                  "syl": "men",
+                  "count": 2,
+                  "pct_of_stuck": 20.0,
+                  "vocab_count_for_syl": 0
+                },
+                {
+                  "syl": "dou",
+                  "count": 1,
+                  "pct_of_stuck": 10.0,
+                  "vocab_count_for_syl": 0
+                },
+                {
+                  "syl": "zhang",
+                  "count": 1,
+                  "pct_of_stuck": 10.0,
+                  "vocab_count_for_syl": 0
+                },
+                {
+                  "syl": "jue",
+                  "count": 1,
+                  "pct_of_stuck": 10.0,
+                  "vocab_count_for_syl": 0
+                },
+                {
+                  "syl": "di",
+                  "count": 1,
+                  "pct_of_stuck": 10.0,
+                  "vocab_count_for_syl": 4
+                },
+                {
+                  "syl": "yan",
+                  "count": 1,
+                  "pct_of_stuck": 10.0,
+                  "vocab_count_for_syl": 5
+                },
+                {
+                  "syl": "tu",
+                  "count": 1,
+                  "pct_of_stuck": 10.0,
+                  "vocab_count_for_syl": 0
+                },
+                {
+                  "syl": "ji",
+                  "count": 1,
+                  "pct_of_stuck": 10.0,
+                  "vocab_count_for_syl": 13
+                },
+                {
+                  "syl": "xu",
+                  "count": 1,
+                  "pct_of_stuck": 10.0,
+                  "vocab_count_for_syl": 0
+                }
+              ]
+            }
+          },
+          "auto_player_perf": {
+            "total_moves": 1075,
+            "min_react_ms": 44.16,
+            "avg_react_ms": 66.32,
+            "median_react_ms": 63.43,
+            "p95_react_ms": 84.62,
+            "p99_react_ms": 100.51,
+            "max_react_ms": 140.42,
+            "moves_under_500ms": 1075,
+            "moves_ge_500ms": 0,
+            "pct_under_500ms": 100.0
+          }
+        },
+        "static_freq": {
+          "account": "b_1ks42_sf",
+          "url": "file:///home/antigravity/cyjl/cyjl/experiments/baseline_static_freq.html",
+          "vocab_loaded": 1000,
+          "vocab_covered_syls": 274,
+          "rounds_completed": 10,
+          "stopped_early": false,
+          "invariants_ok": true,
+          "outcome_counts": {
+            "user_vocab_empty": 10
+          },
+          "total_chain_rows": {
+            "n": 10,
+            "mean": 90.0,
+            "median": 91.0,
+            "std": 36.97,
+            "min": 30,
+            "max": 148,
+            "sum": 900,
+            "rounds": [
+              90,
+              130,
+              64,
+              46,
+              82,
+              92,
+              30,
+              122,
+              96,
+              148
+            ],
+            "early": {
+              "range": "1-3",
+              "n": 3,
+              "mean": 94.67,
+              "median": 90.0,
+              "std": 33.25,
+              "min": 64,
+              "max": 130,
+              "sum": 284
+            },
+            "mid": {
+              "range": "4-7",
+              "n": 4,
+              "mean": 62.5,
+              "median": 64.0,
+              "std": 29.32,
+              "min": 30,
+              "max": 92,
+              "sum": 250
+            },
+            "late": {
+              "range": "8-10",
+              "n": 3,
+              "mean": 122.0,
+              "median": 122.0,
+              "std": 26.0,
+              "min": 96,
+              "max": 148,
+              "sum": 366
+            },
+            "late_minus_early": 27.33,
+            "late_over_early_pct": 28.87,
+            "late_over_early_ratio": 1.29
+          },
+          "player_moves": {
+            "n": 10,
+            "mean": 45.0,
+            "median": 45.5,
+            "std": 18.49,
+            "min": 15,
+            "max": 74,
+            "sum": 450,
+            "rounds": [
+              45,
+              65,
+              32,
+              23,
+              41,
+              46,
+              15,
+              61,
+              48,
+              74
+            ],
+            "early": {
+              "range": "1-3",
+              "n": 3,
+              "mean": 47.33,
+              "median": 45.0,
+              "std": 16.62,
+              "min": 32,
+              "max": 65,
+              "sum": 142
+            },
+            "mid": {
+              "range": "4-7",
+              "n": 4,
+              "mean": 31.25,
+              "median": 32.0,
+              "std": 14.66,
+              "min": 15,
+              "max": 46,
+              "sum": 125
+            },
+            "late": {
+              "range": "8-10",
+              "n": 3,
+              "mean": 61.0,
+              "median": 61.0,
+              "std": 13.0,
+              "min": 48,
+              "max": 74,
+              "sum": 183
+            },
+            "late_minus_early": 13.67,
+            "late_over_early_pct": 28.87,
+            "late_over_early_ratio": 1.29
+          },
+          "bot_quality": {
+            "total_bot_words_observed": 440,
+            "matched_in_idioms_json": 440,
+            "unrecorded_final_bot_turns_on_stuck": 10,
+            "unique_bot_words": 392,
+            "unique_bot_word_ratio_pct": 89.09,
+            "common_level_ge3_count": 438,
+            "common_level_ge3_pct": 99.55,
+            "rare_level0_count": 2,
+            "rare_level0_pct": 0.45,
+            "avg_level": 7.39,
+            "median_level": 8.0,
+            "avg_distinct_bot_start_syls_per_round": 36.6,
+            "avg_distinct_bot_end_syls_per_round": 35.4,
+            "total_distinct_bot_start_syls": 158,
+            "total_distinct_bot_end_syls": 121,
+            "end_syl_entropy_bits": 6.1869,
+            "yi_end_count": 38,
+            "yi_end_pct": 8.64,
+            "top_bot_start_syls": [
+              {
+                "syl": "yi",
+                "count": 14,
+                "pct": 3.18
+              },
+              {
+                "syl": "ji",
+                "count": 13,
+                "pct": 2.95
+              },
+              {
+                "syl": "li",
+                "count": 13,
+                "pct": 2.95
+              },
+              {
+                "syl": "shi",
+                "count": 12,
+                "pct": 2.73
+              },
+              {
+                "syl": "yu",
+                "count": 12,
+                "pct": 2.73
+              },
+              {
+                "syl": "di",
+                "count": 10,
+                "pct": 2.27
+              },
+              {
+                "syl": "dao",
+                "count": 9,
+                "pct": 2.05
+              },
+              {
+                "syl": "ju",
+                "count": 8,
+                "pct": 1.82
+              }
+            ],
+            "top_bot_end_syls": [
+              {
+                "syl": "yi",
+                "count": 38,
+                "pct": 8.64
+              },
+              {
+                "syl": "shi",
+                "count": 26,
+                "pct": 5.91
+              },
+              {
+                "syl": "ji",
+                "count": 17,
+                "pct": 3.86
+              },
+              {
+                "syl": "zhi",
+                "count": 16,
+                "pct": 3.64
+              },
+              {
+                "syl": "xin",
+                "count": 14,
+                "pct": 3.18
+              },
+              {
+                "syl": "ren",
+                "count": 11,
+                "pct": 2.5
+              },
+              {
+                "syl": "da",
+                "count": 10,
+                "pct": 2.27
+              },
+              {
+                "syl": "li",
+                "count": 10,
+                "pct": 2.27
+              }
+            ],
+            "stuck_analysis": {
+              "total_stuck_rounds": 10,
+              "stuck_zero_in_vocab": 10,
+              "stuck_exhausted_in_round": 0,
+              "top_stuck_syls": [
+                {
+                  "syl": "lei",
+                  "count": 1,
+                  "pct_of_stuck": 10.0,
+                  "vocab_count_for_syl": 0
+                },
+                {
+                  "syl": "tu",
+                  "count": 1,
+                  "pct_of_stuck": 10.0,
+                  "vocab_count_for_syl": 0
+                },
+                {
+                  "syl": "zhang",
+                  "count": 1,
+                  "pct_of_stuck": 10.0,
+                  "vocab_count_for_syl": 0
+                },
+                {
+                  "syl": "kan",
+                  "count": 1,
+                  "pct_of_stuck": 10.0,
+                  "vocab_count_for_syl": 0
+                },
+                {
+                  "syl": "jue",
+                  "count": 1,
+                  "pct_of_stuck": 10.0,
+                  "vocab_count_for_syl": 0
+                },
+                {
+                  "syl": "dang",
+                  "count": 1,
+                  "pct_of_stuck": 10.0,
+                  "vocab_count_for_syl": 0
+                },
+                {
+                  "syl": "men",
+                  "count": 1,
+                  "pct_of_stuck": 10.0,
+                  "vocab_count_for_syl": 0
+                },
+                {
+                  "syl": "su",
+                  "count": 1,
+                  "pct_of_stuck": 10.0,
+                  "vocab_count_for_syl": 0
+                },
+                {
+                  "syl": "ping",
+                  "count": 1,
+                  "pct_of_stuck": 10.0,
+                  "vocab_count_for_syl": 0
+                },
+                {
+                  "syl": "le",
+                  "count": 1,
+                  "pct_of_stuck": 10.0,
+                  "vocab_count_for_syl": 0
+                }
+              ]
+            }
+          },
+          "auto_player_perf": {
+            "total_moves": 450,
+            "min_react_ms": 57.59,
+            "avg_react_ms": 125.82,
+            "median_react_ms": 118.59,
+            "p95_react_ms": 185.84,
+            "p99_react_ms": 278.64,
+            "max_react_ms": 365.38,
+            "moves_under_500ms": 450,
+            "moves_ge_500ms": 0,
+            "pct_under_500ms": 100.0
+          }
+        },
+        "prob_weighted": {
+          "account": "b_1ks42_pw",
+          "url": "file:///home/antigravity/cyjl/cyjl/experiments/baseline_prob_weighted.html",
+          "vocab_loaded": 1000,
+          "vocab_covered_syls": 274,
+          "rounds_completed": 10,
+          "stopped_early": false,
+          "invariants_ok": true,
+          "outcome_counts": {
+            "user_vocab_empty": 10
+          },
+          "total_chain_rows": {
+            "n": 10,
+            "mean": 71.2,
+            "median": 80.0,
+            "std": 42.6,
+            "min": 12,
+            "max": 148,
+            "sum": 712,
+            "rounds": [
+              148,
+              70,
+              104,
+              18,
+              94,
+              12,
+              80,
+              24,
+              80,
+              82
+            ],
+            "early": {
+              "range": "1-3",
+              "n": 3,
+              "mean": 107.33,
+              "median": 104.0,
+              "std": 39.11,
+              "min": 70,
+              "max": 148,
+              "sum": 322
+            },
+            "mid": {
+              "range": "4-7",
+              "n": 4,
+              "mean": 51.0,
+              "median": 49.0,
+              "std": 42.03,
+              "min": 12,
+              "max": 94,
+              "sum": 204
+            },
+            "late": {
+              "range": "8-10",
+              "n": 3,
+              "mean": 62.0,
+              "median": 80.0,
+              "std": 32.92,
+              "min": 24,
+              "max": 82,
+              "sum": 186
+            },
+            "late_minus_early": -45.33,
+            "late_over_early_pct": -42.24,
+            "late_over_early_ratio": 0.58
+          },
+          "player_moves": {
+            "n": 10,
+            "mean": 35.6,
+            "median": 40.0,
+            "std": 21.3,
+            "min": 6,
+            "max": 74,
+            "sum": 356,
+            "rounds": [
+              74,
+              35,
+              52,
+              9,
+              47,
+              6,
+              40,
+              12,
+              40,
+              41
+            ],
+            "early": {
+              "range": "1-3",
+              "n": 3,
+              "mean": 53.67,
+              "median": 52.0,
+              "std": 19.55,
+              "min": 35,
+              "max": 74,
+              "sum": 161
+            },
+            "mid": {
+              "range": "4-7",
+              "n": 4,
+              "mean": 25.5,
+              "median": 24.5,
+              "std": 21.02,
+              "min": 6,
+              "max": 47,
+              "sum": 102
+            },
+            "late": {
+              "range": "8-10",
+              "n": 3,
+              "mean": 31.0,
+              "median": 40.0,
+              "std": 16.46,
+              "min": 12,
+              "max": 41,
+              "sum": 93
+            },
+            "late_minus_early": -22.67,
+            "late_over_early_pct": -42.24,
+            "late_over_early_ratio": 0.58
+          },
+          "bot_quality": {
+            "total_bot_words_observed": 346,
+            "matched_in_idioms_json": 346,
+            "unrecorded_final_bot_turns_on_stuck": 10,
+            "unique_bot_words": 341,
+            "unique_bot_word_ratio_pct": 98.55,
+            "common_level_ge3_count": 76,
+            "common_level_ge3_pct": 21.97,
+            "rare_level0_count": 264,
+            "rare_level0_pct": 76.3,
+            "avg_level": 1.31,
+            "median_level": 0.0,
+            "avg_distinct_bot_start_syls_per_round": 29.4,
+            "avg_distinct_bot_end_syls_per_round": 22.9,
+            "total_distinct_bot_start_syls": 136,
+            "total_distinct_bot_end_syls": 102,
+            "end_syl_entropy_bits": 5.7749,
+            "yi_end_count": 43,
+            "yi_end_pct": 12.43,
+            "top_bot_start_syls": [
+              {
+                "syl": "shi",
+                "count": 17,
+                "pct": 4.91
+              },
+              {
+                "syl": "yi",
+                "count": 13,
+                "pct": 3.76
+              },
+              {
+                "syl": "li",
+                "count": 12,
+                "pct": 3.47
+              },
+              {
+                "syl": "ji",
+                "count": 9,
+                "pct": 2.6
+              },
+              {
+                "syl": "tian",
+                "count": 9,
+                "pct": 2.6
+              },
+              {
+                "syl": "yan",
+                "count": 8,
+                "pct": 2.31
+              },
+              {
+                "syl": "xi",
+                "count": 7,
+                "pct": 2.02
+              },
+              {
+                "syl": "xing",
+                "count": 7,
+                "pct": 2.02
+              }
+            ],
+            "top_bot_end_syls": [
+              {
+                "syl": "yi",
+                "count": 43,
+                "pct": 12.43
+              },
+              {
+                "syl": "shi",
+                "count": 32,
+                "pct": 9.25
+              },
+              {
+                "syl": "yu",
+                "count": 15,
+                "pct": 4.34
+              },
+              {
+                "syl": "zhi",
+                "count": 13,
+                "pct": 3.76
+              },
+              {
+                "syl": "jian",
+                "count": 10,
+                "pct": 2.89
+              },
+              {
+                "syl": "ji",
+                "count": 10,
+                "pct": 2.89
+              },
+              {
+                "syl": "ren",
+                "count": 9,
+                "pct": 2.6
+              },
+              {
+                "syl": "fu",
+                "count": 9,
+                "pct": 2.6
+              }
+            ],
+            "stuck_analysis": {
+              "total_stuck_rounds": 10,
+              "stuck_zero_in_vocab": 9,
+              "stuck_exhausted_in_round": 1,
+              "top_stuck_syls": [
+                {
+                  "syl": "jue",
+                  "count": 2,
+                  "pct_of_stuck": 20.0,
+                  "vocab_count_for_syl": 0
+                },
+                {
+                  "syl": "su",
+                  "count": 1,
+                  "pct_of_stuck": 10.0,
+                  "vocab_count_for_syl": 0
+                },
+                {
+                  "syl": "sui",
+                  "count": 1,
+                  "pct_of_stuck": 10.0,
+                  "vocab_count_for_syl": 0
+                },
+                {
+                  "syl": "tu",
+                  "count": 1,
+                  "pct_of_stuck": 10.0,
+                  "vocab_count_for_syl": 0
+                },
+                {
+                  "syl": "kui",
+                  "count": 1,
+                  "pct_of_stuck": 10.0,
+                  "vocab_count_for_syl": 1
+                },
+                {
+                  "syl": "dang",
+                  "count": 1,
+                  "pct_of_stuck": 10.0,
+                  "vocab_count_for_syl": 0
+                },
+                {
+                  "syl": "zhang",
+                  "count": 1,
+                  "pct_of_stuck": 10.0,
+                  "vocab_count_for_syl": 0
+                },
+                {
+                  "syl": "tan",
+                  "count": 1,
+                  "pct_of_stuck": 10.0,
+                  "vocab_count_for_syl": 0
+                },
+                {
+                  "syl": "ri",
+                  "count": 1,
+                  "pct_of_stuck": 10.0,
+                  "vocab_count_for_syl": 0
+                }
+              ]
+            }
+          },
+          "auto_player_perf": {
+            "total_moves": 356,
+            "min_react_ms": 57.12,
+            "avg_react_ms": 117.0,
+            "median_react_ms": 112.86,
+            "p95_react_ms": 175.06,
+            "p99_react_ms": 197.67,
+            "max_react_ms": 253.28,
+            "moves_under_500ms": 356,
+            "moves_ge_500ms": 0,
+            "pct_under_500ms": 100.0
+          }
+        },
+        "prob_greedy": {
+          "account": "b_1ks42_pg",
+          "url": "file:///home/antigravity/cyjl/cyjl/experiments/baseline_prob_greedy.html",
+          "vocab_loaded": 1000,
+          "vocab_covered_syls": 274,
+          "rounds_completed": 10,
+          "stopped_early": false,
+          "invariants_ok": true,
+          "outcome_counts": {
+            "user_vocab_empty": 10
+          },
+          "total_chain_rows": {
+            "n": 10,
+            "mean": 113.8,
+            "median": 114.0,
+            "std": 3.05,
+            "min": 106,
+            "max": 116,
+            "sum": 1138,
+            "rounds": [
+              106,
+              114,
+              116,
+              116,
+              112,
+              116,
+              114,
+              114,
+              114,
+              116
+            ],
+            "early": {
+              "range": "1-3",
+              "n": 3,
+              "mean": 112.0,
+              "median": 114.0,
+              "std": 5.29,
+              "min": 106,
+              "max": 116,
+              "sum": 336
+            },
+            "mid": {
+              "range": "4-7",
+              "n": 4,
+              "mean": 114.5,
+              "median": 115.0,
+              "std": 1.91,
+              "min": 112,
+              "max": 116,
+              "sum": 458
+            },
+            "late": {
+              "range": "8-10",
+              "n": 3,
+              "mean": 114.67,
+              "median": 114.0,
+              "std": 1.15,
+              "min": 114,
+              "max": 116,
+              "sum": 344
+            },
+            "late_minus_early": 2.67,
+            "late_over_early_pct": 2.38,
+            "late_over_early_ratio": 1.02
+          },
+          "player_moves": {
+            "n": 10,
+            "mean": 56.9,
+            "median": 57.0,
+            "std": 1.52,
+            "min": 53,
+            "max": 58,
+            "sum": 569,
+            "rounds": [
+              53,
+              57,
+              58,
+              58,
+              56,
+              58,
+              57,
+              57,
+              57,
+              58
+            ],
+            "early": {
+              "range": "1-3",
+              "n": 3,
+              "mean": 56.0,
+              "median": 57.0,
+              "std": 2.65,
+              "min": 53,
+              "max": 58,
+              "sum": 168
+            },
+            "mid": {
+              "range": "4-7",
+              "n": 4,
+              "mean": 57.25,
+              "median": 57.5,
+              "std": 0.96,
+              "min": 56,
+              "max": 58,
+              "sum": 229
+            },
+            "late": {
+              "range": "8-10",
+              "n": 3,
+              "mean": 57.33,
+              "median": 57.0,
+              "std": 0.58,
+              "min": 57,
+              "max": 58,
+              "sum": 172
+            },
+            "late_minus_early": 1.33,
+            "late_over_early_pct": 2.38,
+            "late_over_early_ratio": 1.02
+          },
+          "bot_quality": {
+            "total_bot_words_observed": 559,
+            "matched_in_idioms_json": 559,
+            "unrecorded_final_bot_turns_on_stuck": 10,
+            "unique_bot_words": 206,
+            "unique_bot_word_ratio_pct": 36.85,
+            "common_level_ge3_count": 145,
+            "common_level_ge3_pct": 25.94,
+            "rare_level0_count": 405,
+            "rare_level0_pct": 72.45,
+            "avg_level": 1.6,
+            "median_level": 0.0,
+            "avg_distinct_bot_start_syls_per_round": 45.2,
+            "avg_distinct_bot_end_syls_per_round": 5.7,
+            "total_distinct_bot_start_syls": 77,
+            "total_distinct_bot_end_syls": 8,
+            "end_syl_entropy_bits": 1.0485,
+            "yi_end_count": 458,
+            "yi_end_pct": 81.93,
+            "top_bot_start_syls": [
+              {
+                "syl": "yan",
+                "count": 33,
+                "pct": 5.9
+              },
+              {
+                "syl": "shi",
+                "count": 33,
+                "pct": 5.9
+              },
+              {
+                "syl": "li",
+                "count": 23,
+                "pct": 4.11
+              },
+              {
+                "syl": "jin",
+                "count": 20,
+                "pct": 3.58
+              },
+              {
+                "syl": "jiao",
+                "count": 20,
+                "pct": 3.58
+              },
+              {
+                "syl": "si",
+                "count": 19,
+                "pct": 3.4
+              },
+              {
+                "syl": "xi",
+                "count": 13,
+                "pct": 2.33
+              },
+              {
+                "syl": "ran",
+                "count": 12,
+                "pct": 2.15
+              }
+            ],
+            "top_bot_end_syls": [
+              {
+                "syl": "yi",
+                "count": 458,
+                "pct": 81.93
+              },
+              {
+                "syl": "shi",
+                "count": 53,
+                "pct": 9.48
+              },
+              {
+                "syl": "wu",
+                "count": 16,
+                "pct": 2.86
+              },
+              {
+                "syl": "ji",
+                "count": 13,
+                "pct": 2.33
+              },
+              {
+                "syl": "yu",
+                "count": 11,
+                "pct": 1.97
+              },
+              {
+                "syl": "bu",
+                "count": 5,
+                "pct": 0.89
+              },
+              {
+                "syl": "zhi",
+                "count": 2,
+                "pct": 0.36
+              },
+              {
+                "syl": "jin",
+                "count": 1,
+                "pct": 0.18
+              }
+            ],
+            "stuck_analysis": {
+              "total_stuck_rounds": 10,
+              "stuck_zero_in_vocab": 0,
+              "stuck_exhausted_in_round": 10,
+              "top_stuck_syls": [
+                {
+                  "syl": "yi",
+                  "count": 10,
+                  "pct_of_stuck": 100.0,
+                  "vocab_count_for_syl": 46
+                }
+              ]
+            }
+          },
+          "auto_player_perf": {
+            "total_moves": 569,
+            "min_react_ms": 45.37,
+            "avg_react_ms": 87.86,
+            "median_react_ms": 77.75,
+            "p95_react_ms": 148.53,
+            "p99_react_ms": 185.31,
+            "max_react_ms": 236.16,
+            "moves_under_500ms": 569,
+            "moves_ge_500ms": 0,
+            "pct_under_500ms": 100.0
+          }
+        }
+      },
+      "comparisons": {
+        "ours_vs_prob_weighted": {
+          "total_chain_rows": {
+            "ours_mean": 215.0,
+            "base_mean": 71.2,
+            "diff": 143.8,
+            "ratio": 3.02,
+            "gain_pct": 201.97
+          },
+          "player_moves": {
+            "ours_mean": 107.5,
+            "base_mean": 35.6,
+            "diff": 71.9,
+            "ratio": 3.02,
+            "gain_pct": 201.97
+          },
+          "total_chain_rows_late": {
+            "ours_mean": 265.33,
+            "base_mean": 62.0,
+            "diff": 203.33,
+            "ratio": 4.28,
+            "gain_pct": 327.95
+          },
+          "player_moves_late": {
+            "ours_mean": 132.67,
+            "base_mean": 31.0,
+            "diff": 101.67,
+            "ratio": 4.28,
+            "gain_pct": 327.97
+          }
+        },
+        "ours_vs_prob_greedy": {
+          "total_chain_rows": {
+            "ours_mean": 215.0,
+            "base_mean": 113.8,
+            "diff": 101.2,
+            "ratio": 1.89,
+            "gain_pct": 88.93
+          },
+          "player_moves": {
+            "ours_mean": 107.5,
+            "base_mean": 56.9,
+            "diff": 50.6,
+            "ratio": 1.89,
+            "gain_pct": 88.93
+          },
+          "total_chain_rows_late": {
+            "ours_mean": 265.33,
+            "base_mean": 114.67,
+            "diff": 150.66,
+            "ratio": 2.31,
+            "gain_pct": 131.39
+          },
+          "player_moves_late": {
+            "ours_mean": 132.67,
+            "base_mean": 57.33,
+            "diff": 75.34,
+            "ratio": 2.31,
+            "gain_pct": 131.41
+          }
+        },
+        "ours_vs_static_freq": {
+          "total_chain_rows": {
+            "ours_mean": 215.0,
+            "base_mean": 90.0,
+            "diff": 125.0,
+            "ratio": 2.39,
+            "gain_pct": 138.89
+          },
+          "player_moves": {
+            "ours_mean": 107.5,
+            "base_mean": 45.0,
+            "diff": 62.5,
+            "ratio": 2.39,
+            "gain_pct": 138.89
+          },
+          "total_chain_rows_late": {
+            "ours_mean": 265.33,
+            "base_mean": 122.0,
+            "diff": 143.33,
+            "ratio": 2.17,
+            "gain_pct": 117.48
+          },
+          "player_moves_late": {
+            "ours_mean": 132.67,
+            "base_mean": 61.0,
+            "diff": 71.67,
+            "ratio": 2.17,
+            "gain_pct": 117.49
+          }
+        }
+      },
+      "ablation_from_prob_weighted": {
+        "total_chain_rows": {
+          "base": "prob_weighted",
+          "base_mean": 71.2,
+          "static_freq_mean": 90.0,
+          "ours_mean": 215.0,
+          "total_gain": 143.8,
+          "static_freq_gain": 18.8,
+          "online_learning_gain": 125.0,
+          "static_share_pct": 13.07,
+          "learning_share_pct": 86.93
+        },
+        "player_moves": {
+          "base": "prob_weighted",
+          "base_mean": 35.6,
+          "static_freq_mean": 45.0,
+          "ours_mean": 107.5,
+          "total_gain": 71.9,
+          "static_freq_gain": 9.4,
+          "online_learning_gain": 62.5,
+          "static_share_pct": 13.07,
+          "learning_share_pct": 86.93
+        }
+      },
+      "ablation_from_prob_greedy": {
+        "total_chain_rows": {
+          "base": "prob_greedy",
+          "base_mean": 113.8,
+          "static_freq_mean": 90.0,
+          "ours_mean": 215.0,
+          "total_gain": 101.2,
+          "static_freq_gain": -23.8,
+          "online_learning_gain": 125.0,
+          "static_share_pct": -23.52,
+          "learning_share_pct": 123.52
+        },
+        "player_moves": {
+          "base": "prob_greedy",
+          "base_mean": 56.9,
+          "static_freq_mean": 45.0,
+          "ours_mean": 107.5,
+          "total_gain": 50.6,
+          "static_freq_gain": -11.9,
+          "online_learning_gain": 62.5,
+          "static_share_pct": -23.52,
+          "learning_share_pct": 123.52
+        }
+      }
+    }
+  },
+  "pooled_across_all_datasets": {
+    "total_rounds_per_program": 35,
+    "programs": {
+      "ours": {
+        "total_chain_rows": {
+          "n": 35,
+          "mean": 104.17,
+          "median": 68.0,
+          "std": 97.98,
+          "min": 2,
+          "max": 380,
+          "sum": 3646
+        },
+        "player_moves": {
+          "n": 35,
+          "mean": 52.09,
+          "median": 34.0,
+          "std": 48.99,
+          "min": 1,
+          "max": 190,
+          "sum": 1823
+        },
+        "outcome_counts": {
+          "user_vocab_empty": 35
+        },
+        "bot_matched_words": 1788,
+        "bot_common_level_ge3_pct": 97.76,
+        "bot_rare_level0_pct": 2.24,
+        "bot_avg_level": 6.48,
+        "bot_yi_end_pct": 17.95,
+        "bot_end_syl_entropy_bits": 4.6984,
+        "avg_distinct_bot_end_syls_per_round": 17.66,
+        "stuck_zero_in_vocab": 28,
+        "stuck_exhausted_in_round": 7,
+        "stuck_exhausted_pct": 20.0
+      },
+      "static_freq": {
+        "total_chain_rows": {
+          "n": 35,
+          "mean": 54.0,
+          "median": 44.0,
+          "std": 36.34,
+          "min": 2,
+          "max": 148,
+          "sum": 1890
+        },
+        "player_moves": {
+          "n": 35,
+          "mean": 27.0,
+          "median": 22.0,
+          "std": 18.17,
+          "min": 1,
+          "max": 74,
+          "sum": 945
+        },
+        "outcome_counts": {
+          "user_vocab_empty": 35
+        },
+        "bot_matched_words": 910,
+        "bot_common_level_ge3_pct": 99.45,
+        "bot_rare_level0_pct": 0.55,
+        "bot_avg_level": 7.4,
+        "bot_yi_end_pct": 11.65,
+        "bot_end_syl_entropy_bits": 5.894,
+        "avg_distinct_bot_end_syls_per_round": 20.8,
+        "stuck_zero_in_vocab": 34,
+        "stuck_exhausted_in_round": 1,
+        "stuck_exhausted_pct": 2.86
+      },
+      "prob_weighted": {
+        "total_chain_rows": {
+          "n": 35,
+          "mean": 46.11,
+          "median": 34.0,
+          "std": 36.13,
+          "min": 2,
+          "max": 148,
+          "sum": 1614
+        },
+        "player_moves": {
+          "n": 35,
+          "mean": 23.06,
+          "median": 17.0,
+          "std": 18.06,
+          "min": 1,
+          "max": 74,
+          "sum": 807
+        },
+        "outcome_counts": {
+          "user_vocab_empty": 35
+        },
+        "bot_matched_words": 772,
+        "bot_common_level_ge3_pct": 23.45,
+        "bot_rare_level0_pct": 74.61,
+        "bot_avg_level": 1.42,
+        "bot_yi_end_pct": 12.56,
+        "bot_end_syl_entropy_bits": 5.8178,
+        "avg_distinct_bot_end_syls_per_round": 15.26,
+        "stuck_zero_in_vocab": 31,
+        "stuck_exhausted_in_round": 4,
+        "stuck_exhausted_pct": 11.43
+      },
+      "prob_greedy": {
+        "total_chain_rows": {
+          "n": 35,
+          "mean": 82.63,
+          "median": 76.0,
+          "std": 23.51,
+          "min": 16,
+          "max": 116,
+          "sum": 2892
+        },
+        "player_moves": {
+          "n": 35,
+          "mean": 41.31,
+          "median": 38.0,
+          "std": 11.75,
+          "min": 8,
+          "max": 58,
+          "sum": 1446
+        },
+        "outcome_counts": {
+          "user_vocab_empty": 35
+        },
+        "bot_matched_words": 1411,
+        "bot_common_level_ge3_pct": 25.58,
+        "bot_rare_level0_pct": 73.35,
+        "bot_avg_level": 1.61,
+        "bot_yi_end_pct": 80.65,
+        "bot_end_syl_entropy_bits": 1.1561,
+        "avg_distinct_bot_end_syls_per_round": 5.46,
+        "stuck_zero_in_vocab": 2,
+        "stuck_exhausted_in_round": 33,
+        "stuck_exhausted_pct": 94.29
+      }
+    },
+    "comparisons": {
+      "ours_vs_prob_weighted": {
+        "total_chain_rows": {
+          "ours_mean": 104.17,
+          "base_mean": 46.11,
+          "diff": 58.06,
+          "ratio": 2.26,
+          "gain_pct": 125.92
+        },
+        "player_moves": {
+          "ours_mean": 52.09,
+          "base_mean": 23.06,
+          "diff": 29.03,
+          "ratio": 2.26,
+          "gain_pct": 125.89
+        }
+      },
+      "ours_vs_prob_greedy": {
+        "total_chain_rows": {
+          "ours_mean": 104.17,
+          "base_mean": 82.63,
+          "diff": 21.54,
+          "ratio": 1.26,
+          "gain_pct": 26.07
+        },
+        "player_moves": {
+          "ours_mean": 52.09,
+          "base_mean": 41.31,
+          "diff": 10.78,
+          "ratio": 1.26,
+          "gain_pct": 26.1
+        }
+      },
+      "ours_vs_static_freq": {
+        "total_chain_rows": {
+          "ours_mean": 104.17,
+          "base_mean": 54.0,
+          "diff": 50.17,
+          "ratio": 1.93,
+          "gain_pct": 92.91
+        },
+        "player_moves": {
+          "ours_mean": 52.09,
+          "base_mean": 27.0,
+          "diff": 25.09,
+          "ratio": 1.93,
+          "gain_pct": 92.93
+        }
+      }
+    },
+    "ablation_from_prob_weighted": {
+      "total_chain_rows": {
+        "base_mean": 46.11,
+        "static_freq_mean": 54.0,
+        "ours_mean": 104.17,
+        "total_gain": 58.06,
+        "static_freq_gain": 7.89,
+        "online_learning_gain": 50.17,
+        "static_share_pct": 13.59,
+        "learning_share_pct": 86.41
+      },
+      "player_moves": {
+        "base_mean": 23.06,
+        "static_freq_mean": 27.0,
+        "ours_mean": 52.09,
+        "total_gain": 29.03,
+        "static_freq_gain": 3.94,
+        "online_learning_gain": 25.09,
+        "static_share_pct": 13.57,
+        "learning_share_pct": 86.43
+      }
+    },
+    "static_freq_vs_prob_weighted": {
+      "total_chain_rows": {
+        "static_mean": 54.0,
+        "base_mean": 46.11,
+        "diff": 7.89,
+        "gain_pct": 17.11
+      }
+    }
+  },
+  "overall_auto_player_perf": {
+    "total_runs": 12,
+    "total_rounds": 140,
+    "total_moves": 5021,
+    "min_react_ms": 40.58,
+    "avg_react_ms": 105.04,
+    "median_react_ms": 101.06,
+    "p95_react_ms": 173.3,
+    "p99_react_ms": 240.04,
+    "max_react_ms": 365.38,
+    "moves_under_500ms": 5021,
+    "moves_ge_500ms": 0,
+    "pct_under_500ms": 100.0,
+    "total_elapsed_s": null
+  }
+}

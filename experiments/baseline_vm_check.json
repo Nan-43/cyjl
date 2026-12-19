@@ -1,0 +1,71 @@
+{
+  "ours": {
+    "db_n": 30870,
+    "syls": 391,
+    "check": {
+      "score_before_pf": 0.9965,
+      "score_after_pf": 3.2,
+      "pf_active": true
+    }
+  },
+  "prob_weighted": {
+    "db_n": 30870,
+    "syls": 391,
+    "check": {
+      "test_syl": "ang",
+      "pool_size": 19,
+      "expected_top3_prob": 0.4995,
+      "empirical_top3_prob": 0.495,
+      "zero_sum_fallback_distinct": 19
+    },
+    "pf_frozen": true
+  },
+  "prob_greedy": {
+    "db_n": 30870,
+    "syls": 391,
+    "check": {
+      "yi": {
+        "max_rem": 1358,
+        "tied_candidates": 31,
+        "distinct_picked_in_200": 31
+      },
+      "shi": {
+        "max_rem": 1358,
+        "tied_candidates": 22,
+        "distinct_picked_in_200": 22
+      },
+      "bu": {
+        "max_rem": 1358,
+        "tied_candidates": 17,
+        "distinct_picked_in_200": 17
+      },
+      "zhong": {
+        "max_rem": 1358,
+        "tied_candidates": 9,
+        "distinct_picked_in_200": 9
+      },
+      "tian": {
+        "max_rem": 1358,
+        "tied_candidates": 3,
+        "distinct_picked_in_200": 3
+      },
+      "da": {
+        "max_rem": 1358,
+        "tied_candidates": 8,
+        "distinct_picked_in_200": 8
+      }
+    },
+    "pf_frozen": true
+  },
+  "static_freq": {
+    "db_n": 30870,
+    "syls": 391,
+    "check": {
+      "score_common": 5.1457,
+      "score_rare": 0.9965,
+      "score_delta_after_pf_calls": 0,
+      "pf_frozen": true,
+      "rp_kept": true
+    }
+  }
+}
