@@ -82,8 +82,10 @@
     "check": {
       "test_syl": "ang",
       "pool_size": 19,
+      "n_samples": 10000,
       "expected_top3_prob": 0.4995,
       "empirical_top3_prob": 0.495,
+      "zero_sum_fallback_samples": 500,
       "zero_sum_fallback_distinct": 19
     },
     "pf_frozen": true
@@ -136,6 +138,8 @@
       "rp_kept": true
     },
     "schedule_invariance": {
+      "pf_finish_calls": 2,
+      "pf_finish_arg": 300,
       "skill_bias_after_pf_finish_300": 0,
       "fixed_onset": 45,
       "max_abs_delta": 0,

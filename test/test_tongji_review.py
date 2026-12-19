@@ -279,6 +279,16 @@ class TongjiReviewTest(unittest.TestCase):
             json.dumps({"marker": "VM_CHECK_AUTO_ATTACHED"}, ensure_ascii=False),
             encoding="utf-8",
         )
+        evidence_dir = self.report_dir / "evidence"
+        evidence_dir.mkdir(parents=True, exist_ok=True)
+        (evidence_dir / "step1_evidence.md").write_text(
+            "# Step 1 Evidence\nSTEP1_EVIDENCE_AUTO_ATTACHED",
+            encoding="utf-8",
+        )
+        (evidence_dir / "step2_code_evidence.md").write_text(
+            "# Step 2 Code Evidence\nSTEP2_CODE_EVIDENCE_AUTO_ATTACHED",
+            encoding="utf-8",
+        )
 
     def tearDown(self) -> None:
         self.server.shutdown()
@@ -342,11 +352,16 @@ class TongjiReviewTest(unittest.TestCase):
         self.assertGreaterEqual(self.state.max_active_chat, 2, "Expected parallel DeepSeek+Qwen calls")
         self.assertEqual(len(self.state.requests_seen), 6)
         self.assertTrue(all(r["auth_present"] for r in self.state.requests_seen))
-        # Step 2 should auto-attach summary.json and baseline_vm_check.json content.
+        # Step 1 should auto-attach step1_evidence.md content.
+        step1_prompts = [r["user_text"] for r in self.state.requests_seen if "【评审任务】Step 1：" in r["user_text"]]
+        self.assertEqual(len(step1_prompts), 2)
+        self.assertTrue(all("STEP1_EVIDENCE_AUTO_ATTACHED" in txt for txt in step1_prompts))
+        # Step 2 should auto-attach summary.json, baseline_vm_check.json, and step2_code_evidence.md content.
         step2_prompts = [r["user_text"] for r in self.state.requests_seen if "【评审任务】Step 2：" in r["user_text"]]
         self.assertEqual(len(step2_prompts), 2)
         self.assertTrue(all("SUMMARY_JSON_AUTO_ATTACHED" in txt for txt in step2_prompts))
         self.assertTrue(all("VM_CHECK_AUTO_ATTACHED" in txt for txt in step2_prompts))
+        self.assertTrue(all("STEP2_CODE_EVIDENCE_AUTO_ATTACHED" in txt for txt in step2_prompts))
 
         r1_md = self.out_dir / "review_round1.md"
         r1_json = self.out_dir / "review_round1.json"
@@ -364,9 +379,12 @@ class TongjiReviewTest(unittest.TestCase):
             self.assertEqual(s["reviews"]["qwen"]["verdict"], "AGREE")
             self.assertEqual(s["consensus"], "REVISE")
             self.assertIn("L05", s["reviews"]["deepseek"]["reasoning_content"])
+        step1_entry = next(s for s in r1_data["steps"] if s["step"] == 1)
+        self.assertTrue(any("step1_evidence.md" in c for c in step1_entry["context_files"]))
         step2_entry = next(s for s in r1_data["steps"] if s["step"] == 2)
         self.assertTrue(any("summary.json" in c for c in step2_entry["context_files"]))
         self.assertTrue(any("baseline_vm_check.json" in c for c in step2_entry["context_files"]))
+        self.assertTrue(any("step2_code_evidence.md" in c for c in step2_entry["context_files"]))
         self.assertIn("review_round1.md", r1_md_text)
         self._assert_no_secret_leak(p1.stdout, p1.stderr, r1_md_text, r1_json.read_text(encoding="utf-8"))
 

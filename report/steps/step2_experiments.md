@@ -1,6 +1,6 @@
 # 第二步实验报告：受控基线对比、消融实验与自动化验证
 
-> **数据溯源声明**：本报告的全部汇总统计、Welch 两尾检验（`t/df/p/95% CI`）、Holm-Bonferroni 校正（`welch_p_holm_9` / `welch_p_holm_3`）、等权宏均值、未舍入精确增幅、分阶段延迟拆分与 12 份原始日志 SHA-256 前缀均由 [analyze_results.py](file:///home/antigravity/cyjl/cyjl/experiments/analyze_results.py) 计算并写入 [summary.json](file:///home/antigravity/cyjl/cyjl/experiments/results/summary.json)；基线行为断言、`static_freq` 进度项不变性校验及 `suan/la` 得分复现均写入 [baseline_vm_check.json](file:///home/antigravity/cyjl/cyjl/experiments/baseline_vm_check.json)；§7.1/§7.2 具体回合词序列摘自原始日志 `vocab_1000_s42__prob_greedy.json` 与 `vocab_600_s101__ours.json`；原始词库事实同时对照 [idioms.json](file:///home/antigravity/cyjl/cyjl/data/idioms.json)。原始代码 [template.html](file:///home/antigravity/cyjl/cyjl/src/template.html)、[index.html](file:///home/antigravity/cyjl/cyjl/dist/index.html) 与 [auto_player.py](file:///home/antigravity/cyjl/cyjl/tools/auto_player.py) 全程只读未修改。
+> **数据溯源声明**：本报告的全部汇总统计、Welch 两尾检验（`t/df/p/95% CI`）、Holm-Bonferroni 校正（`welch_p_holm_9` / `welch_p_holm_3`）、等权宏均值、未舍入精确增幅、分阶段延迟拆分与 12 份原始日志 SHA-256 前缀均由 [analyze_results.py](file:///home/antigravity/cyjl/cyjl/experiments/analyze_results.py) 计算并写入 [summary.json](file:///home/antigravity/cyjl/cyjl/experiments/results/summary.json)；基线行为断言、`static_freq` 进度项不变性校验及 `suan/la` 得分复现均写入 [baseline_vm_check.json](file:///home/antigravity/cyjl/cyjl/experiments/baseline_vm_check.json)；核心计时、`scoreStudy` 衰减下限、`220 ms botTimer` 与基线构建源码逐行摘录固化于 [step2_code_evidence.md](file:///home/antigravity/cyjl/cyjl/report/evidence/step2_code_evidence.md)；§7.1/§7.2 具体回合词序列摘自原始日志 `vocab_1000_s42__prob_greedy.json` 与 `vocab_600_s101__ours.json`；原始词库事实同时对照 [idioms.json](file:///home/antigravity/cyjl/cyjl/data/idioms.json)。原始代码 [template.html](file:///home/antigravity/cyjl/cyjl/src/template.html)、[index.html](file:///home/antigravity/cyjl/cyjl/dist/index.html) 与 [auto_player.py](file:///home/antigravity/cyjl/cyjl/tools/auto_player.py) 全程只读未修改。
 
 ---
 
@@ -8,11 +8,11 @@
 
 在 3 组固定个人词库（总计每程序 35 局、四程序合计 140 局、5,021 次真实玩家落子）上，仅改变网页机器人选词策略，使用独立自动化程序 [auto_player.py](file:///home/antigravity/cyjl/cyjl/tools/auto_player.py) 驱动本地 `file://` 无头 Chrome 完成端到端 DOM 对局验证：
 
-- **总体均值显著领先无分级随机与无学习消融，对退化贪心版在 1,000 词上显著反超**：合并 35 局（注：三组样本量 15:10:10 不均等；按数据集等权宏均值为 `ours` **109.47**、`prob_greedy` **83.71**、`static_freq` **56.16**、`prob_weighted` **48.56**），`ours` 平均双方总接龙 **104.17 条**（中位数 **68.0**，玩家均值 **52.09 手**，最高 **380 条 / 190 手**），相对 **普通程序 A（`prob_weighted`）** 提升 **125.92%（2.26 倍，`exact_gain_pct = 125.90%`，Welch `p=0.0020`, `p_holm=0.0060`）**，相对 **消融对照（`static_freq`）** 提升 **92.91%（1.93 倍，`p=0.0068`, `p_holm=0.0136`）**；相对 **普通程序 B（`prob_greedy`）** 均值高 **26.07%（1.26 倍）**，但合并中位数较低（**68.0 < 76.0**，Welch `p=0.2136` 未达显著），主要受两组 600 词小库上 `prob_greedy` 退化狂砸 `yi` 拉高下限影响。（注：在 `vocab_600_s101` 上 `ours` 相对 `prob_weighted` 为 **−4.65%**、`p=0.8996`，合并显著性主要由 `vocab_600_s42` 与 `vocab_1000_s42` 驱动。）
+- **总体均值显著领先无分级随机与无学习消融，对退化贪心版在 1,000 词上未校正显著、9 重 Holm 校正后边缘（`p_holm=0.0840`）反超**：合并 35 局（注：三组样本量 15:10:10 不均等；按数据集等权宏均值为 `ours` **109.47**、`prob_greedy` **83.71**、`static_freq` **56.16**、`prob_weighted` **48.56**），`ours` 平均双方总接龙 **104.17 条**（中位数 **68.0**，玩家均值 **52.09 手**，最高 **380 条 / 190 手**），相对 **普通程序 A（`prob_weighted`）**（注：`ours vs prob_weighted` 为“常用词分级 + 在线学习 `PF`”的复合差异，在线学习净效应以 `ours vs static_freq` 对照为准，详见 §2.2）提升 **125.92%（2.26 倍，`exact_gain_pct = 125.90%`，Welch `p=0.0020`, `p_holm=0.0060`）**，相对 **消融对照（`static_freq`）** 提升 **92.91%（1.93 倍，`p=0.0068`, `p_holm=0.0136`）**；相对 **普通程序 B（`prob_greedy`）** 均值高 **26.07%（1.26 倍）**，但合并中位数较低（**68.0 < 76.0**，Welch `p=0.2136` 未达显著），主要受两组 600 词小库上 `prob_greedy` 退化狂砸 `yi` 拉高下限影响。（注：在 `vocab_600_s101` 上 `ours` 相对 `prob_weighted` 为 **−4.65%**、`p=0.8996`，合并显著性主要由 `vocab_600_s42` 与 `vocab_1000_s42` 驱动。）
 - **在 1,000 词库上优势最为显著**：在 1,000 词个人词库（`vocab_1000_s42`）上，`ours` 平均达 **215.0 条**（玩家 **107.5 手**），达到 `prob_weighted` 的 **3.02 倍**（`p=0.0017`, `p_holm=0.0153`）、`static_freq` 的 **2.39 倍**（`p=0.0043`, `p_holm=0.0344`）、`prob_greedy` 的 **1.89 倍**（`p=0.0136`, `p_holm=0.0840`）；且在词库完全固定不变的条件下，后段（第 8–10 局）均值 **265.33 条** 较前段（第 1–3 局）**180.0 条** 高 **47.41%（1.47 倍）**（注：仅 `n=3` 对 `n=3`，第 7/8 局分别回落至 46 与 98 条，Welch `p=0.4252`，呈上升趋势但逐局波动较大）。
 - **消融点估计显示主要增益来自在线学习**：合并 35 局相对 `prob_weighted` 的 **+58.06 条** 总均值差中，静态 0–9 常用词分级 `static_freq` 的点估计贡献为 **+7.89 条（13.59%，`exact_static_share_pct = 13.58%`）**，在线学习画像 `PF` 的增量点估计贡献为 **+50.17 条（86.41%，`exact_learning_share_pct = 86.42%`）**（该分解主要由 `vocab_1000_s42` 驱动，见第三节 §3.3 与第五节显著性检验）。
-- **兼顾常用性与多样性（拒绝「刷高分式退化」）**：`ours` 机器人出词常用库占比（`level >= 3`）达 **97.76%**（平均熟悉度 **6.48**），结尾 `yi` 占比仅 **17.95%**、尾音香农熵 **4.6984 bits**；而两个普通概率程序常用词占比仅 **23.45%** / **25.58%**，且 `prob_greedy` 有 **80.65%** 的出词强行砸向 `yi`（尾音熵仅 **1.1561 bits**），退化为「无脑复读生僻词」的体验灾难。
-- **验证程序实时性达标**：全部 **5,021 手** 纯反应耗时 `min=40.58 ms`、`avg=105.04 ms`、`p95=173.3 ms`、`max=365.38 ms`，**100.0%** 严格低于 **500 ms**（主动等待间隔与局间延迟完全排除，见第八节）。
+- **兼顾常用性与多样性（拒绝「高分退化」）**：`ours` 机器人出词常用库占比（`level >= 3`）达 **97.76%**（平均熟悉度 **6.48**），结尾 `yi` 占比仅 **17.95%**、尾音香农熵 **4.6984 bits**；而两个普通概率程序常用词占比仅 **23.45%** / **25.58%**，且 `prob_greedy` 基于出词质量代理指标呈现严重退化（尾音 `yi` 占比 **80.65%**、零频词占比 **73.35%**、尾音熵仅 **1.1561 bits**、每局仅 **5.46** 种尾音、**94.29%** 局以掏空 `yi` 库存收场；本实验不含真人主观体验评分）。
+- **验证程序实时性达标（脚本单手操作开销 `< 0.5 s` 需求规格）**：全部 **5,021 手** `react_ms`（仅含自动化脚本读取、选词与填答提交开销，不含网页端 `220 ms` 机器人计时器与后续页面渲染）`min=40.58 ms`、`avg=105.04 ms`、`p95=173.3 ms`、`max=365.38 ms`，**100.0%** 严格低于 **500 ms**（主动等待间隔与局间延迟完全排除，见第八节）。
 
 ---
 
@@ -39,8 +39,8 @@
 Node VM 预检核心结果（[baseline_vm_check.json](file:///home/antigravity/cyjl/cyjl/experiments/baseline_vm_check.json)）：
 - 四个程序 `DB.n` 均为 `30870`、`syls` 为 `391`。
 - `prob_greedy` 在 `yi`/`shi`/`bu`/`zhong`/`tian`/`da` 六个开局音节各 200 次采样中，均 100% 选中 `max_rem=1358`（即尾音 `yi`）候选且覆盖全部并列候选，动态将 `G.rem[yi]` 置 0 后立即改选次大出口。
-- `prob_weighted` 在测试音节 `ang`（19 个候选）上 10,000 次采样中，Top-3 理论概率 `0.4995`、经验频率 `0.495`；权重归零兜底覆盖全部 `19/19` 候选。
-- `static_freq` 注入大量 `PF` 信号后，`skillBias`/`playerFit`/`pfKnows`/`pfSeen` 仍全为 `0`，且在 **`G.rounds ∈ [0, 25, 45, 65]`** 四个进度点上经两次 `pfFinish(300)` 后 `scoreStudy` 最大绝对变化量为 **`0`**（`static_freq.schedule_invariance.max_abs_delta = 0`，证实 `ramp`/`press`/`relax` 严格独立于 `PF`）；同时常用词（`5.1457`）仍显著高于生僻词（`0.9965`）。
+- `prob_weighted` 在测试音节 `ang`（19 个候选）上 `10,000` 次采样（`n_samples=10000`）中，Top-3 理论概率 `0.4995`、经验频率 `0.495`；权重归零兜底 `500` 次采样（`zero_sum_fallback_samples=500`）覆盖全部 `19/19` 候选。
+- `static_freq` 注入大量 `PF` 信号后，`skillBias`/`playerFit`/`pfKnows`/`pfSeen` 仍全为 `0`，且在 **`G.rounds ∈ [0, 25, 45, 65]`** 四个进度点上经 `2` 次 `pfFinish(300)`（`pf_finish_calls=2, pf_finish_arg=300`）后 `scoreStudy` 最大绝对变化量为 **`0`**（`static_freq.schedule_invariance.max_abs_delta = 0`，证实 `ramp`/`press`/`relax` 严格独立于 `PF`）；同时常用词（`5.1457`）仍显著高于生僻词（`0.9965`）。
 - `ours` 在注入同样 `PF` 信号后，目标候选得分从 `0.9965` 跃升至 `3.2`，且 `pfFinish(300)` 使 `skillBias` 从 `0`（`onset=45`）升至 `1`（`onset=65`）。
 
 ### 2.3 三组固定个人测试词库与运行参数
@@ -105,9 +105,11 @@ Node VM 预检核心结果（[baseline_vm_check.json](file:///home/antigravity/c
 | `prob_weighted` | 71.2 | 80.0 | 42.6 | 12–148 | 712 | 35.6 | 40.0 | 21.3 | 6–74 | **+201.97%（3.02×）** / **+327.95%（4.28×）** |
 | `prob_greedy` | 113.8 | 114.0 | 3.05 | 106–116 | 1138 | 56.9 | 57.0 | 1.52 | 53–58 | **+88.93%（1.89×）** / **+131.39%（2.31×）** |
 
+> **后段窗口口径说明**：§3.2 各表“后段”列仅取末 3–5 局（`n=3–5`），属描述性对比，未做显著性检验，亦未纳入 §3.3 的 Holm 多重比较校正族。
+
 ### 3.3 统计显著性检验、95% 置信区间与多重比较校正
 
-下表全部数值直接取自 [summary.json](file:///home/antigravity/cyjl/cyjl/experiments/results/summary.json)（基于 `total_chain_rows` 原始序列做两尾 Welch `t` 检验，因 `total_chain_rows = 2 × player_moves`，两指标的 `t/df/p` 完全一致）。**分层与校正说明**：合并 35 局未按数据集分层（数据集间均值差异大，仅作汇总参考）；`welch_p` 为未校正值，`p_holm` 分别在 3 项合并 `ours vs baseline` 族（`welch_p_holm_3`）与 9 项分数据集 `ours vs baseline` 族（`welch_p_holm_9`）内做 Holm-Bonferroni 校正。
+下表全部数值直接取自 [summary.json](file:///home/antigravity/cyjl/cyjl/experiments/results/summary.json)（基于 `total_chain_rows` 原始序列做两尾 Welch `t` 检验，因 `total_chain_rows = 2 × player_moves`，两指标的 `t/df/p` 完全一致）。**分层、独立性与多重比较校正说明**：合并 35 局检验将跨数据集观测视为独立同分布样本，忽略了同一数据集内共享同一固定词库的聚类效应、`ours` 画像 `PF` 在组内的跨局累积效应以及三组样本量 15:10:10 的不等权（`vocab_1000_s42` 占 `ours` 累计 3,646 条中的 2,150 条，即 59.0%），合并名义 `p` 值可能偏乐观；故**主证据以分数据集结果（含 9 重 Holm-Bonferroni 校正 `welch_p_holm_9`）为准**，合并检验（`welch_p_holm_3`）仅作汇总参考。`welch_p` 为未校正值。
 
 | 范围 | 对比组（前者 − 后者） | 均值差（条） | 95% CI（条） | Welch `t` | `df` | 未校正 `p` | Holm `p_holm` |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -174,7 +176,7 @@ Node VM 预检核心结果（[baseline_vm_check.json](file:///home/antigravity/c
 > \*注：`vocab_600_s101` 中因总增益为极小负数（`−2.0`），若强行计算百分比占比会出现失真的负分母比例，故仅展示原始差值；即便在该受 `la` 窄出口严重影响的词库上，`ours`（`41.0`）相对冻结 `PF` 的 `static_freq`（`37.4`）仍取得 **+3.6 条（+9.63%）** 正向增量。
 
 **消融结论**：
-1. 静态 0–9 常用词分级本身在合并 35 局上带来 **+17.11%**（`46.11 → 54.0`，`exact_gain_pct = 17.10%`，`p=0.3658`）的点估计改善，在任一单个数据集上均未达统计显著（Welch `p=0.2941 / 0.6785 / 0.3061`）；其**最确定的作用是把机器人常用词占比从 23.45% 拉升至 99.45%**，彻底消除生僻词骚扰。
+1. 静态 0–9 常用词分级本身在合并 35 局上带来 **+17.11%**（`46.11 → 54.0`，`exact_gain_pct = 17.10%`，`p=0.3658`）的点估计改善，在任一单个数据集上均未达统计显著（Welch `p=0.2941 / 0.6785 / 0.3061`）；其**最确定的作用是把机器人常用词占比从 23.45% 拉升至 99.45%**，基本消除生僻词骚扰（零频生僻词占比由 74.61% 降至 0.55%）。
 2. 在线学习画像 `PF` 是轮次翻倍跃迁的核心驱动力，但**显著性随词库规模分化**：`vocab_1000_s42` 高度显著（`+125.0`，`t=+3.563, df=11.2, p=0.0043, p_holm=0.0344`），合并 35 局显著（`+50.17`，`p=0.0068, p_holm=0.0136`）；`vocab_600_s42` 未校正边缘显著（`+31.33`，`t=+2.164, df=19.3, p=0.0432`），但在 9 重 Holm 校正后转为不显著（`p_holm=0.2160`）；受 `la` 窄出口干扰的 `vocab_600_s101` 上 `+3.6` 与随机噪声难以区分（`t=+0.239, df=16.5, p=0.8138`，且后段 32.0 低于 `static_freq` 的 47.33）。
 
 ---
@@ -215,35 +217,37 @@ Node VM 预检核心结果（[baseline_vm_check.json](file:///home/antigravity/c
 
 ## 七、深入剖析：为何「普通程序 B（`prob_greedy`）」不可取，以及 `vocab_600_s101` 的 `la` 异常案例
 
-### 7.1 坦诚分析 `prob_greedy` 的「刷分假象」
+### 7.1 坦诚分析 `prob_greedy` 的「高分退化现象」（基于代理指标剖析）
 
 在 600 词小库上，`prob_greedy` 的平均接龙长度（`76.13` 与 `61.2`）看起来很高甚至高于 `ours`（`72.4` 与 `41.0`），我们坦诚报告这一现象并揭示其本质原因：
 
 1. **投机性地利用了汉语成语词典的极端偏态**：全库中以 `yi` 开头的成语多达 **1,358 条**（常用 358 条、生僻 1,000 条），远超其他任何音节。恰好在所有 3 组随机抽样词库中，`yi` 也是玩家库存最多的音节之一（600 词库各 29 条，1,000 词库 46 条）。`prob_greedy` 每回合只追求最大化全词典 `G.rem[tail]`，导致其反复消耗玩家的 `yi` 库存。以 `player_moves` 做解释性估算（非精确分解）：`vocab_600_s42` 均值 **38.07 玩家手** ≈ 耗尽玩家 **29 条** `yi` 词（约占 76%）+ 约 **9 手**经 `shi`（9.71%）/`ji`（3.96%）/`wu`（3.42%）等次优出口的过渡；`vocab_1000_s42` 均值 **56.9 手** ≈ **46 条** `yi` + 约 **11 手**经 `shi`（9.48%）/`wu`（2.86%）/`ji`（2.33%）等过渡。一个有力旁证是：`prob_greedy` 三组出词常用词占比（**27.7% / 20.95% / 25.94%**）与全库 `yi` 开头 1,358 条中常用词占比（`358 / 1,358 ≈ 26.36%`）高度吻合。
-2. **体验完全退化为复读机与生僻词轰炸**：摘自原始日志 `vocab_1000_s42__prob_greedy.json` 第 1 局开篇实录（玩家开局「贻笑大方」后连续 7 手机器人回应）：
+2. **出词质量代理指标高度退化（复读与零频词轰炸，注：本实验未采集真人主观评分）**：摘自原始日志 `vocab_1000_s42__prob_greedy.json` 第 1 局开篇实录（玩家开局「贻笑大方」后连续 7 手机器人回应）：
    - `方兴未已`（`yi3`, `level=0`）→ `惜客好义`（`yi4`, `level=0`）→ `地主之仪`（`yi2`, `level=0`）→ `兔角牛翼`（`yi4`, `level=0`）→ `进退无依`（`yi1`, `level=0`）→ `光复旧物`（`wu4`, `level=4`，仅因 `guang` 开头没有 `yi` 结尾词）→ `狼顾狐疑`（`yi2`, `level=0`）。
    - **7 手中有 6 手是零频古僻词且全部砸向 `yi`！** 在全部 35 局中，其 `yi` 结尾占比高达 **80.65%**、零频词占比 **73.35%**、每局仅 **5.46** 个不同尾音，且 **33/35 局（94.29%）** 以「玩家手里 `yi` 全被掏空」收场。
-3. **规模一扩大就被 `ours` 彻底反超**：在 1,000 词库上，`prob_greedy` 仍被锁在均值 **113.8 条**（max `116`），而 `ours` 通过挖掘玩家全部已掌握的音节网络，达到 **215.0 条**（max `380`，后段 `265.33`），显著反超 `prob_greedy` 达 **88.93%（1.89 倍，Welch `t=+3.058, df=9.0, p=0.0136`, `p_holm=0.0840`）**。
+3. **规模一扩大即被 `ours` 均值反超**：在 1,000 词库上，`prob_greedy` 仍被锁在均值 **113.8 条**（max `116`），而 `ours` 通过挖掘玩家全部已掌握的音节网络，达到 **215.0 条**（max `380`，后段 `265.33`），点估计反超 `prob_greedy` 达 **88.93%（1.89 倍，Welch `t=+3.058, df=9.0`, 未校正 `p=0.0136`, 9 重 Holm 校正后 `p_holm=0.0840`，未达 `α=0.05`）**。
 
 ### 7.2 异常案例归因：`vocab_600_s101__ours` 中 7/10 局卡在 `la`
 
 在 `vocab_600_s101__ours` 中，第 2、3、4、6、7、9、10 局**全部**结束于同一连锁：
 `机器人出 ji 结尾常用词 → 玩家从 7 条 ji 候选中随机抽中「计研心算」→ 机器人回应「酸甜苦辣」（level=8）→ 要求接 la（玩家词库为 0 条）`。
 
-查验 [idioms.json](file:///home/antigravity/cyjl/cyjl/data/idioms.json) 发现：全词库以 `suan` 开头的成语**总共只有 4 条**，除 `酸甜苦辣`（`level=8`，尾音 `la`）外其余 3 条全部为 `level=0` 生僻词（`酸文假醋`/`酸咸苦辣`/`算无遗策`）。而 `ours` 因学会了玩家在 `ji` 上有 7 条储备而频繁引导至 `ji`，触发 `计研心算 → suan` 窄出口后，高分 `level=8` 常用词 `酸甜苦辣` 仍压过了 `PF.bad['la']` 惩罚（且 `revealAnswers` 写入的 `PF.sn['la']` 提供了正项 `seen` 激励，因 `Math.max(0.2, 1 + fit)` 将衰减下限锁在了 `0.2`）。
+查验 [idioms.json](file:///home/antigravity/cyjl/cyjl/data/idioms.json) 发现：全词库以 `suan` 开头的成语**总共只有 4 条**，除 `酸甜苦辣`（`level=8`，尾音 `la`）外其余 3 条全部为 `level=0` 生僻词（`酸文假醋`/`酸咸苦辣`/`算无遗策`）。而 `ours` 因学会了玩家在 `ji` 上有 7 条储备而频繁引导至 `ji`，触发 `计研心算 → suan` 窄出口后，高分 `level=8` 常用词 `酸甜苦辣` 仍压过了 `PF.bad['la']` 惩罚（且 `revealAnswers` 写入的 `PF.sn['la']` 提供了正项 `seen` 激励，因 `scoreStudy` [src/template.html](file:///home/antigravity/cyjl/cyjl/src/template.html) L816（已逐行摘录于 [step2_code_evidence.md](file:///home/antigravity/cyjl/cyjl/report/evidence/step2_code_evidence.md)）中的 `Math.max(0.2, 1 + fit)` 将衰减下限锁在了 `0.2`）。
 
 > 这一发现给出了明确可落地的算法改进方向：当某个音节多次触发 `noteAnswer(tail, -1)` 失败且玩家始终未完成 `PF.sn → PF.kn` 毕业时，单靠将 `seen` 衰减至 `0` 并不足以打破该死循环——经 Node VM 复现并落盘于 [baseline_vm_check.json](file:///home/antigravity/cyjl/cyjl/experiments/baseline_vm_check.json) 的 `ours.suan_la_case_study` 键：令 `PF.bad['la']=6` 且移除 `PF.sn['la']` 后，**冷启动场景**（`cold_r0_bad6`：`G.rounds=0, PF.games=0, sb=0`）`酸甜苦辣 (4.0518)` 仍高于 `酸文假醋 (3.0762)` 达 **`+0.9756`**；**`s101` 真实画像场景**（`s101_r20_g9_sum366_bad6`：`PF.games=9, PF.sum=366, G.rounds=20, sb=-0.2967`）`酸甜苦辣 (3.9947)` 高于 `酸文假醋 (2.4620)` 达 **`+1.5327`**。真正有效的是结合**失败冷却/硬跳过**或对窄出口上游（`suan` 仅 4 条候选）引入**前瞻惩罚**避免反复撞墙。对**真人玩家**而言，理论上在系统复盘公布 `la` 常用词后记住一条即可破局（属待真人实验验证的合理推断）。
 
 ---
 
-## 八、独立验证工具 `tools/auto_player.py` 性能指标
+## 八、独立验证工具 `tools/auto_player.py` 性能指标（脚本单手操作开销 `< 0.5 s` 规格）
 
 ### 8.1 `react_ms` 测量口径与代码依据（主动等待严格分离）
 
-对应源码：[auto_player.py](file:///home/antigravity/cyjl/cyjl/tools/auto_player.py) 第 924–1025、1065 行：
+**阈值来源与范围界定**：`< 0.5 s`（500 ms）来源于用户对独立自动化验证程序的明确需求规格（自动读取网页回答并快速填答，程序反应耗时控制在 0.5 秒内且支持自行设置回答间隔）。需要明确：`react_ms` 衡量的是**自动化脚本单手操作开销**（`compute_ms + submit_ms`），**不含**网页端 `220 ms` `botTimer`（`src/template.html` L1167，已摘录于 `step2_code_evidence.md`）、网页渲染及结果落盘文件 I/O，并非端到端用户感知延迟。
+
+对应源码：`AutoPlayer.run()`（[auto_player.py](file:///home/antigravity/cyjl/cyjl/tools/auto_player.py) L924–1025、L1065，已逐行摘录于 [step2_code_evidence.md](file:///home/antigravity/cyjl/cyjl/report/evidence/step2_code_evidence.md)）：
 - **起点 `t_turn_start`**：第 1 手在页面加载、词库解析、账号/模式/声调配置及 `#btn-new` 清盘**全部完成之后**记录（L924）；第 2 手及以后为 `MutationObserver` 检测到机器新落子 `.row.bot` 的瞬间 `bot_seen_at`（L999–1001）。
 - **纯反应耗时 `react_ms`**：`compute_ms`（DOM 快照读取 + 音节解析 + 候选随机抽词，L979）+ `submit_ms`（`inp.fill` + `send.click`，L989–994），合计写入 `react_ms`（L995）。
-- **主动等待完全排除**：`--interval 0` 的休眠耗时单独计入 `wait_ms`（L981–986，全量 5,021 手 `wait_ms ∈ [0.00, 0.07] ms`，含等待总耗时 `total_ms` 均值 `105.05 ms`、最大 `365.38 ms`）；局间延迟 `--round-delay 0.05`（`50 ms`）位于整局结束后的 L1065（完全在单手计时循环之外）。实测 **`min_react_ms = 40.58 ms < 50 ms`** 本身即可独立证明 `round_delay` 未混入 `react_ms`。
+- **主动等待完全排除**：`--interval 0` 的休眠耗时单独计入 `wait_ms`（L981–986，全量 5,021 手 `wait_ms ∈ [0.00, 0.07] ms`，含等待总耗时 `total_ms` 均值 `105.05 ms`、最大 `365.38 ms`）；局间延迟 `--round-delay 0.05`（`50 ms`）位于整局结束后的 L1065（完全在单手计时循环之外）。**主证据为上述代码计时边界**（`wait_ms` 与 `round_delay` 均位于 `react_ms` 计时范围之外），实测 **`min_react_ms = 40.58 ms < 50 ms`** 作为一致性旁证。
 - **首手 vs 后续手拆分**（取自 [summary.json](file:///home/antigravity/cyjl/cyjl/experiments/results/summary.json)）：第 1 手（`n=140`）`min=40.58 / avg=84.86 / max=164.73 ms`；第 2+ 手（`n=4,881`）`min=44.16 / avg=105.62 / max=365.38 ms`。
 - **端到端壁钟耗时备注**：因第 12 个任务单独补跑未覆盖 `run_manifest.json`，`summary.json` 中 `total_elapsed_s` 为 `null`；其余 11 份已落盘日志的 `ELAPSED_S` 实际范围为 **`71.75–208.91 s`**（详见 `overall_auto_player_perf.logged_job_elapsed_s`）。
 
@@ -264,7 +268,28 @@ Node VM 预检核心结果（[baseline_vm_check.json](file:///home/antigravity/c
 
 1. **固定词库不模拟真人「学习新词」闭环**：`auto_player.py` 始终只从静态初始词库随机选词，即使系统每手展示新词并在收局复盘公布答案（`revealAnswers`），自动玩家也**不会**将新词收入词库。因此本实验测得的仅是 `ours`「匹配玩家已有储备 `PF.kn` + 规避弱项 `PF.bad`」的**下界增益**；在真实真人「边玩边学、间隔回访毕业」场景中（可参见仓库内置模拟脚本 [curve.js](file:///home/antigravity/cyjl/cyjl/test/curve.js)，注：本报告未混入该离线模拟数值），`ours` 的长期成长幅度理论上更大。
 2. **机器人末手致卡词未纳入 `bot_quality`**：如第六节所述，`MoveRecord.req_word` 仅记录成功引出玩家下一手的机器人出词，每局最后一条导致 `user_vocab_empty` 的机器人词仅保留了音节 `round.stuck_syl`（共计 35 条/程序未计入 `bot_quality`）。
-3. **抽样随机性与样本规模**：自动玩家在多候选时等概率随机选词，每组数据集为 10–15 局、固定随机种子 `--seed 2026`，在小词库（600 词）且部分开局运气波动大时标准差较高；合并 35 局亦未按数据集分层；后续如需增强统计把握度，可扩展至多随机种子与更大局数（如 30 局/词库）。
+3. **抽样随机性与样本规模**：自动玩家在多候选时等概率随机选词，每组数据集为 10–15 局、全部实验仅使用单个固定随机种子 `--seed 2026` 且网页端 `Math.random()` 未固定，在小词库（600 词）且部分开局运气波动大时标准差较高；合并 35 局亦未按数据集分层；后续如需增强统计把握度，建议至少补充 3 个随机种子 × 30 局/词库以收紧置信区间。
 4. **并发调度对延迟统计的轻微扰动**：2 vCPU 机器上并发 4 个无头 Chrome 导致前 11 组任务的 `react_ms` 高于单进程实测值（约 +50 ms 均值），但即便在并发压力下仍 100.0% 低于 `500 ms`。
-5. **第 12 个任务的参数落盘缺口**：`vocab_1000_s42__ours` 因单独补跑未写入 `run_manifest.json` 且其日志为原始 stdout（无 `CMD:` 头），其 CLI 参数依据统一运行协议推定（12 份原始 JSON 的 SHA-256 前缀已固化于 `summary.json`）。
+5. **第 12 个任务的参数落盘缺口**：`vocab_1000_s42__ours` 因单独补跑未写入 `run_manifest.json` 且其日志为原始 stdout（无 `CMD:` 头），其 CLI 参数依据统一运行协议推定（12 份原始 JSON 的 SHA-256 前缀见文末附录及 `summary.json`）。
 6. **水平自校准项归属于完整 `PF` 闭环**：`static_freq` 中 `skillBias` 恒冻结为 `0`（`onset = 45`），而 `ours` 允许 `PF.games`/`PF.sum` 动态调节 `skillBias ∈ [-0.5, 1]`（`onset ∈ [35, 65]`），因此 `ours vs static_freq` 反映的是包含水平自校准在内的完整在线画像 `PF` 闭环净增益。
+7. **概率基线零分级设定边界**：`prob_weighted` 与 `prob_greedy` 完全不使用常用词分级，导致其 `level = 0` 零频词占比高达 `73.35%–79.02%`，未必等价于现实中带基础常用词表的“普通程序”，故相对普通程序 A/B 的增幅不应外推为对任意基线的普遍增益。
+8. **跨局持久化设计的独立性含义**：`ours` 组内跨局持久化 `PF` 而三组基线置空画像钩子是实验设计使然的不对称，这引入了 `ours` 组内序列相关性，从而使合并 Welch 检验偏离严格独立同分布假设（呼应 §3.3）。
+
+---
+
+## 附录：12 份原始实验日志 SHA-256 前缀（与 `summary.json` 同步）
+
+| 原始日志文件 | SHA-256 前 16 位 |
+| :--- | :---: |
+| `vocab_1000_s42__ours.json` | `0c89e15d38ccff87` |
+| `vocab_1000_s42__prob_greedy.json` | `c09a761c40f9671e` |
+| `vocab_1000_s42__prob_weighted.json` | `14327e74c6499839` |
+| `vocab_1000_s42__static_freq.json` | `f53a5272217519b3` |
+| `vocab_600_s101__ours.json` | `e4d0c2b9a34ab0b9` |
+| `vocab_600_s101__prob_greedy.json` | `d248609ab2555a6f` |
+| `vocab_600_s101__prob_weighted.json` | `b60f02ff2aabd6b2` |
+| `vocab_600_s101__static_freq.json` | `e7e8a2e4b7493edd` |
+| `vocab_600_s42__ours.json` | `c148c579145b1e71` |
+| `vocab_600_s42__prob_greedy.json` | `48dc0149f10d7d4e` |
+| `vocab_600_s42__prob_weighted.json` | `749886c6ecd583f0` |
+| `vocab_600_s42__static_freq.json` | `a0125ec729079683` |

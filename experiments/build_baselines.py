@@ -352,8 +352,10 @@ for (const [name, p] of Object.entries(files)) {
   report.prob_weighted.check = {
     test_syl: DB.syls[h],
     pool_size: pool.length,
+    n_samples: N,
     expected_top3_prob: +expTopProb.toFixed(4),
     empirical_top3_prob: +empTopProb.toFixed(4),
+    zero_sum_fallback_samples: 500,
     zero_sum_fallback_distinct: fbSeen.size,
   };
   report.prob_weighted.pf_frozen = true;
@@ -438,6 +440,8 @@ for (const [name, p] of Object.entries(files)) {
     throw new Error(`static_freq schedule invariance failed: sb=${ctx.skillBias()}, maxAbsDelta=${maxAbsDelta}`);
   }
   report.static_freq.schedule_invariance = {
+    pf_finish_calls: 2,
+    pf_finish_arg: 300,
     skill_bias_after_pf_finish_300: ctx.skillBias(),
     fixed_onset: 45,
     max_abs_delta: maxAbsDelta,

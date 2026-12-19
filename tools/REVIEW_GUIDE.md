@@ -29,12 +29,14 @@ python3 tools/tongji_model_review.py --check
 
 ## 二、运行第 1 轮全量评审（`--all --round 1`）
 
-脚本会并行调用 DeepSeek 与 Qwen 逐一审阅以下 3 份材料（评审 Step 2 时会自动无损附带完整 `experiments/results/summary.json` 与 `experiments/baseline_vm_check.json`；评审 Step 3 时会自动附带完整 `step1_principles.md` 与 `step2_experiments.md` 供交叉核对）：
+脚本会并行调用 DeepSeek 与 Qwen 逐一审阅以下 3 份材料（**自动附带对应核验上下文**：评审 Step 1 时自动附带 `report/evidence/step1_evidence.md`；评审 Step 2 时自动无损附带完整 `experiments/results/summary.json`、`experiments/baseline_vm_check.json` 与 `report/evidence/step2_code_evidence.md`；评审 Step 3 时自动附带完整 `step1_principles.md` 与 `step2_experiments.md` 供交叉核对）：
 - `report/steps/step1_principles.md`
 - `report/steps/step2_experiments.md`
 - `report/steps/step3_presentation.md`
 
 > 默认已针对推理/思考型模型（如 `DeepSeek-V4.1-Flash`、`Qwen4-35B-A3B`）进一步放宽预算：`--max-tokens 32768`、`--timeout 420`；若任一模型触发 `finish_reason=length`（即使已输出部分正文）或因思考耗尽导致正文为空，脚本会自动翻倍重试一次（最高 `65536`，网关限制 HTTP 400 时平滑回退到第一次结果）。
+>
+> 若压缩包内已自带上一轮有效的 `report/reviews/review_round1.md`，直接运行不带 `--round` 的 `python tools/tongji_model_review.py --all` 即可自动递增为 **Round 2** 并附带该评审记录供双方逐项复核。
 
 ### Windows PowerShell
 ```powershell
@@ -47,16 +49,16 @@ python3 tools/tongji_model_review.py --all --round 1
 ```
 
 运行完成后将生成：
-- `report/reviews/review_round1.md`（汇总表 + 双方完整意见）
-- `report/reviews/review_round1.json`（结构化原始结果，不含密钥）
+- `report/reviews/review_round<N>.md`（汇总表 + 双方完整意见）
+- `report/reviews/review_round<N>.json`（结构化原始结果，不含密钥）
 
 ---
 
 ## 三、上传评审结果并迭代至三方共识
 
-1. 打开 `report/reviews/review_round1.md`，**直接上传回当前 Antigravity 对话**。
+1. 打开最新生成的 `report/reviews/review_round<N>.md`，**直接上传回当前 Antigravity 对话**。
 2. Antigravity 会逐条核对 DeepSeek 与 Qwen 提出的全部修改建议，修订对应稿件并通知你进行下一轮复审。
-3. 修订后重新运行全量复审（省略 `--round` 会自动递增为 **Round 2**，并自动附带上一轮有效的 `review_round1.md` 让两个模型逐项确认问题是否解决；若上一轮全部为 `UNKNOWN`/`ERROR` 且无正文，脚本会自动跳过该无效文件）：
+3. 修订后重新运行全量复审（省略 `--round` 会自动递增为下一轮，并自动附带上一轮有效的 `review_round<N-1>.md` 让两个模型逐项确认问题是否解决；若上一轮全部为 `UNKNOWN`/`ERROR` 且无正文，脚本会自动跳过该无效文件）：
 
 ### Windows PowerShell
 ```powershell

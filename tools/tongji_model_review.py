@@ -36,6 +36,8 @@ MAX_AUTO_RETRY_TOKENS = 65536
 DEFAULT_TEMPERATURE = 0.2
 DEFAULT_SUMMARY_RELPATH = Path("experiments") / "results" / "summary.json"
 DEFAULT_VM_CHECK_RELPATH = Path("experiments") / "baseline_vm_check.json"
+DEFAULT_STEP1_EVIDENCE_RELPATH = Path("report") / "evidence" / "step1_evidence.md"
+DEFAULT_STEP2_CODE_EVIDENCE_RELPATH = Path("report") / "evidence" / "step2_code_evidence.md"
 API_KEY_ENV = "TONGJI_AGI_API_KEY"
 MAX_CONTEXT_CHARS = 250000
 MAX_PREV_REVIEW_CHARS = 80000
@@ -503,7 +505,7 @@ def collect_step_context_files(
     report_dir: Path,
     extra_context_paths: list[Path],
 ) -> list[Path]:
-    """Build deduplicated context file list; auto-attach summary.json (Step 2) and Steps 1–2 (Step 3)."""
+    """Build deduplicated context file list with auto-attached evidence, JSON, and cross-step context."""
     files: list[Path] = []
     seen: set[Path] = set()
 
@@ -513,19 +515,32 @@ def collect_step_context_files(
             seen.add(resolved)
             files.append(p)
 
+    def _add_first_existing(candidates: list[Path]) -> None:
+        for cand in candidates:
+            if cand.is_file():
+                _add(cand)
+                return
+
     for p in extra_context_paths:
         _add(p)
 
-    if step_num == 2:
+    if step_num == 1:
+        _add_first_existing([
+            report_dir / "evidence" / "step1_evidence.md",
+            report_dir.resolve().parent / DEFAULT_STEP1_EVIDENCE_RELPATH,
+            Path.cwd() / DEFAULT_STEP1_EVIDENCE_RELPATH,
+        ])
+    elif step_num == 2:
         for relpath in (DEFAULT_SUMMARY_RELPATH, DEFAULT_VM_CHECK_RELPATH):
-            candidates = [
+            _add_first_existing([
                 report_dir.resolve().parent / relpath,
                 Path.cwd() / relpath,
-            ]
-            for cand in candidates:
-                if cand.is_file():
-                    _add(cand)
-                    break
+            ])
+        _add_first_existing([
+            report_dir / "evidence" / "step2_code_evidence.md",
+            report_dir.resolve().parent / DEFAULT_STEP2_CODE_EVIDENCE_RELPATH,
+            Path.cwd() / DEFAULT_STEP2_CODE_EVIDENCE_RELPATH,
+        ])
     elif step_num == 3:
         for ref_step in (1, 2):
             cand = report_dir / STEPS[ref_step]["relpath"]
