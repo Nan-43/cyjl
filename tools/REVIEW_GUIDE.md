@@ -29,12 +29,12 @@ python3 tools/tongji_model_review.py --check
 
 ## 二、运行第 1 轮全量评审（`--all --round 1`）
 
-脚本会并行调用 DeepSeek 与 Qwen 逐一审阅以下 3 份材料（评审 Step 2 时会自动无损附带完整 `experiments/results/summary.json`；评审 Step 3 时会自动附带完整 `step1_principles.md` 与 `step2_experiments.md` 供交叉核对）：
+脚本会并行调用 DeepSeek 与 Qwen 逐一审阅以下 3 份材料（评审 Step 2 时会自动无损附带完整 `experiments/results/summary.json` 与 `experiments/baseline_vm_check.json`；评审 Step 3 时会自动附带完整 `step1_principles.md` 与 `step2_experiments.md` 供交叉核对）：
 - `report/steps/step1_principles.md`
 - `report/steps/step2_experiments.md`
 - `report/steps/step3_presentation.md`
 
-> 默认已针对推理/思考型模型（如 `DeepSeek-V4.1-Flash`、`Qwen4-35B-A3B`）放宽预算：`--max-tokens 16384`、`--timeout 300`；若某模型仍因 `finish_reason=length` 或思考耗尽预算导致正文为空，脚本会自动翻倍重试一次（最高 `32768`）。
+> 默认已针对推理/思考型模型（如 `DeepSeek-V4.1-Flash`、`Qwen4-35B-A3B`）进一步放宽预算：`--max-tokens 32768`、`--timeout 420`；若任一模型触发 `finish_reason=length`（即使已输出部分正文）或因思考耗尽导致正文为空，脚本会自动翻倍重试一次（最高 `65536`，网关限制 HTTP 400 时平滑回退到第一次结果）。
 
 ### Windows PowerShell
 ```powershell
@@ -110,7 +110,7 @@ python3 tools/tongji_model_review.py --all --round 1 \
 ```bash
 python3 tools/tongji_model_review.py --step 2 \
   --context-file experiments/results/summary.json \
-  --timeout 300 --max-tokens 16384 --temperature 0.2
+  --timeout 420 --max-tokens 32768 --temperature 0.2
 ```
 
 ---
@@ -122,4 +122,4 @@ python3 tools/tongji_model_review.py --step 2 \
 | `HTTP 403`（提示“网络环境不支持”等） | 当前不在同济校园网内，请接入校园网或开启同济 VPN 后重试。 |
 | `HTTP 401` | `TONGJI_AGI_API_KEY` 无效或过期，请重新检查或录入正确的 Key。 |
 | `HTTP 429` / `5xx` | 网关限流或临时波动；脚本已内置 1 次退避重试，若仍失败请稍后再试。 |
-| 某步结论为 `UNKNOWN`（如 `finish=length`） | 思考模型可能耗尽了 `max_tokens` 或未以 `VERDICT: AGREE` / `VERDICT: REVISE` 开头。脚本已默认 `16384` 并在正文为空时自动翻倍重试一次（最高 `32768`），并剥离内联 `<think>...</think>`；若仍出现，可显式调大 `--max-tokens 24576` 或上传 `review_round<N>.md` 排查。 |
+| 某步结论为 `UNKNOWN` 或 `finish=length` | 思考模型可能耗尽了 `max_tokens` 或未以 `VERDICT: AGREE` / `VERDICT: REVISE` 开头。脚本已默认 `32768` 并在 `finish=length`（含部分正文截断）或正文为空时自动翻倍重试一次（最高 `65536`），并剥离内联 `<think>...</think>`；若仍截断，可显式调大 `--max-tokens 49152` 或上传 `review_round<N>.md` 排查。 |

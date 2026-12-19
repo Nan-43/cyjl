@@ -7,8 +7,10 @@
 from __future__ import annotations
 
 import collections
+import hashlib
 import json
 import math
+import re
 import statistics
 import sys
 from pathlib import Path
@@ -21,6 +23,107 @@ DATA_JSON = ROOT / "data" / "idioms.json"
 
 sys.path.insert(0, str(ROOT / "tools"))
 import auto_player as ap  # noqa: E402
+
+
+def _betacf(a: float, b: float, x: float) -> float:
+    maxit = 200
+    eps = 3e-12
+    fpmin = 1e-30
+    qab, qap, qam = a + b, a + 1.0, a - 1.0
+    c = 1.0
+    d = 1.0 - qab * x / qap
+    if abs(d) < fpmin:
+        d = fpmin
+    d = 1.0 / d
+    h = d
+    for m in range(1, maxit + 1):
+        m2 = 2 * m
+        aa = m * (b - m) * x / ((qam + m2) * (a + m2))
+        d = 1.0 + aa * d
+        if abs(d) < fpmin:
+            d = fpmin
+        c = 1.0 + aa / c
+        if abs(c) < fpmin:
+            c = fpmin
+        d = 1.0 / d
+        h *= d * c
+        aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2))
+        d = 1.0 + aa * d
+        if abs(d) < fpmin:
+            d = fpmin
+        c = 1.0 + aa / c
+        if abs(c) < fpmin:
+            c = fpmin
+        d = 1.0 / d
+        delta = d * c
+        h *= delta
+        if abs(delta - 1.0) < eps:
+            break
+    return h
+
+
+def betainc(a: float, b: float, x: float) -> float:
+    if x <= 0.0:
+        return 0.0
+    if x >= 1.0:
+        return 1.0
+    bt = math.exp(
+        math.lgamma(a + b) - math.lgamma(a) - math.lgamma(b) + a * math.log(x) + b * math.log(1.0 - x)
+    )
+    if x < (a + 1.0) / (a + b + 2.0):
+        return bt * _betacf(a, b, x) / a
+    return 1.0 - bt * _betacf(b, a, 1.0 - x) / b
+
+
+def t_sf_two_sided(t_abs: float, df: float) -> float:
+    x = df / (df + t_abs * t_abs)
+    return betainc(df / 2.0, 0.5, x)
+
+
+def t_crit_95(df: float) -> float:
+    lo, hi = 0.0, 20.0
+    while t_sf_two_sided(hi, df) > 0.05:
+        hi *= 2.0
+    for _ in range(80):
+        mid = 0.5 * (lo + hi)
+        if t_sf_two_sided(mid, df) > 0.05:
+            lo = mid
+        else:
+            hi = mid
+    return 0.5 * (lo + hi)
+
+
+def welch_test(a: List[float], b: List[float]) -> dict:
+    n1, n2 = len(a), len(b)
+    m1, m2 = statistics.mean(a), statistics.mean(b)
+    v1, v2 = statistics.variance(a), statistics.variance(b)
+    se = math.sqrt(v1 / n1 + v2 / n2)
+    diff = m1 - m2
+    if se == 0.0:
+        return {"diff": r2(diff), "welch_t": 0.0, "welch_df": float(n1 + n2 - 2), "welch_p": 1.0, "ci95": [r2(diff), r2(diff)]}
+    t_val = diff / se
+    df = (v1 / n1 + v2 / n2) ** 2 / ((v1 / n1) ** 2 / (n1 - 1) + (v2 / n2) ** 2 / (n2 - 1))
+    p_val = t_sf_two_sided(abs(t_val), df)
+    tc = t_crit_95(df)
+    return {
+        "diff": r2(diff),
+        "welch_t": round(t_val, 3),
+        "welch_df": round(df, 1),
+        "welch_p": round(p_val, 4),
+        "ci95": [r2(diff - tc * se), r2(diff + tc * se)],
+    }
+
+
+def holm_adjust(items: List[Tuple[str, float]]) -> Dict[str, float]:
+    ordered = sorted(items, key=lambda kv: kv[1])
+    m = len(ordered)
+    out: Dict[str, float] = {}
+    prev = 0.0
+    for idx, (label, p_val) in enumerate(ordered):
+        adj = min(1.0, max(prev, p_val * (m - idx)))
+        prev = adj
+        out[label] = round(adj, 4)
+    return out
 
 VOCAB_SPECS = [
     ("vocab_600_s42", EXP_DIR / "vocab_600_s42.txt", 15, (1, 5), (6, 10), (11, 15)),
@@ -302,12 +405,42 @@ def make_comparison(ours: dict, base: dict, metric: str, segment: str = "all") -
 
 def main() -> int:
     ref = ap.ReferenceDict.from_idioms_json(DATA_JSON)
+    raw_dict_doc = json.loads(DATA_JSON.read_text(encoding="utf-8"))
+    raw_idioms = raw_dict_doc.get("idioms", [])
+    raw_syls = set()
+    raw_start_syls = set()
+    yi_common = 0
+    yi_rare = 0
+    suan_total = 0
+    for it in raw_idioms:
+        py_parts = str(it.get("pinyin", "")).strip().split()
+        if not py_parts:
+            continue
+        s0, _ = ap.parse_syllable(py_parts[0])
+        s_end, _ = ap.parse_syllable(py_parts[-1])
+        raw_start_syls.add(s0)
+        raw_syls.add(s0)
+        raw_syls.add(s_end)
+        if s0 == "yi":
+            if int(it.get("level", 0)) >= 3:
+                yi_common += 1
+            else:
+                yi_rare += 1
+        elif s0 == "suan":
+            suan_total += 1
+
     manifest_path = RESULTS_DIR / "run_manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
 
     summary = {
         "methodology": {
             "data_source_dict": "data/idioms.json",
+            "dict_raw_entries": len(raw_idioms),
+            "dict_raw_common_level_ge3": int(raw_dict_doc.get("meta", {}).get("common_count", 0)),
+            "dict_syls": len(raw_syls),
+            "dict_start_syls": len(raw_start_syls),
+            "dict_yi_start_count": {"total": yi_common + yi_rare, "common_level_ge3": yi_common, "rare_level_lt3": yi_rare},
+            "dict_suan_start_count": suan_total,
             "dict_dedup_entries": len(ref.entries),
             "dict_common_level_ge3": sum(1 for v in ref.entries.values() if v.level >= 3),
             "programs": PROGRAM_LABELS,
@@ -323,6 +456,11 @@ def main() -> int:
                 "workers": manifest.get("workers", 4),
             },
             "std_definition": "sample standard deviation (ddof=1)",
+            "welch_correction_note": (
+                "welch_p 为两尾未校正 Welch t 检验 p 值；"
+                "welch_p_holm_9 为 9 项分数据集 ours vs baseline 检验的 Holm-Bonferroni 校正值；"
+                "welch_p_holm_3 为 3 项合并 35 局 ours vs baseline 检验的 Holm-Bonferroni 校正值。"
+            ),
             "bot_quality_caveat": (
                 "机器人出词质量基于 auto_player.py 输出的 MoveRecord.req_word（每手玩家作答前网页机器人给出的词）。"
                 "在 outcome='user_vocab_empty' 的回合中，导致玩家无词可接的最后一条机器人词仅记录了 round.stuck_syl / stuck_tone，"
@@ -336,6 +474,12 @@ def main() -> int:
     }
 
     pooled_react: List[float] = []
+    turn1_react: List[float] = []
+    turn2plus_react: List[float] = []
+    all_wait_ms: List[float] = []
+    all_total_ms: List[float] = []
+    raw_sha_map: Dict[str, str] = {}
+    logged_elapsed_map: Dict[str, float | None] = {}
     pooled_chain_by_prog = {p: [] for p in PROGRAMS}
     pooled_moves_by_prog = {p: [] for p in PROGRAMS}
     pooled_bot_common_num = {p: 0 for p in PROGRAMS}
@@ -348,6 +492,7 @@ def main() -> int:
     pooled_stuck_exh = {p: 0 for p in PROGRAMS}
     pooled_outcomes = {p: collections.Counter() for p in PROGRAMS}
     pooled_per_round_distinct_end = {p: [] for p in PROGRAMS}
+    raw_p9_items: List[Tuple[str, float]] = []
 
     for vocab_tag, vocab_path, expected_rounds, early_rng, mid_rng, late_rng in VOCAB_SPECS:
         v_info, v_starts = analyze_vocab(vocab_path, ref)
@@ -356,7 +501,17 @@ def main() -> int:
         ds_progs = {}
         for prog in PROGRAMS:
             fpath = RESULTS_DIR / f"{vocab_tag}__{prog}.json"
-            raw = json.loads(fpath.read_text(encoding="utf-8"))
+            raw_bytes = fpath.read_bytes()
+            raw_sha_map[fpath.name] = hashlib.sha256(raw_bytes).hexdigest()[:16]
+            raw = json.loads(raw_bytes.decode("utf-8"))
+            log_path = RESULTS_DIR / "logs" / f"{vocab_tag}__{prog}.log"
+            elapsed_val: float | None = None
+            if log_path.is_file():
+                m_el = re.search(r"(?m)^ELAPSED_S:\s*([0-9.]+)\s*$", log_path.read_text(encoding="utf-8", errors="replace"))
+                if m_el:
+                    elapsed_val = float(m_el.group(1))
+            logged_elapsed_map[f"{vocab_tag}__{prog}"] = elapsed_val
+
             assert raw["rounds_completed"] == expected_rounds, (
                 f"{fpath}: 期望 {expected_rounds} 局，实际 {raw['rounds_completed']}"
             )
@@ -376,6 +531,13 @@ def main() -> int:
             for r in raw["rounds"]:
                 r_ends = set()
                 for mv in r["moves"]:
+                    rt = float(mv["react_ms"])
+                    if int(mv["turn_no"]) == 1:
+                        turn1_react.append(rt)
+                    else:
+                        turn2plus_react.append(rt)
+                    all_wait_ms.append(float(mv["wait_ms"]))
+                    all_total_ms.append(float(mv["total_ms"]))
                     rw = mv.get("req_word", "")
                     if not rw:
                         continue
@@ -386,16 +548,62 @@ def main() -> int:
                         r_ends.add(inf.last_syl)
                 pooled_per_round_distinct_end[prog].append(len(r_ends))
 
-        # 相对提升与消融分解
+        # 相对提升、Welch 检验与消融分解
         ours = ds_progs["ours"]
+        ours_rounds = [float(x) for x in ours["total_chain_rows"]["rounds"]]
         comparisons = {}
         for base in ("prob_weighted", "prob_greedy", "static_freq"):
+            base_rounds = [float(x) for x in ds_progs[base]["total_chain_rows"]["rounds"]]
+            comp_chain = make_comparison(ours, ds_progs[base], "total_chain_rows", "all")
+            w_res = welch_test(ours_rounds, base_rounds)
+            exact_gain = pct(sum(ours_rounds) - sum(base_rounds), sum(base_rounds))
+            comp_chain.update({
+                "exact_gain_pct": exact_gain,
+                "welch_t": w_res["welch_t"],
+                "welch_df": w_res["welch_df"],
+                "welch_p": w_res["welch_p"],
+                "ci95": w_res["ci95"],
+            })
+            raw_p9_items.append((f"{vocab_tag}:ours_vs_{base}", w_res["welch_p"]))
             comparisons[f"ours_vs_{base}"] = {
-                "total_chain_rows": make_comparison(ours, ds_progs[base], "total_chain_rows", "all"),
+                "total_chain_rows": comp_chain,
                 "player_moves": make_comparison(ours, ds_progs[base], "player_moves", "all"),
                 "total_chain_rows_late": make_comparison(ours, ds_progs[base], "total_chain_rows", "late"),
                 "player_moves_late": make_comparison(ours, ds_progs[base], "player_moves", "late"),
             }
+
+        sf_rounds = [float(x) for x in ds_progs["static_freq"]["total_chain_rows"]["rounds"]]
+        pw_rounds = [float(x) for x in ds_progs["prob_weighted"]["total_chain_rows"]["rounds"]]
+        w_sf_pw = welch_test(sf_rounds, pw_rounds)
+        sf_vs_pw = {
+            "total_chain_rows": {
+                "static_mean": ds_progs["static_freq"]["total_chain_rows"]["mean"],
+                "base_mean": ds_progs["prob_weighted"]["total_chain_rows"]["mean"],
+                "diff": r2(ds_progs["static_freq"]["total_chain_rows"]["mean"] - ds_progs["prob_weighted"]["total_chain_rows"]["mean"]),
+                "gain_pct": pct(
+                    ds_progs["static_freq"]["total_chain_rows"]["mean"] - ds_progs["prob_weighted"]["total_chain_rows"]["mean"],
+                    ds_progs["prob_weighted"]["total_chain_rows"]["mean"],
+                ),
+                "exact_gain_pct": pct(sum(sf_rounds) - sum(pw_rounds), sum(pw_rounds)),
+                "welch_t": w_sf_pw["welch_t"],
+                "welch_df": w_sf_pw["welch_df"],
+                "welch_p": w_sf_pw["welch_p"],
+                "ci95": w_sf_pw["ci95"],
+            }
+        }
+
+        e_lo, e_hi = early_rng
+        l_lo, l_hi = late_rng
+        early_slice = ours_rounds[e_lo - 1:e_hi]
+        late_slice = ours_rounds[l_lo - 1:l_hi]
+        w_le = welch_test(late_slice, early_slice)
+        ours_le = {
+            "early_range": f"{e_lo}-{e_hi}",
+            "late_range": f"{l_lo}-{l_hi}",
+            "early_mean": r2(statistics.mean(early_slice)),
+            "late_mean": r2(statistics.mean(late_slice)),
+            **w_le,
+        }
 
         def ablate(metric: str, base_name: str) -> dict:
             b = ds_progs[base_name][metric]["mean"]
@@ -404,7 +612,7 @@ def main() -> int:
             tot = o - b
             sg = s - b
             lg = o - s
-            return {
+            res_ab = {
                 "base": base_name,
                 "base_mean": b,
                 "static_freq_mean": s,
@@ -415,6 +623,16 @@ def main() -> int:
                 "static_share_pct": pct(sg, tot) if tot else 0.0,
                 "learning_share_pct": pct(lg, tot) if tot else 0.0,
             }
+            b_sum = ds_progs[base_name][metric]["sum"]
+            s_sum = ds_progs["static_freq"][metric]["sum"]
+            o_sum = ds_progs["ours"][metric]["sum"]
+            if o_sum != b_sum:
+                res_ab["exact_static_share_pct"] = pct(s_sum - b_sum, o_sum - b_sum)
+                res_ab["exact_learning_share_pct"] = pct(o_sum - s_sum, o_sum - b_sum)
+            else:
+                res_ab["exact_static_share_pct"] = 0.0
+                res_ab["exact_learning_share_pct"] = 0.0
+            return res_ab
 
         summary["datasets"][vocab_tag] = {
             "rounds_per_program": expected_rounds,
@@ -423,6 +641,8 @@ def main() -> int:
             "late_range": f"{late_rng[0]}-{late_rng[1]}",
             "programs": ds_progs,
             "comparisons": comparisons,
+            "static_freq_vs_prob_weighted": sf_vs_pw,
+            "ours_late_vs_early_welch": ours_le,
             "ablation_from_prob_weighted": {
                 "total_chain_rows": ablate("total_chain_rows", "prob_weighted"),
                 "player_moves": ablate("player_moves", "prob_weighted"),
@@ -433,13 +653,23 @@ def main() -> int:
             },
         }
 
+    holm9 = holm_adjust(raw_p9_items)
+    for key, adj_p in holm9.items():
+        vt, cmp_name = key.split(":", 1)
+        summary["datasets"][vt]["comparisons"][cmp_name]["total_chain_rows"]["welch_p_holm_9"] = adj_p
+
     # 跨 3 组词库合计（共 35 局/程序）
     pooled_progs = {}
+    macro_means = {}
     for prog in PROGRAMS:
         cs = pooled_chain_by_prog[prog]
         ms = pooled_moves_by_prog[prog]
         den = pooled_bot_common_den[prog]
         st_tot = pooled_stuck_zero[prog] + pooled_stuck_exh[prog]
+        macro_means[prog] = r2(statistics.mean(
+            summary["datasets"][vt]["programs"][prog]["total_chain_rows"]["mean"]
+            for vt, *_ in VOCAB_SPECS
+        ))
         pooled_progs[prog] = {
             "total_chain_rows": stats_of(cs),
             "player_moves": stats_of(ms),
@@ -455,8 +685,14 @@ def main() -> int:
             "stuck_exhausted_in_round": pooled_stuck_exh[prog],
             "stuck_exhausted_pct": pct(pooled_stuck_exh[prog], st_tot),
         }
+
     pooled_comp = {}
+    raw_p3_items: List[Tuple[str, float]] = []
+    ours_all = [float(x) for x in pooled_chain_by_prog["ours"]]
     for base in ("prob_weighted", "prob_greedy", "static_freq"):
+        base_all = [float(x) for x in pooled_chain_by_prog[base]]
+        w_p = welch_test(ours_all, base_all)
+        raw_p3_items.append((f"ours_vs_{base}", w_p["welch_p"]))
         o_c = pooled_progs["ours"]["total_chain_rows"]["mean"]
         b_c = pooled_progs[base]["total_chain_rows"]["mean"]
         o_m = pooled_progs["ours"]["player_moves"]["mean"]
@@ -468,6 +704,11 @@ def main() -> int:
                 "diff": r2(o_c - b_c),
                 "ratio": r2(o_c / b_c) if b_c else 0.0,
                 "gain_pct": pct(o_c - b_c, b_c),
+                "exact_gain_pct": pct(sum(ours_all) - sum(base_all), sum(base_all)),
+                "welch_t": w_p["welch_t"],
+                "welch_df": w_p["welch_df"],
+                "welch_p": w_p["welch_p"],
+                "ci95": w_p["ci95"],
             },
             "player_moves": {
                 "ours_mean": o_m,
@@ -477,6 +718,10 @@ def main() -> int:
                 "gain_pct": pct(o_m - b_m, b_m),
             },
         }
+    holm3 = holm_adjust(raw_p3_items)
+    for cmp_name, adj_p in holm3.items():
+        pooled_comp[cmp_name]["total_chain_rows"]["welch_p_holm_3"] = adj_p
+
     def pooled_ablate(metric: str) -> dict:
         b = pooled_progs["prob_weighted"][metric]["mean"]
         s = pooled_progs["static_freq"][metric]["mean"]
@@ -484,6 +729,9 @@ def main() -> int:
         tot = o - b
         sg = s - b
         lg = o - s
+        b_sum = pooled_progs["prob_weighted"][metric]["sum"]
+        s_sum = pooled_progs["static_freq"][metric]["sum"]
+        o_sum = pooled_progs["ours"][metric]["sum"]
         return {
             "base_mean": b,
             "static_freq_mean": s,
@@ -493,9 +741,16 @@ def main() -> int:
             "online_learning_gain": r2(lg),
             "static_share_pct": pct(sg, tot) if tot else 0.0,
             "learning_share_pct": pct(lg, tot) if tot else 0.0,
+            "exact_static_share_pct": pct(s_sum - b_sum, o_sum - b_sum) if o_sum != b_sum else 0.0,
+            "exact_learning_share_pct": pct(o_sum - s_sum, o_sum - b_sum) if o_sum != b_sum else 0.0,
         }
+
+    sf_all = [float(x) for x in pooled_chain_by_prog["static_freq"]]
+    pw_all = [float(x) for x in pooled_chain_by_prog["prob_weighted"]]
+    w_pooled_sf_pw = welch_test(sf_all, pw_all)
     summary["pooled_across_all_datasets"] = {
         "total_rounds_per_program": 35,
+        "equal_weight_dataset_macro_means": macro_means,
         "programs": pooled_progs,
         "comparisons": pooled_comp,
         "ablation_from_prob_weighted": {
@@ -507,7 +762,15 @@ def main() -> int:
                 "static_mean": pooled_progs["static_freq"]["total_chain_rows"]["mean"],
                 "base_mean": pooled_progs["prob_weighted"]["total_chain_rows"]["mean"],
                 "diff": r2(pooled_progs["static_freq"]["total_chain_rows"]["mean"] - pooled_progs["prob_weighted"]["total_chain_rows"]["mean"]),
-                "gain_pct": pct(pooled_progs["static_freq"]["total_chain_rows"]["mean"] - pooled_progs["prob_weighted"]["total_chain_rows"]["mean"], pooled_progs["prob_weighted"]["total_chain_rows"]["mean"]),
+                "gain_pct": pct(
+                    pooled_progs["static_freq"]["total_chain_rows"]["mean"] - pooled_progs["prob_weighted"]["total_chain_rows"]["mean"],
+                    pooled_progs["prob_weighted"]["total_chain_rows"]["mean"],
+                ),
+                "exact_gain_pct": pct(sum(sf_all) - sum(pw_all), sum(pw_all)),
+                "welch_t": w_pooled_sf_pw["welch_t"],
+                "welch_df": w_pooled_sf_pw["welch_df"],
+                "welch_p": w_pooled_sf_pw["welch_p"],
+                "ci95": w_pooled_sf_pw["ci95"],
             }
         },
     }
@@ -527,7 +790,21 @@ def main() -> int:
         "moves_under_500ms": under_500_all,
         "moves_ge_500ms": len(pooled_react) - under_500_all,
         "pct_under_500ms": pct(under_500_all, len(pooled_react)),
+        "turn1_count": len(turn1_react),
+        "turn1_min_react_ms": r2(min(turn1_react)) if turn1_react else 0.0,
+        "turn1_avg_react_ms": r2(statistics.mean(turn1_react)) if turn1_react else 0.0,
+        "turn1_max_react_ms": r2(max(turn1_react)) if turn1_react else 0.0,
+        "turn2plus_count": len(turn2plus_react),
+        "turn2plus_min_react_ms": r2(min(turn2plus_react)) if turn2plus_react else 0.0,
+        "turn2plus_avg_react_ms": r2(statistics.mean(turn2plus_react)) if turn2plus_react else 0.0,
+        "turn2plus_max_react_ms": r2(max(turn2plus_react)) if turn2plus_react else 0.0,
+        "wait_ms_min": r2(min(all_wait_ms)) if all_wait_ms else 0.0,
+        "wait_ms_max": r2(max(all_wait_ms)) if all_wait_ms else 0.0,
+        "total_ms_avg": r2(statistics.mean(all_total_ms)) if all_total_ms else 0.0,
+        "total_ms_max": r2(max(all_total_ms)) if all_total_ms else 0.0,
         "total_elapsed_s": manifest.get("total_elapsed_s"),
+        "logged_job_elapsed_s": dict(sorted(logged_elapsed_map.items())),
+        "raw_json_sha256_prefix16": dict(sorted(raw_sha_map.items())),
     }
 
     out_path = RESULTS_DIR / "summary.json"

@@ -30,11 +30,12 @@ from typing import Any
 DEFAULT_BASE_URL = "https://agi.tongji.edu.cn/v1"
 DEFAULT_REPORT_DIR = "report"
 DEFAULT_OUT_DIR = "report/reviews"
-DEFAULT_TIMEOUT = 300
-DEFAULT_MAX_TOKENS = 16384
-MAX_AUTO_RETRY_TOKENS = 32768
+DEFAULT_TIMEOUT = 420
+DEFAULT_MAX_TOKENS = 32768
+MAX_AUTO_RETRY_TOKENS = 65536
 DEFAULT_TEMPERATURE = 0.2
 DEFAULT_SUMMARY_RELPATH = Path("experiments") / "results" / "summary.json"
+DEFAULT_VM_CHECK_RELPATH = Path("experiments") / "baseline_vm_check.json"
 API_KEY_ENV = "TONGJI_AGI_API_KEY"
 MAX_CONTEXT_CHARS = 250000
 MAX_PREV_REVIEW_CHARS = 80000
@@ -516,14 +517,15 @@ def collect_step_context_files(
         _add(p)
 
     if step_num == 2:
-        candidates = [
-            report_dir.resolve().parent / DEFAULT_SUMMARY_RELPATH,
-            Path.cwd() / DEFAULT_SUMMARY_RELPATH,
-        ]
-        for cand in candidates:
-            if cand.is_file():
-                _add(cand)
-                break
+        for relpath in (DEFAULT_SUMMARY_RELPATH, DEFAULT_VM_CHECK_RELPATH):
+            candidates = [
+                report_dir.resolve().parent / relpath,
+                Path.cwd() / relpath,
+            ]
+            for cand in candidates:
+                if cand.is_file():
+                    _add(cand)
+                    break
     elif step_num == 3:
         for ref_step in (1, 2):
             cand = report_dir / STEPS[ref_step]["relpath"]
@@ -690,8 +692,10 @@ def call_model_review(
     try:
         parsed = _invoke(max_tokens)
         if (
-            not parsed["content"]
-            and (parsed["finish_reason"] == "length" or bool(parsed["reasoning_content"]))
+            (
+                parsed["finish_reason"] == "length"
+                or (not parsed["content"] and bool(parsed["reasoning_content"]))
+            )
             and max_tokens < MAX_AUTO_RETRY_TOKENS
         ):
             retry_max_tokens = min(MAX_AUTO_RETRY_TOKENS, max_tokens * 2)

@@ -41,7 +41,7 @@ class MockGatewayState:
             "qwen2.5-vl-7b-instruct",
             "qwen-max",
         ]
-        self.mode: str = "round1"  # round1 | round2 | forbidden403 | retry500 | length_retry_ok | length_retry_400
+        self.mode: str = "round1"  # round1 | round2 | forbidden403 | retry500 | length_retry_ok | length_retry_400 | partial_length_retry_ok
         self.requests_seen: list[dict[str, Any]] = []
         self.active_chat = 0
         self.max_active_chat = 0
@@ -141,7 +141,7 @@ def make_handler(state: MockGatewayState):
             user_text = "\n".join(str(m.get("content", "")) for m in messages if m.get("role") == "user")
             max_tokens_req = payload.get("max_tokens")
 
-            if state.mode in ("length_retry_ok", "length_retry_400"):
+            if state.mode in ("length_retry_ok", "length_retry_400", "partial_length_retry_ok"):
                 with state.lock:
                     state.length_attempts[model] = state.length_attempts.get(model, 0) + 1
                     att = state.length_attempts[model]
@@ -154,6 +154,7 @@ def make_handler(state: MockGatewayState):
                         }
                     )
                 if att == 1:
+                    partial_txt = "VERDICT: REVISE\n1. 半截内容被截断" if state.mode == "partial_length_retry_ok" else ""
                     self._send_json(
                         200,
                         {
@@ -161,7 +162,7 @@ def make_handler(state: MockGatewayState):
                                 {
                                     "message": {
                                         "role": "assistant",
-                                        "content": "",
+                                        "content": partial_txt,
                                         "reasoning_content": "partial reasoning cut off by length",
                                     },
                                     "finish_reason": "length",
@@ -274,6 +275,10 @@ class TongjiReviewTest(unittest.TestCase):
             json.dumps({"mean_react_ms": 42.5, "marker": "SUMMARY_JSON_AUTO_ATTACHED"}, ensure_ascii=False),
             encoding="utf-8",
         )
+        (self.tmp_path / "experiments" / "baseline_vm_check.json").write_text(
+            json.dumps({"marker": "VM_CHECK_AUTO_ATTACHED"}, ensure_ascii=False),
+            encoding="utf-8",
+        )
 
     def tearDown(self) -> None:
         self.server.shutdown()
@@ -337,10 +342,11 @@ class TongjiReviewTest(unittest.TestCase):
         self.assertGreaterEqual(self.state.max_active_chat, 2, "Expected parallel DeepSeek+Qwen calls")
         self.assertEqual(len(self.state.requests_seen), 6)
         self.assertTrue(all(r["auth_present"] for r in self.state.requests_seen))
-        # Step 2 should auto-attach summary.json content.
+        # Step 2 should auto-attach summary.json and baseline_vm_check.json content.
         step2_prompts = [r["user_text"] for r in self.state.requests_seen if "【评审任务】Step 2：" in r["user_text"]]
         self.assertEqual(len(step2_prompts), 2)
         self.assertTrue(all("SUMMARY_JSON_AUTO_ATTACHED" in txt for txt in step2_prompts))
+        self.assertTrue(all("VM_CHECK_AUTO_ATTACHED" in txt for txt in step2_prompts))
 
         r1_md = self.out_dir / "review_round1.md"
         r1_json = self.out_dir / "review_round1.json"
@@ -360,6 +366,7 @@ class TongjiReviewTest(unittest.TestCase):
             self.assertIn("L05", s["reviews"]["deepseek"]["reasoning_content"])
         step2_entry = next(s for s in r1_data["steps"] if s["step"] == 2)
         self.assertTrue(any("summary.json" in c for c in step2_entry["context_files"]))
+        self.assertTrue(any("baseline_vm_check.json" in c for c in step2_entry["context_files"]))
         self.assertIn("review_round1.md", r1_md_text)
         self._assert_no_secret_leak(p1.stdout, p1.stderr, r1_md_text, r1_json.read_text(encoding="utf-8"))
 
@@ -495,6 +502,27 @@ class TongjiReviewTest(unittest.TestCase):
         self.assertFalse(rev_fb["retried_for_length"])
         self.assertEqual(rev_fb["max_tokens_used"], 16384)
         self.assertIn("partial reasoning cut off", rev_fb["reasoning_content"])
+
+        # Case C: partial non-empty content truncated by finish_reason=length also retries once and replaces it.
+        self.state.mode = "partial_length_retry_ok"
+        self.state.reset_metrics()
+        rev_p = tmr.call_model_review(
+            provider_label="Qwen",
+            model_id="qwen-max",
+            base_url=self.base_url,
+            api_key=FAKE_API_KEY,
+            user_prompt="review please",
+            timeout=10,
+            max_tokens=32768,
+            temperature=0.2,
+        )
+        self.assertEqual(rev_p["status"], "ok")
+        self.assertEqual(rev_p["verdict"], "AGREE")
+        self.assertTrue(rev_p["retried_for_length"])
+        self.assertEqual(rev_p["max_tokens_used"], 65536)
+        self.assertEqual([r["max_tokens"] for r in self.state.requests_seen], [32768, 65536])
+        self.assertIn("扩容重试后完成", rev_p["content"])
+        self.assertNotIn("半截内容被截断", rev_p["content"])
 
     def test_extract_content_and_reasoning_variants(self) -> None:
         # Inline <think>...</think> + message.reasoning field

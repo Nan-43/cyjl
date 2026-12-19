@@ -1,6 +1,16 @@
 {
   "methodology": {
     "data_source_dict": "data/idioms.json",
+    "dict_raw_entries": 30870,
+    "dict_raw_common_level_ge3": 7250,
+    "dict_syls": 391,
+    "dict_start_syls": 386,
+    "dict_yi_start_count": {
+      "total": 1358,
+      "common_level_ge3": 358,
+      "rare_level_lt3": 1000
+    },
+    "dict_suan_start_count": 4,
     "dict_dedup_entries": 30859,
     "dict_common_level_ge3": 7243,
     "programs": {
@@ -21,6 +31,7 @@
       "workers": 4
     },
     "std_definition": "sample standard deviation (ddof=1)",
+    "welch_correction_note": "welch_p 为两尾未校正 Welch t 检验 p 值；welch_p_holm_9 为 9 项分数据集 ours vs baseline 检验的 Holm-Bonferroni 校正值；welch_p_holm_3 为 3 项合并 35 局 ours vs baseline 检验的 Holm-Bonferroni 校正值。",
     "bot_quality_caveat": "机器人出词质量基于 auto_player.py 输出的 MoveRecord.req_word（每手玩家作答前网页机器人给出的词）。在 outcome='user_vocab_empty' 的回合中，导致玩家无词可接的最后一条机器人词仅记录了 round.stuck_syl / stuck_tone，未写入 MoveRecord.req_word，因此 bot_quality 覆盖的是所有引出下一玩家回合的机器人出词。"
   },
   "vocabs": {
@@ -1326,7 +1337,16 @@
             "base_mean": 31.47,
             "diff": 40.93,
             "ratio": 2.3,
-            "gain_pct": 130.06
+            "gain_pct": 130.06,
+            "exact_gain_pct": 130.08,
+            "welch_t": 2.751,
+            "welch_df": 20.9,
+            "welch_p": 0.012,
+            "ci95": [
+              9.98,
+              71.89
+            ],
+            "welch_p_holm_9": 0.084
           },
           "player_moves": {
             "ours_mean": 36.2,
@@ -1356,7 +1376,16 @@
             "base_mean": 76.13,
             "diff": -3.73,
             "ratio": 0.95,
-            "gain_pct": -4.9
+            "gain_pct": -4.9,
+            "exact_gain_pct": -4.9,
+            "welch_t": -0.282,
+            "welch_df": 14.1,
+            "welch_p": 0.7823,
+            "ci95": [
+              -32.15,
+              24.69
+            ],
+            "welch_p_holm_9": 1.0
           },
           "player_moves": {
             "ours_mean": 36.2,
@@ -1386,7 +1415,16 @@
             "base_mean": 41.07,
             "diff": 31.33,
             "ratio": 1.76,
-            "gain_pct": 76.28
+            "gain_pct": 76.28,
+            "exact_gain_pct": 76.3,
+            "welch_t": 2.164,
+            "welch_df": 19.3,
+            "welch_p": 0.0432,
+            "ci95": [
+              1.06,
+              61.61
+            ],
+            "welch_p_holm_9": 0.216
           },
           "player_moves": {
             "ours_mean": 36.2,
@@ -1411,6 +1449,36 @@
           }
         }
       },
+      "static_freq_vs_prob_weighted": {
+        "total_chain_rows": {
+          "static_mean": 41.07,
+          "base_mean": 31.47,
+          "diff": 9.6,
+          "gain_pct": 30.51,
+          "exact_gain_pct": 30.51,
+          "welch_t": 1.07,
+          "welch_df": 27.4,
+          "welch_p": 0.2941,
+          "ci95": [
+            -8.8,
+            28.0
+          ]
+        }
+      },
+      "ours_late_vs_early_welch": {
+        "early_range": "1-5",
+        "late_range": "11-15",
+        "early_mean": 81.6,
+        "late_mean": 70.4,
+        "diff": -11.2,
+        "welch_t": -0.332,
+        "welch_df": 7.8,
+        "welch_p": 0.7484,
+        "ci95": [
+          -89.24,
+          66.84
+        ]
+      },
       "ablation_from_prob_weighted": {
         "total_chain_rows": {
           "base": "prob_weighted",
@@ -1421,7 +1489,9 @@
           "static_freq_gain": 9.6,
           "online_learning_gain": 31.33,
           "static_share_pct": 23.45,
-          "learning_share_pct": 76.55
+          "learning_share_pct": 76.55,
+          "exact_static_share_pct": 23.45,
+          "exact_learning_share_pct": 76.55
         },
         "player_moves": {
           "base": "prob_weighted",
@@ -1432,7 +1502,9 @@
           "static_freq_gain": 4.8,
           "online_learning_gain": 15.67,
           "static_share_pct": 23.45,
-          "learning_share_pct": 76.55
+          "learning_share_pct": 76.55,
+          "exact_static_share_pct": 23.45,
+          "exact_learning_share_pct": 76.55
         }
       },
       "ablation_from_prob_greedy": {
@@ -1445,7 +1517,9 @@
           "static_freq_gain": -35.06,
           "online_learning_gain": 31.33,
           "static_share_pct": 939.95,
-          "learning_share_pct": -839.95
+          "learning_share_pct": -839.95,
+          "exact_static_share_pct": 939.29,
+          "exact_learning_share_pct": -839.29
         },
         "player_moves": {
           "base": "prob_greedy",
@@ -1456,7 +1530,9 @@
           "static_freq_gain": -17.54,
           "online_learning_gain": 15.67,
           "static_share_pct": 937.97,
-          "learning_share_pct": -837.97
+          "learning_share_pct": -837.97,
+          "exact_static_share_pct": 939.29,
+          "exact_learning_share_pct": -839.29
         }
       }
     },
@@ -2573,7 +2649,16 @@
             "base_mean": 43.0,
             "diff": -2.0,
             "ratio": 0.95,
-            "gain_pct": -4.65
+            "gain_pct": -4.65,
+            "exact_gain_pct": -4.65,
+            "welch_t": -0.128,
+            "welch_df": 17.3,
+            "welch_p": 0.8996,
+            "ci95": [
+              -34.92,
+              30.92
+            ],
+            "welch_p_holm_9": 1.0
           },
           "player_moves": {
             "ours_mean": 20.5,
@@ -2603,7 +2688,16 @@
             "base_mean": 61.2,
             "diff": -20.2,
             "ratio": 0.67,
-            "gain_pct": -33.01
+            "gain_pct": -33.01,
+            "exact_gain_pct": -33.01,
+            "welch_t": -1.475,
+            "welch_df": 13.6,
+            "welch_p": 0.163,
+            "ci95": [
+              -49.65,
+              9.25
+            ],
+            "welch_p_holm_9": 0.652
           },
           "player_moves": {
             "ours_mean": 20.5,
@@ -2633,7 +2727,16 @@
             "base_mean": 37.4,
             "diff": 3.6,
             "ratio": 1.1,
-            "gain_pct": 9.63
+            "gain_pct": 9.63,
+            "exact_gain_pct": 9.63,
+            "welch_t": 0.239,
+            "welch_df": 16.5,
+            "welch_p": 0.8138,
+            "ci95": [
+              -28.2,
+              35.4
+            ],
+            "welch_p_holm_9": 1.0
           },
           "player_moves": {
             "ours_mean": 20.5,
@@ -2658,6 +2761,36 @@
           }
         }
       },
+      "static_freq_vs_prob_weighted": {
+        "total_chain_rows": {
+          "static_mean": 37.4,
+          "base_mean": 43.0,
+          "diff": -5.6,
+          "gain_pct": -13.02,
+          "exact_gain_pct": -13.02,
+          "welch_t": -0.421,
+          "welch_df": 17.8,
+          "welch_p": 0.6785,
+          "ci95": [
+            -33.54,
+            22.34
+          ]
+        }
+      },
+      "ours_late_vs_early_welch": {
+        "early_range": "1-3",
+        "late_range": "8-10",
+        "early_mean": 60.67,
+        "late_mean": 32.0,
+        "diff": -28.67,
+        "welch_t": -0.703,
+        "welch_df": 2.6,
+        "welch_p": 0.5394,
+        "ci95": [
+          -169.78,
+          112.45
+        ]
+      },
       "ablation_from_prob_weighted": {
         "total_chain_rows": {
           "base": "prob_weighted",
@@ -2668,7 +2801,9 @@
           "static_freq_gain": -5.6,
           "online_learning_gain": 3.6,
           "static_share_pct": 280.0,
-          "learning_share_pct": -180.0
+          "learning_share_pct": -180.0,
+          "exact_static_share_pct": 280.0,
+          "exact_learning_share_pct": -180.0
         },
         "player_moves": {
           "base": "prob_weighted",
@@ -2679,7 +2814,9 @@
           "static_freq_gain": -2.8,
           "online_learning_gain": 1.8,
           "static_share_pct": 280.0,
-          "learning_share_pct": -180.0
+          "learning_share_pct": -180.0,
+          "exact_static_share_pct": 280.0,
+          "exact_learning_share_pct": -180.0
         }
       },
       "ablation_from_prob_greedy": {
@@ -2692,7 +2829,9 @@
           "static_freq_gain": -23.8,
           "online_learning_gain": 3.6,
           "static_share_pct": 117.82,
-          "learning_share_pct": -17.82
+          "learning_share_pct": -17.82,
+          "exact_static_share_pct": 117.82,
+          "exact_learning_share_pct": -17.82
         },
         "player_moves": {
           "base": "prob_greedy",
@@ -2703,7 +2842,9 @@
           "static_freq_gain": -11.9,
           "online_learning_gain": 1.8,
           "static_share_pct": 117.82,
-          "learning_share_pct": -17.82
+          "learning_share_pct": -17.82,
+          "exact_static_share_pct": 117.82,
+          "exact_learning_share_pct": -17.82
         }
       }
     },
@@ -3867,7 +4008,16 @@
             "base_mean": 71.2,
             "diff": 143.8,
             "ratio": 3.02,
-            "gain_pct": 201.97
+            "gain_pct": 201.97,
+            "exact_gain_pct": 201.97,
+            "welch_t": 4.026,
+            "welch_df": 11.9,
+            "welch_p": 0.0017,
+            "ci95": [
+              65.91,
+              221.69
+            ],
+            "welch_p_holm_9": 0.0153
           },
           "player_moves": {
             "ours_mean": 107.5,
@@ -3897,7 +4047,16 @@
             "base_mean": 113.8,
             "diff": 101.2,
             "ratio": 1.89,
-            "gain_pct": 88.93
+            "gain_pct": 88.93,
+            "exact_gain_pct": 88.93,
+            "welch_t": 3.058,
+            "welch_df": 9.0,
+            "welch_p": 0.0136,
+            "ci95": [
+              26.35,
+              176.05
+            ],
+            "welch_p_holm_9": 0.084
           },
           "player_moves": {
             "ours_mean": 107.5,
@@ -3927,7 +4086,16 @@
             "base_mean": 90.0,
             "diff": 125.0,
             "ratio": 2.39,
-            "gain_pct": 138.89
+            "gain_pct": 138.89,
+            "exact_gain_pct": 138.89,
+            "welch_t": 3.563,
+            "welch_df": 11.2,
+            "welch_p": 0.0043,
+            "ci95": [
+              47.96,
+              202.04
+            ],
+            "welch_p_holm_9": 0.0344
           },
           "player_moves": {
             "ours_mean": 107.5,
@@ -3952,6 +4120,36 @@
           }
         }
       },
+      "static_freq_vs_prob_weighted": {
+        "total_chain_rows": {
+          "static_mean": 90.0,
+          "base_mean": 71.2,
+          "diff": 18.8,
+          "gain_pct": 26.4,
+          "exact_gain_pct": 26.4,
+          "welch_t": 1.054,
+          "welch_df": 17.7,
+          "welch_p": 0.3061,
+          "ci95": [
+            -18.73,
+            56.33
+          ]
+        }
+      },
+      "ours_late_vs_early_welch": {
+        "early_range": "1-3",
+        "late_range": "8-10",
+        "early_mean": 180.0,
+        "late_mean": 265.33,
+        "diff": 85.33,
+        "welch_t": 0.971,
+        "welch_df": 2.2,
+        "welch_p": 0.4252,
+        "ci95": [
+          -259.01,
+          429.68
+        ]
+      },
       "ablation_from_prob_weighted": {
         "total_chain_rows": {
           "base": "prob_weighted",
@@ -3962,7 +4160,9 @@
           "static_freq_gain": 18.8,
           "online_learning_gain": 125.0,
           "static_share_pct": 13.07,
-          "learning_share_pct": 86.93
+          "learning_share_pct": 86.93,
+          "exact_static_share_pct": 13.07,
+          "exact_learning_share_pct": 86.93
         },
         "player_moves": {
           "base": "prob_weighted",
@@ -3973,7 +4173,9 @@
           "static_freq_gain": 9.4,
           "online_learning_gain": 62.5,
           "static_share_pct": 13.07,
-          "learning_share_pct": 86.93
+          "learning_share_pct": 86.93,
+          "exact_static_share_pct": 13.07,
+          "exact_learning_share_pct": 86.93
         }
       },
       "ablation_from_prob_greedy": {
@@ -3986,7 +4188,9 @@
           "static_freq_gain": -23.8,
           "online_learning_gain": 125.0,
           "static_share_pct": -23.52,
-          "learning_share_pct": 123.52
+          "learning_share_pct": 123.52,
+          "exact_static_share_pct": -23.52,
+          "exact_learning_share_pct": 123.52
         },
         "player_moves": {
           "base": "prob_greedy",
@@ -3997,13 +4201,21 @@
           "static_freq_gain": -11.9,
           "online_learning_gain": 62.5,
           "static_share_pct": -23.52,
-          "learning_share_pct": 123.52
+          "learning_share_pct": 123.52,
+          "exact_static_share_pct": -23.52,
+          "exact_learning_share_pct": 123.52
         }
       }
     }
   },
   "pooled_across_all_datasets": {
     "total_rounds_per_program": 35,
+    "equal_weight_dataset_macro_means": {
+      "ours": 109.47,
+      "static_freq": 56.16,
+      "prob_weighted": 48.56,
+      "prob_greedy": 83.71
+    },
     "programs": {
       "ours": {
         "total_chain_rows": {
@@ -4145,7 +4357,16 @@
           "base_mean": 46.11,
           "diff": 58.06,
           "ratio": 2.26,
-          "gain_pct": 125.92
+          "gain_pct": 125.92,
+          "exact_gain_pct": 125.9,
+          "welch_t": 3.289,
+          "welch_df": 43.1,
+          "welch_p": 0.002,
+          "ci95": [
+            22.46,
+            93.65
+          ],
+          "welch_p_holm_3": 0.006
         },
         "player_moves": {
           "ours_mean": 52.09,
@@ -4161,7 +4382,16 @@
           "base_mean": 82.63,
           "diff": 21.54,
           "ratio": 1.26,
-          "gain_pct": 26.07
+          "gain_pct": 26.07,
+          "exact_gain_pct": 26.07,
+          "welch_t": 1.265,
+          "welch_df": 37.9,
+          "welch_p": 0.2136,
+          "ci95": [
+            -12.94,
+            56.02
+          ],
+          "welch_p_holm_3": 0.2136
         },
         "player_moves": {
           "ours_mean": 52.09,
@@ -4177,7 +4407,16 @@
           "base_mean": 54.0,
           "diff": 50.17,
           "ratio": 1.93,
-          "gain_pct": 92.91
+          "gain_pct": 92.91,
+          "exact_gain_pct": 92.91,
+          "welch_t": 2.84,
+          "welch_df": 43.2,
+          "welch_p": 0.0068,
+          "ci95": [
+            14.55,
+            85.79
+          ],
+          "welch_p_holm_3": 0.0136
         },
         "player_moves": {
           "ours_mean": 52.09,
@@ -4197,7 +4436,9 @@
         "static_freq_gain": 7.89,
         "online_learning_gain": 50.17,
         "static_share_pct": 13.59,
-        "learning_share_pct": 86.41
+        "learning_share_pct": 86.41,
+        "exact_static_share_pct": 13.58,
+        "exact_learning_share_pct": 86.42
       },
       "player_moves": {
         "base_mean": 23.06,
@@ -4207,7 +4448,9 @@
         "static_freq_gain": 3.94,
         "online_learning_gain": 25.09,
         "static_share_pct": 13.57,
-        "learning_share_pct": 86.43
+        "learning_share_pct": 86.43,
+        "exact_static_share_pct": 13.58,
+        "exact_learning_share_pct": 86.42
       }
     },
     "static_freq_vs_prob_weighted": {
@@ -4215,7 +4458,15 @@
         "static_mean": 54.0,
         "base_mean": 46.11,
         "diff": 7.89,
-        "gain_pct": 17.11
+        "gain_pct": 17.11,
+        "exact_gain_pct": 17.1,
+        "welch_t": 0.91,
+        "welch_df": 68.0,
+        "welch_p": 0.3658,
+        "ci95": [
+          -9.4,
+          25.17
+        ]
       }
     }
   },
@@ -4232,6 +4483,46 @@
     "moves_under_500ms": 5021,
     "moves_ge_500ms": 0,
     "pct_under_500ms": 100.0,
-    "total_elapsed_s": null
+    "turn1_count": 140,
+    "turn1_min_react_ms": 40.58,
+    "turn1_avg_react_ms": 84.86,
+    "turn1_max_react_ms": 164.73,
+    "turn2plus_count": 4881,
+    "turn2plus_min_react_ms": 44.16,
+    "turn2plus_avg_react_ms": 105.62,
+    "turn2plus_max_react_ms": 365.38,
+    "wait_ms_min": 0.0,
+    "wait_ms_max": 0.07,
+    "total_ms_avg": 105.05,
+    "total_ms_max": 365.38,
+    "total_elapsed_s": null,
+    "logged_job_elapsed_s": {
+      "vocab_1000_s42__ours": null,
+      "vocab_1000_s42__prob_greedy": 183.2,
+      "vocab_1000_s42__prob_weighted": 126.64,
+      "vocab_1000_s42__static_freq": 162.13,
+      "vocab_600_s101__ours": 77.78,
+      "vocab_600_s101__prob_greedy": 113.55,
+      "vocab_600_s101__prob_weighted": 83.94,
+      "vocab_600_s101__static_freq": 71.75,
+      "vocab_600_s42__ours": 200.86,
+      "vocab_600_s42__prob_greedy": 208.91,
+      "vocab_600_s42__prob_weighted": 98.48,
+      "vocab_600_s42__static_freq": 122.22
+    },
+    "raw_json_sha256_prefix16": {
+      "vocab_1000_s42__ours.json": "0c89e15d38ccff87",
+      "vocab_1000_s42__prob_greedy.json": "c09a761c40f9671e",
+      "vocab_1000_s42__prob_weighted.json": "14327e74c6499839",
+      "vocab_1000_s42__static_freq.json": "f53a5272217519b3",
+      "vocab_600_s101__ours.json": "e4d0c2b9a34ab0b9",
+      "vocab_600_s101__prob_greedy.json": "d248609ab2555a6f",
+      "vocab_600_s101__prob_weighted.json": "b60f02ff2aabd6b2",
+      "vocab_600_s101__static_freq.json": "e7e8a2e4b7493edd",
+      "vocab_600_s42__ours.json": "c148c579145b1e71",
+      "vocab_600_s42__prob_greedy.json": "48dc0149f10d7d4e",
+      "vocab_600_s42__prob_weighted.json": "749886c6ecd583f0",
+      "vocab_600_s42__static_freq.json": "a0125ec729079683"
+    }
   }
 }

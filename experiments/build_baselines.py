@@ -401,9 +401,51 @@ for (const [name, p] of Object.entries(files)) {
     pf_frozen: true,
     rp_kept: typeof ctx.RP === 'object',
   };
+  // 验证 ramp/press/relax（固定 onset=45）在大量 PF 写入及两次 pfFinish(300) 后仍严格不变
+  const checkpoints = [0, 25, 45, 65];
+  const beforeSched = {};
+  for (const rd of checkpoints) {
+    ctx.G = ctx.newGame();
+    ctx.G.rounds = rd;
+    beforeSched[rd] = {
+      common: ctx.scoreStudy(idCommon, yiIdx, 0),
+      rare: ctx.scoreStudy(idRare, yiIdx, 0),
+    };
+  }
+  ctx.noteKnown(rareCand);
+  ctx.noteSeen(rareCand, 5.0);
+  ctx.noteAnswer(rareTail, 10.0);
+  ctx.pfFinish(300);
+  ctx.pfFinish(300);
+  let maxAbsDelta = 0;
+  const schedRows = {};
+  for (const rd of checkpoints) {
+    ctx.G = ctx.newGame();
+    ctx.G.rounds = rd;
+    const sc = ctx.scoreStudy(idCommon, yiIdx, 0);
+    const sr = ctx.scoreStudy(idRare, yiIdx, 0);
+    const dc = Math.abs(sc - beforeSched[rd].common);
+    const dr = Math.abs(sr - beforeSched[rd].rare);
+    if (dc > maxAbsDelta) maxAbsDelta = dc;
+    if (dr > maxAbsDelta) maxAbsDelta = dr;
+    schedRows[`r${rd}`] = {
+      score_common: +sc.toFixed(4),
+      score_rare: +sr.toFixed(4),
+      max_delta: +Math.max(dc, dr).toFixed(8),
+    };
+  }
+  if (ctx.skillBias() !== 0 || maxAbsDelta !== 0) {
+    throw new Error(`static_freq schedule invariance failed: sb=${ctx.skillBias()}, maxAbsDelta=${maxAbsDelta}`);
+  }
+  report.static_freq.schedule_invariance = {
+    skill_bias_after_pf_finish_300: ctx.skillBias(),
+    fixed_onset: 45,
+    max_abs_delta: maxAbsDelta,
+    checkpoints: schedRows,
+  };
 }
 
-// 4. 检查 ours (dist/index.html) 确实拥有动态 PF 学习行为
+// 4. 检查 ours (dist/index.html) 确实拥有动态 PF 学习行为及 suan/la 案例复现
 {
   const { ctx } = loadHtml(files.ours);
   const DB = ctx.DB;
@@ -414,16 +456,66 @@ for (const [name, p] of Object.entries(files)) {
   const rareCand = (DB.byStart[rareTail] || [])[0];
   ctx.G = ctx.newGame();
   const s0 = ctx.scoreStudy(idRare, yiIdx, 0);
+  const sbBefore = ctx.skillBias();
   ctx.noteKnown(rareCand);
   ctx.noteAnswer(rareTail, 2.0);
   ctx.pfFinish(30);
   const s1 = ctx.scoreStudy(idRare, yiIdx, 0);
   if (!(s1 > s0 + 0.5)) throw new Error(`ours did not respond to PF: s0=${s0}, s1=${s1}`);
+  ctx.PF = ctx.newProfile();
+  ctx.pfFinish(300);
+  const sbAfter300 = ctx.skillBias();
+  if (sbBefore !== 0 || sbAfter300 !== 1) {
+    throw new Error(`ours skillBias check failed: before=${sbBefore}, after300=${sbAfter300}`);
+  }
   report.ours.check = {
     score_before_pf: +s0.toFixed(4),
     score_after_pf: +s1.toFixed(4),
+    skill_bias_cold: sbBefore,
+    onset_cold: 25 + 20 * (sbBefore + 1),
+    skill_bias_after_300: sbAfter300,
+    onset_after_300: 25 + 20 * (sbAfter300 + 1),
     pf_active: true,
   };
+
+  // suan -> la 边界案例复现（PF.bad['la']=6 且移除 PF.sn['la']）
+  const suanIdx = DB.syls.indexOf('suan');
+  const laIdx = DB.syls.indexOf('la');
+  const suanCase = {};
+  for (const cfg of [
+    { key: 'cold_r0_bad6', games: 0, sum: 0, rounds: 0, bad: 6 },
+    { key: 's101_r20_g9_sum366_bad6', games: 9, sum: 366, rounds: 20, bad: 6 },
+  ]) {
+    ctx.G = ctx.newGame();
+    ctx.G.allowTone = true;
+    ctx.G.rounds = cfg.rounds;
+    ctx.PF = ctx.newProfile();
+    ctx.PF.games = cfg.games;
+    ctx.PF.sum = cfg.sum;
+    ctx.PF.bad['s' + laIdx] = cfg.bad;
+    delete ctx.PF.sn['s' + laIdx];
+    const cs = ctx.cands(suanIdx, 0);
+    const scores = {};
+    for (const cid of cs) {
+      scores[DB.words[cid]] = {
+        level: DB.level[cid],
+        tail: DB.syls[DB.ends[cid] >> 3],
+        score: +ctx.scoreStudy(cid, suanIdx, 0).toFixed(4),
+      };
+    }
+    const gap = +(scores['酸甜苦辣'].score - scores['酸文假醋'].score).toFixed(4);
+    suanCase[cfg.key] = {
+      games: cfg.games,
+      sum: cfg.sum,
+      g_rounds: cfg.rounds,
+      bad_la: cfg.bad,
+      sn_la_removed: true,
+      skill_bias: +ctx.skillBias().toFixed(4),
+      candidates: scores,
+      gap_suantian_minus_suanwen: gap,
+    };
+  }
+  report.ours.suan_la_case_study = suanCase;
 }
 
 console.log(JSON.stringify(report, null, 2));
