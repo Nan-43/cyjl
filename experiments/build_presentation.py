@@ -2,21 +2,20 @@
 # -*- coding: utf-8 -*-
 """
 根据简约同济学术风模板（experiments/tj_template.py）与排版文字规范
-（report/template/ppt_layout_spec.md）生成 12 页课堂汇报 PPT。
+（report/template/ppt_layout_spec.md）生成 11 页课堂汇报 PPT。
 
 结构：
-1. 封面（含右下角页码 1 / 12）
+1. 封面（含右下角页码 1 / 11）
 2. 目录
 3. 一、数据来源
 4. 二、数据预处理（上）：四步处理流程与首尾编码
 5. 二、数据预处理（下）：接龙地图与常用度分布（图 1）
-6. 三、算法权重（上）：两本词账记录玩家
-7. 三、算法权重（中）：8 项加分的权重与具体打分标准（表 1）
-8. 三、算法权重（下）：零加压、平滑过渡与 3 项扣分（图 2）
-9. 四、测试程序：独立自动接龙测试程序
-10. 四、效果对比（上）：游玩轮数与接龙次数折线图（图 3，直线连接）
-11. 四、效果对比（下）：三套词库汇总均轮对比（图 4）
-12. 总结
+6. 三、算法权重（上）：8 项加分的权重与具体打分标准（表 1）
+7. 三、算法权重（下）：两本词账、平滑过渡与扣分防重（2×2 卡片）
+8. 四、测试程序：独立自动接龙测试程序（双栏）
+9. 四、效果对比（上）：50 轮游玩折线图（图 2，直线连接）
+10. 四、效果对比（下）：汇总均轮对比与普通对照程序介绍（图 3）
+11. 总结
 
 输出：report/cyjl_classroom_presentation.pptx
 所有数据动态只读提取自仓库真实文件，演讲者备注取自 report/classroom_speech_beginner.md。
@@ -53,7 +52,7 @@ RESULTS_DIR = ROOT / "experiments" / "results"
 SPEECH_PATH = ROOT / "report" / "classroom_speech_beginner.md"
 OUT_PPTX = ROOT / "report" / "cyjl_classroom_presentation.pptx"
 CHART_DIR = Path("/tmp/cyjl_charts")
-TOTAL = 12
+TOTAL = 11
 
 
 def parse_speech_notes() -> dict[int, tuple[int, str]]:
@@ -139,59 +138,28 @@ def make_level_dist_chart(idioms: list[dict], out_path: Path) -> None:
     plt.close(fig)
 
 
-def make_pacing_curve_chart(out_path: Path) -> None:
-    k = np.linspace(0, 1200, 241)
-    m = k / (k + 300.0)
-    w_ctail = 2.8 + 0.4 * m
-    w_cw = 2.6 - 0.9 * m
-    w_knows = 1.4 + 0.4 * m
-    w_easy = 1.6 - 0.45 * m
-
-    fig, ax = plt.subplots(figsize=(T.span_w(7), 4.25))
-    ax.plot(k, w_ctail, color=HEX["s_ours"], lw=2.5, label="下个音常用出口（2.80 → 3.20）")
-    ax.plot(k, w_cw, color=HEX["deep"], lw=2.3, label="词本身常用度（2.60 → 1.70）")
-    ax.plot(k, w_knows, color=HEX["s_static"], lw=2.2, ls="--", label="玩家真会储备（1.40 → 1.80）")
-    ax.plot(k, w_easy, color=HEX["s_greedy"], lw=2.0, ls="--", label="下个音好接度（1.60 → 1.15）")
-
-    ax.axvline(300, color=HEX["text2"], ls=":", lw=1.2)
-    ax.text(318, 1.03, "真会 300 词（半程 0.5）", fontsize=9.0, color=HEX["text2"])
-    ax.text(1192, 3.19, "3.12", ha="right", fontsize=9.0, color=HEX["s_ours"], fontweight="bold")
-    ax.text(1192, 1.96, "1.88", ha="right", fontsize=9.0, color=HEX["deep"], fontweight="bold")
-    ax.text(1192, 1.59, "1.72", ha="right", fontsize=9.0, color=HEX["s_static"], fontweight="bold")
-    ax.text(1192, 1.31, "1.24", ha="right", fontsize=9.0, color=HEX["s_greedy"], fontweight="bold")
-
-    ax.set_xlim(0, 1220)
-    ax.set_ylim(0.95, 3.55)
-    ax.set_xlabel("程序记录的玩家真会成语数量（条）", fontsize=11)
-    ax.set_ylabel("权重数值（分）", fontsize=11)
-    ax.legend(loc="center right", bbox_to_anchor=(0.99, 0.72), fontsize=9.0, frameon=False)
-
-    fig.tight_layout(pad=0.6)
-    fig.savefig(out_path, dpi=300)
-    plt.close(fig)
-
-
 def make_round_line_chart(out_path: Path) -> None:
-    """Two-panel straight-line chart: games played (x) vs chain count (y) per program."""
+    """Two-panel 50-round straight-line chart comparing 3 programs (no curves/splines)."""
     series_spec = [
-        ("ours", "本程序", HEX["s_ours"], "-", "o", 2.4, 5.2, 5),
-        ("prob_greedy", "普通程序 B", HEX["s_greedy"], "-", "s", 1.7, 4.2, 4),
-        ("static_freq", "只分级程序", HEX["s_static"], "--", "^", 1.6, 4.5, 3),
-        ("prob_weighted", "普通程序 A", HEX["s_weighted"], ":", "D", 1.5, 3.8, 2),
+        ("ours", "本程序", HEX["s_ours"], "-", "o", 1.95, 3.2, 4),
+        ("prob_greedy", "普通程序 B", HEX["s_greedy"], "-", "s", 1.4, 2.7, 3),
+        ("prob_weighted", "普通程序 A", "#A0A8B3", "--", "D", 1.25, 2.4, 2),
     ]
     panels = [
-        ("vocab_600_s42", "600 词场景（500 常用 + 100 生僻，15 局）", 290),
-        ("vocab_1000_s42", "1,000 词场景（800 常用 + 200 生僻，10 局）", 1000),
+        ("vocab_600_s42", "600 词场景（500 常用 + 100 生僻，50 局）"),
+        ("vocab_1000_s42", "1,000 词场景（800 常用 + 200 生僻，50 局）"),
     ]
 
     fig, axes = plt.subplots(1, 2, figsize=(T.CONTENT_W, 4.30))
     legend_handles = []
-    for p_idx, (ax, (ds, title, ymax)) in enumerate(zip(axes, panels)):
-        n_games = 0
+    xticks = [1, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50]
+    for p_idx, (ax, (ds, title)) in enumerate(zip(axes, panels)):
+        ymax_data = 0
         for key, label, col, ls, marker, lw, ms, z in series_spec:
             ys = load_round_series(ds, key)
+            assert len(ys) == 50, f"Expected 50 rounds for {ds}__{key}, got {len(ys)}"
             xs = list(range(1, len(ys) + 1))
-            n_games = len(xs)
+            ymax_data = max(ymax_data, max(ys))
             line, = ax.plot(
                 xs, ys,
                 color=col, linestyle=ls, linewidth=lw,
@@ -205,52 +173,53 @@ def make_round_line_chart(out_path: Path) -> None:
         ax.set_xlabel("游玩轮数（局）", fontsize=10.8)
         if p_idx == 0:
             ax.set_ylabel("接龙次数（轮）", fontsize=10.8)
-        ax.set_xticks(list(range(1, n_games + 1)))
-        ax.set_xlim(0.6, n_games + 0.4)
-        ax.set_ylim(0, ymax)
+        ax.set_xticks(xticks)
+        ax.set_xlim(0, 51)
+        ax.set_ylim(0, ymax_data * 1.12)
         ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{int(v):,}"))
         ax.grid(axis="x", visible=False)
-        ax.tick_params(labelsize=9.4)
+        ax.tick_params(labelsize=9.3)
 
     fig.legend(
         handles=legend_handles,
         loc="upper center",
         bbox_to_anchor=(0.5, 0.995),
-        ncol=4,
+        ncol=3,
         frameon=False,
         fontsize=10.8,
-        columnspacing=2.6,
-        handlelength=2.8,
+        columnspacing=3.2,
+        handlelength=3.0,
     )
-    fig.subplots_adjust(left=0.06, right=0.985, top=0.81, bottom=0.145, wspace=0.18)
+    fig.subplots_adjust(left=0.06, right=0.985, top=0.81, bottom=0.145, wspace=0.17)
     fig.savefig(out_path, dpi=300)
     plt.close(fig)
 
 
 def make_chain_length_chart(summary: dict, out_path: Path) -> None:
+    """Two-panel 3-bar chart comparing 普通程序 A, 普通程序 B, and 本程序."""
     pooled = summary["pooled_across_all_datasets"]["programs"]
     d1000 = summary["datasets"]["vocab_1000_s42"]["programs"]
 
-    order = ["prob_weighted", "static_freq", "prob_greedy", "ours"]
-    labels = ["普通程序\nA", "只分级\n程序", "普通程序\nB", "本程序"]
-    colors = [HEX["s_weighted"], HEX["s_static"], HEX["s_greedy"], HEX["s_ours"]]
+    order = ["prob_weighted", "prob_greedy", "ours"]
+    labels = ["普通程序 A", "普通程序 B", "本程序"]
+    colors = [HEX["s_weighted"], HEX["s_greedy"], HEX["s_ours"]]
 
     v_pool = [pooled[k]["total_chain_rows"]["mean"] for k in order]
     v_1000 = [d1000[k]["total_chain_rows"]["mean"] for k in order]
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(T.span_w(8), 4.25))
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(T.span_w(7), 4.25))
     specs = [
-        (ax1, v_pool, "三套词库汇总平均（各 35 局）"),
-        (ax2, v_1000, "1,000 词场景平均（各 10 局）"),
+        (ax1, v_pool, "三套词库汇总平均（各 150 局）"),
+        (ax2, v_1000, "1,000 词场景平均（各 50 局）"),
     ]
     for idx, (ax, vals, title) in enumerate(specs):
         x = np.arange(len(order))
         ymax = max(vals) * 1.24
-        ax.bar(x, vals, color=colors, width=0.58, zorder=3)
+        ax.bar(x, vals, color=colors, width=0.56, zorder=3)
         ax.set_xticks(x)
         ax.set_xticklabels(labels, fontsize=9.8, color=HEX["text"])
         ax.set_ylim(0, ymax)
-        ax.set_title(title, fontsize=11.0, fontweight="bold", color=HEX["deep"], pad=10)
+        ax.set_title(title, fontsize=10.8, fontweight="bold", color=HEX["deep"], pad=10)
         if idx == 0:
             ax.set_ylabel("平均接龙轮次（轮）", fontsize=10.5)
         ax.grid(axis="x", visible=False)
@@ -261,17 +230,17 @@ def make_chain_length_chart(summary: dict, out_path: Path) -> None:
                 f"{v:.1f}",
                 ha="center",
                 va="bottom",
-                fontsize=9.8,
-                fontweight="bold" if i == 3 else "normal",
-                color=HEX["s_ours"] if i == 3 else HEX["text"],
+                fontsize=10.0,
+                fontweight="bold" if i == 2 else "normal",
+                color=HEX["s_ours"] if i == 2 else HEX["text"],
             )
 
-    fig.subplots_adjust(left=0.085, right=0.985, top=0.89, bottom=0.14, wspace=0.22)
+    fig.subplots_adjust(left=0.10, right=0.98, top=0.89, bottom=0.13, wspace=0.23)
     fig.savefig(out_path, dpi=300)
     plt.close(fig)
 
 
-# ---------------- 12 Slide Builders (strictly using tj_template.py) ----------------
+# ---------------- 11 Slide Builders (strictly using tj_template.py) ----------------
 
 def new_slide(prs: Presentation):
     return prs.slides.add_slide(prs.slide_layouts[6])
@@ -308,8 +277,8 @@ def build_slide_2(prs: Presentation, notes_map: dict) -> None:
     items = [
         ("01", "数据来源", "GitHub 开源词库与北大 CCL 语料库常用度标尺"),
         ("02", "数据预处理", "四步加工流程、首尾编码、接龙地图与常用度分布"),
-        ("03", "算法权重", "两本词账、8 项加分打分标准、零加压与平滑过渡"),
-        ("04", "测试与效果对比", "独立自动测试程序、逐局折线图与汇总对比"),
+        ("03", "算法权重", "8 项加分打分标准、两本词账、零加压与防重"),
+        ("04", "测试与效果对比", "独立测试程序、50 轮折线图与对照程序对比"),
     ]
     for i, (num, head, desc) in enumerate(items):
         y = 1.82 + i * 1.15
@@ -373,7 +342,6 @@ def build_slide_4(prs: Presentation, notes_map: dict, sample: dict) -> None:
                 size=18, bold=True, color=C["blue"], align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
             )
 
-    # Bottom left: encoding rule
     lx, lw = T.col_x(1), T.span_w(6)
     cy = T.card(s, lx, 3.88, lw, 2.12, title="首尾编码规则")
     T.bullets(
@@ -386,7 +354,6 @@ def build_slide_4(prs: Presentation, notes_map: dict, sample: dict) -> None:
         gap=8,
     )
 
-    # Bottom right: concrete example from out/idioms_coded.csv
     fc = int(sample["first_code"])
     lc = int(sample["last_code"])
     yi_syl = fc >> 3
@@ -440,32 +407,7 @@ def build_slide_5(prs: Presentation, notes_map: dict, trans: dict, meta: dict, c
 
 def build_slide_6(prs: Presentation, notes_map: dict) -> None:
     s = new_slide(prs)
-    T.page_frame(s, "三、算法权重", "程序通过两本词账，逐步了解玩家词汇储备", 6, TOTAL)
-    cards = [
-        (
-            "1.", "真会词本",
-            "只记录玩家亲手答对过的成语，表示该读音确实有词汇储备。大路口可留住更多存货，真会词总数直接驱动权重平滑过渡。",
-            "64", "单音最高记录上限（条）",
-        ),
-        (
-            "2.", "眼熟词本",
-            "记录电脑出过、提示看过或复盘展示过的成语。隔 12 步以上或隔局再温和考回，答对后才升级进真会词本。",
-            "8", "单音眼熟缓存上限（条）",
-        ),
-    ]
-    for i, (num, title, body, val, label) in enumerate(cards):
-        x = T.col_x(1 + 6 * i)
-        w = T.span_w(6)
-        T.card(s, x, 1.65, w, 4.25, num=num, title=title, body=body)
-        T.kpi(s, x, 3.98, w, 1.42, val, label)
-    T.takeaway(s, "电脑看不见玩家词库，属部分可观测环境，靠答对记录推断（课件第 1 讲《绪论》）")
-    if 6 in notes_map:
-        T.set_notes(s, notes_map[6][1])
-
-
-def build_slide_7(prs: Presentation, notes_map: dict) -> None:
-    s = new_slide(prs)
-    T.page_frame(s, "三、算法权重", "每次出词按 8 项加分打分，优先个人出口", 7, TOTAL)
+    T.page_frame(s, "三、算法权重", "每次出词按 8 项加分打分，优先个人出口", 6, TOTAL)
 
     header = ["加分项目", "权重分值", "具体打分标准（先折算为 0–1 分，再乘权重）"]
     rows = [
@@ -492,129 +434,154 @@ def build_slide_7(prs: Presentation, notes_map: dict) -> None:
         size=11, color=C["text2"],
     )
     T.takeaway(s, "把各项指标按权重相加打分，借鉴实时评估函数思想（课件第 4 讲《博弈问题求解》）")
+    if 6 in notes_map:
+        T.set_notes(s, notes_map[6][1])
+
+
+def build_slide_7(prs: Presentation, notes_map: dict) -> None:
+    """Merged old Slide 6 + Slide 8 into a clean, balanced 2x2 grid (no unrelated chart)."""
+    s = new_slide(prs)
+    T.page_frame(s, "三、算法权重", "两本词账驱动平滑过渡，零加压加扣分防重", 7, TOTAL)
+
+    quads = [
+        (
+            T.col_x(1), 1.60, "1. 两本词账记录玩家", C["blue"], 8,
+            [
+                ("真会词本：", "只记亲手答对的成语，单音上限 64 条"),
+                ("眼熟词本：", "记见过或提示词（上限 8 条），隔 12 步考回"),
+            ],
+        ),
+        (
+            T.col_x(7), 1.60, "2. 平滑过渡与零加压", C["blue"], 8,
+            [
+                ("平滑过渡：", "按真会词数 k 连续调权，300 词达半程"),
+                ("全程零加压：", "第 1 轮到第 500 轮均全力帮玩家接长"),
+            ],
+        ),
+        (
+            T.col_x(1), 3.92, "3. 三项扣分（防刷屏）", C["neg"], 6,
+            [
+                ("首尾同音：", "头尾读音相同扣 1.2 分"),
+                ("近期尾音：", "尾音近 6 步用过扣 0.5 分"),
+                ("同局重复：", "扣 0.35 × ln(1 + 已用次数)"),
+            ],
+        ),
+        (
+            T.col_x(7), 3.92, "4. 跨局防复读与微调", C["blue"], 8,
+            [
+                ("跨局防重：", "尽量避开近 3 次老回答，窄音节仅扣 0.35 分"),
+                ("轻度随机：", "总分加 ±0.225 微调，好词轮流出现"),
+            ],
+        ),
+    ]
+    w = T.span_w(6)
+    for x, y, title, mcol, gap, items in quads:
+        cy = T.card(s, x, y, w, 2.08, title=title)
+        T.bullets(s, x + 0.24, cy + 0.04, w - 0.48, 1.32, items, gap=gap, marker_color=mcol)
+
+    T.takeaway(s, "短期记忆避重并在无合适新词时温和回退（课件第 3 讲《优化问题求解》）")
     if 7 in notes_map:
         T.set_notes(s, notes_map[7][1])
 
 
-def build_slide_8(prs: Presentation, notes_map: dict, chart_path: Path) -> None:
+def build_slide_8(prs: Presentation, notes_map: dict, summary: dict) -> None:
+    """Two-column test program intro (item 3 removed per user request)."""
     s = new_slide(prs)
-    T.page_frame(s, "三、算法权重", "全程零加压，权重随真会词数平滑过渡", 8, TOTAL)
-    x0, w0 = T.col_x(1), T.span_w(5)
-    T.text(s, x0, 1.60, w0, 0.36, "3 项扣分（防刷屏）", size=FS["card_title"], bold=True, color=C["deep"])
-    T.bullets(
-        s, x0, 2.06, w0, 1.55,
-        [
-            ("首尾同音：", "头尾读音相同扣 1.2 分"),
-            ("近期尾音：", "尾音近 6 步用过扣 0.5 分"),
-            ("同局重复：", "扣 0.35 × ln(1 + 已用次数)"),
-        ],
-        gap=8, marker_color=C["neg"],
-    )
-    T.text(s, x0, 3.78, w0, 0.36, "零加压与防复读", size=FS["card_title"], bold=True, color=C["deep"])
-    T.bullets(
-        s, x0, 4.24, w0, 1.65,
-        [
-            ("取消加压：", "第 1 轮到第 500 轮全力帮接长"),
-            ("跨局防重：", "尽量避开近 3 次老回答，不逼冷门"),
-            ("轻度随机：", "总分加 ±0.225 微调，好词轮流出现"),
-        ],
-        gap=8, marker_color=C["blue"],
-    )
-    T.figure(
-        s, chart_path, T.col_x(6), 1.55, T.span_w(7), 4.55,
-        caption="图 2  新手到老手权重平滑变化曲线（全程无突变、无中后期加压）",
-    )
-    T.takeaway(s, "短期记忆避开刚用过的词，无合适新词时温和回退（课件第 3 讲《优化问题求解》）")
+    T.page_frame(s, "四、测试程序", "独立自动测试程序模拟玩家，确保公平对比", 8, TOTAL)
+    rounds_each = summary["datasets"]["vocab_600_s42"]["rounds_per_program"]
+    total_3_progs = rounds_each * len(summary["datasets"]) * 3
+
+    cards = [
+        (
+            "1.", "独立自动运行",
+            "完全独立于网页本体，在真实浏览器中自动完成开局、读取出题、填词并提交，全程模拟真人游玩且无需人工干预。",
+            f"{total_3_progs}", "三组程序实测总局数（局）",
+        ),
+        (
+            "2.", "固定词库随机答",
+            "导入固定不变的词库模拟有限词汇玩家（600 词与 1,000 词）；多条成语同时可接时，等概率随机挑一条作答。",
+            f"{rounds_each}", "单套词库每程序连玩局数",
+        ),
+    ]
+    for i, (num, title, body, val, label) in enumerate(cards):
+        x = T.col_x(1 + 6 * i)
+        w = T.span_w(6)
+        T.card(s, x, 1.65, w, 4.25, num=num, title=title, body=body)
+        T.kpi(s, x, 3.98, w, 1.42, val, label)
+    T.takeaway(s, "电脑看不见玩家词库属部分可观测环境，需固定词库公平评测（课件第 1 讲《绪论》）")
     if 8 in notes_map:
         T.set_notes(s, notes_map[8][1])
 
 
-def build_slide_9(prs: Presentation, notes_map: dict, summary: dict) -> None:
+def build_slide_9(prs: Presentation, notes_map: dict, chart_path: Path) -> None:
     s = new_slide(prs)
-    T.page_frame(s, "四、测试程序", "独立自动测试程序模拟玩家，确保公平对比", 9, TOTAL)
-    perf = summary["overall_auto_player_perf"]
-    cards = [
-        (
-            "1.", "独立自动运行",
-            "完全独立于网页本体，在真实浏览器中自动读取电脑出题、填词并提交，全程无需人工干预。",
-            f"{perf['total_rounds']}", "真实浏览器实测总局数（局）",
-        ),
-        (
-            "2.", "固定词库随机答",
-            "导入固定词库模拟有限词汇玩家（600 词与 1,000 词）；多词可接时随机挑一，避免偏向。",
-            "4", "同场公平对比程序数（组）",
-        ),
-        (
-            "3.", "极速与可控间隔",
-            f"纯反应耗时严格低于 0.5 秒，并支持自定义作答间隔；实测 {perf['total_moves']:,} 步 {perf['pct_under_500ms']:.1f}% 达标。",
-            f"{perf['avg_react_ms']:.1f} ms", "平均反应耗时（全 < 500 ms）",
-        ),
-    ]
-    for i, (num, title, body, val, label) in enumerate(cards):
-        x = T.col_x(1 + 4 * i)
-        w = T.span_w(4)
-        T.card(s, x, 1.65, w, 4.25, num=num, title=title, body=body)
-        T.kpi(s, x, 3.98, w, 1.42, val, label)
-    T.takeaway(s, "同场对比普通程序 A（按出路随机）、普通程序 B（贪最多出路）、只分级程序与本程序")
+    T.page_frame(s, "四、效果对比", "50 轮实测折线图：本程序随局数持续领先", 9, TOTAL)
+    T.figure(
+        s, chart_path, T.MARGIN_X, 1.50, T.CONTENT_W, 4.60,
+        caption="图 2  600 词与 1,000 词场景 50 轮逐局接龙次数折线图（同程序各点以直线相连）",
+    )
+    T.takeaway(s, "本程序边玩边记住玩家词汇，50 轮内持续领先两组普通程序（课件第 13 讲《强化学习》）")
     if 9 in notes_map:
         T.set_notes(s, notes_map[9][1])
 
 
-def build_slide_10(prs: Presentation, notes_map: dict, chart_path: Path) -> None:
+def build_slide_10(prs: Presentation, notes_map: dict, summary: dict, chart_path: Path) -> None:
+    """3-bar summary chart + clear descriptions of 普通程序 A and 普通程序 B + multipliers."""
     s = new_slide(prs)
-    T.page_frame(s, "四、效果对比", "随游玩轮数增加，本程序接龙次数持续领先", 10, TOTAL)
+    pooled = summary["pooled_across_all_datasets"]["programs"]
+    d1000 = summary["datasets"]["vocab_1000_s42"]["programs"]
+    o_mean = pooled["ours"]["total_chain_rows"]["mean"]
+    ratio_a = o_mean / pooled["prob_weighted"]["total_chain_rows"]["mean"]
+    ratio_b = o_mean / pooled["prob_greedy"]["total_chain_rows"]["mean"]
+    max_1000 = d1000["ours"]["total_chain_rows"]["max"]
+
+    T.page_frame(s, "四、效果对比", f"汇总平均 {o_mean:.1f} 轮，大幅领先两组普通程序", 10, TOTAL)
+
     T.figure(
-        s, chart_path, T.MARGIN_X, 1.50, T.CONTENT_W, 4.60,
-        caption="图 3  600 词与 1,000 词场景逐局接龙次数折线图（同程序各点以直线相连）",
+        s, chart_path, T.col_x(1), 1.55, T.span_w(7), 4.55,
+        caption="图 3  三套词库汇总与 1,000 词场景平均接龙轮次（单位：轮）",
     )
-    T.takeaway(s, "本程序边玩边记住玩家词汇，接龙次数随局数上升并领先对照（课件第 13 讲《强化学习》）")
+
+    rx, rw = T.col_x(8), T.span_w(5)
+    T.card(
+        s, rx, 1.55, rw, 1.48,
+        title="普通程序 A（按概率随机）",
+        body="无学习能力、无常用度分级。按尾音在全词典中可接词数的占比，随机加权出词。",
+        body_size=14,
+    )
+    T.card(
+        s, rx, 3.16, rw, 1.48,
+        title="普通程序 B（贪心最大出口）",
+        body="无学习能力、无常用度分级。每步只挑尾音在全词典中可接词数最多的成语。",
+        body_size=14,
+    )
+    kw = (rw - 0.20) / 2
+    T.kpi(s, rx, 4.82, kw, 1.24, f"{ratio_a:.1f}×", "相对普通程序 A 倍数", value_size=34)
+    T.kpi(s, rx + kw + 0.20, 4.82, kw, 1.24, f"{ratio_b:.1f}×", "相对普通程序 B 倍数", value_size=34)
+
+    T.takeaway(s, f"多维启发选词汇总平均 {o_mean:.1f} 轮，单局最高 {max_1000} 轮（课件第 2 讲《搜索问题求解》）")
     if 10 in notes_map:
         T.set_notes(s, notes_map[10][1])
 
 
-def build_slide_11(prs: Presentation, notes_map: dict, summary: dict, chart_path: Path) -> None:
+def build_slide_11(prs: Presentation, notes_map: dict, meta: dict, trans: dict, summary: dict) -> None:
     s = new_slide(prs)
-    T.page_frame(s, "四、效果对比", "三套词库汇总平均 202.4 轮，领先三组对照", 11, TOTAL)
+    T.page_frame(s, "总结", "四个环节合力，让普通人越接越长", 11, TOTAL)
     pooled = summary["pooled_across_all_datasets"]["programs"]
     d1000 = summary["datasets"]["vocab_1000_s42"]["programs"]
-    ab = summary["pooled_across_all_datasets"]["ablation_from_prob_weighted"]["total_chain_rows"]
-    ratio_pool = pooled["ours"]["total_chain_rows"]["mean"] / pooled["prob_weighted"]["total_chain_rows"]["mean"]
-    max_1000 = d1000["ours"]["total_chain_rows"]["max"]
-    learn_share = ab["learning_share_pct"]
-
-    T.figure(
-        s, chart_path, T.col_x(1), 1.55, T.span_w(8), 4.55,
-        caption="图 4  真实浏览器自动对打平均接龙轮次（单位：轮，汇总各 35 局）",
-    )
-    rx, rw = T.col_x(9), T.span_w(4)
-    kpis = [
-        (f"{ratio_pool:.1f}×", "比普通程序 A 多接的倍数"),
-        (f"{max_1000} 轮", "1,000 词单局最高轮次"),
-        (f"{learn_share:.1f}%", "多接轮次来自学习与零加压"),
-    ]
-    for i, (val, label) in enumerate(kpis):
-        T.kpi(s, rx, 1.62 + i * 1.48, rw, 1.32, val, label)
-    T.takeaway(s, f"多维启发综合选词比单一概率出词多接 {ab['total_gain']:.1f} 轮（课件第 2 讲《搜索问题求解》）")
-    if 11 in notes_map:
-        T.set_notes(s, notes_map[11][1])
-
-
-def build_slide_12(prs: Presentation, notes_map: dict, meta: dict, trans: dict, summary: dict) -> None:
-    s = new_slide(prs)
-    T.page_frame(s, "总结", "四个环节合力，让普通人越接越长", 12, TOTAL)
-    pooled = summary["pooled_across_all_datasets"]["programs"]
-    d1000 = summary["datasets"]["vocab_1000_s42"]["programs"]
-    perf = summary["overall_auto_player_perf"]
+    rounds_each = summary["datasets"]["vocab_600_s42"]["rounds_per_program"]
+    total_3_progs = rounds_each * len(summary["datasets"]) * 3
     o_mean = pooled["ours"]["total_chain_rows"]["mean"]
-    ratio_pool = o_mean / pooled["prob_weighted"]["total_chain_rows"]["mean"]
+    ratio_a = o_mean / pooled["prob_weighted"]["total_chain_rows"]["mean"]
+    ratio_b = o_mean / pooled["prob_greedy"]["total_chain_rows"]["mean"]
     max_1000 = d1000["ours"]["total_chain_rows"]["max"]
     n_syls = len(trans["syllables"])
 
     items = [
         ("数据来源可靠", f"开源词库收录 {meta['count']:,} 条成语，结合北大 CCL 语料库回归标定 0–9 级常用度"),
         ("预处理与首尾编码", f"四步完成数据加工，用首尾读音编号连成 {n_syls} 个路口的接龙地图"),
-        ("权重透明且零加压", "两本词账记录玩家，8 项加分标准清晰，随真会词数平滑过渡，65% 常用出口偏向个人未用词"),
-        ("自动化实测验证", f"独立测试程序跑完 {perf['total_rounds']} 局，本程序汇总平均 {o_mean:.1f} 轮（普通程序 A 的 {ratio_pool:.1f}×），1,000 词最高 {max_1000} 轮"),
+        ("权重透明且零加压", "8 项加分标准清晰，两本词账驱动权重平滑过渡，65% 常用出口偏向个人未用词"),
+        ("自动化 50 轮验证", f"三组程序合计完成 {total_3_progs} 局，本程序平均 {o_mean:.1f} 轮（普通 A {ratio_a:.1f}×，普通 B {ratio_b:.1f}×），最高 {max_1000} 轮"),
     ]
     for i, (head, desc) in enumerate(items):
         y = 1.62 + i * 0.94
@@ -632,8 +599,8 @@ def build_slide_12(prs: Presentation, notes_map: dict, meta: dict, trans: dict, 
         "谢谢聆听，欢迎提问",
         size=20, bold=True, color=C["deep"], align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
     )
-    if 12 in notes_map:
-        T.set_notes(s, notes_map[12][1])
+    if 11 in notes_map:
+        T.set_notes(s, notes_map[11][1])
 
 
 def main() -> None:
@@ -651,12 +618,10 @@ def main() -> None:
     notes_map = parse_speech_notes()
 
     c_level = CHART_DIR / "level_dist.png"
-    c_pacing = CHART_DIR / "pacing_curve.png"
-    c_lines = CHART_DIR / "round_lines.png"
-    c_chain = CHART_DIR / "chain_length.png"
+    c_lines = CHART_DIR / "round_lines_50.png"
+    c_chain = CHART_DIR / "chain_length_3.png"
 
     make_level_dist_chart(idioms, c_level)
-    make_pacing_curve_chart(c_pacing)
     make_round_line_chart(c_lines)
     make_chain_length_chart(summary, c_chain)
 
@@ -671,15 +636,14 @@ def main() -> None:
     build_slide_5(prs, notes_map, trans, meta, c_level)
     build_slide_6(prs, notes_map)
     build_slide_7(prs, notes_map)
-    build_slide_8(prs, notes_map, c_pacing)
-    build_slide_9(prs, notes_map, summary)
-    build_slide_10(prs, notes_map, c_lines)
-    build_slide_11(prs, notes_map, summary, c_chain)
-    build_slide_12(prs, notes_map, meta, trans, summary)
+    build_slide_8(prs, notes_map, summary)
+    build_slide_9(prs, notes_map, c_lines)
+    build_slide_10(prs, notes_map, summary, c_chain)
+    build_slide_11(prs, notes_map, meta, trans, summary)
 
     OUT_PPTX.parent.mkdir(parents=True, exist_ok=True)
     prs.save(str(OUT_PPTX))
-    print(f"已生成 12 页同济简约版 PPT: {OUT_PPTX} ({OUT_PPTX.stat().st_size / 1024:.0f} KB)")
+    print(f"已生成 11 页同济简约版 PPT: {OUT_PPTX} ({OUT_PPTX.stat().st_size / 1024:.0f} KB)")
     print(f"演讲者备注已注入: {len(notes_map)} / {TOTAL} 页")
 
 

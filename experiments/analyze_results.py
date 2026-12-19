@@ -126,9 +126,9 @@ def holm_adjust(items: List[Tuple[str, float]]) -> Dict[str, float]:
     return out
 
 VOCAB_SPECS = [
-    ("vocab_600_s42", EXP_DIR / "vocab_600_s42.txt", 15, (1, 5), (6, 10), (11, 15)),
-    ("vocab_600_s101", EXP_DIR / "vocab_600_s101.txt", 10, (1, 3), (4, 7), (8, 10)),
-    ("vocab_1000_s42", EXP_DIR / "vocab_1000_s42.txt", 10, (1, 3), (4, 7), (8, 10)),
+    ("vocab_600_s42", EXP_DIR / "vocab_600_s42.txt", 50, (1, 10), (11, 35), (36, 50)),
+    ("vocab_600_s101", EXP_DIR / "vocab_600_s101.txt", 50, (1, 10), (11, 35), (36, 50)),
+    ("vocab_1000_s42", EXP_DIR / "vocab_1000_s42.txt", 50, (1, 10), (11, 35), (36, 50)),
 ]
 PROGRAMS = ["ours", "static_freq", "prob_weighted", "prob_greedy"]
 PROGRAM_LABELS = {
@@ -749,7 +749,7 @@ def main() -> int:
     pw_all = [float(x) for x in pooled_chain_by_prog["prob_weighted"]]
     w_pooled_sf_pw = welch_test(sf_all, pw_all)
     summary["pooled_across_all_datasets"] = {
-        "total_rounds_per_program": 35,
+        "total_rounds_per_program": sum(spec[2] for spec in VOCAB_SPECS),
         "equal_weight_dataset_macro_means": macro_means,
         "programs": pooled_progs,
         "comparisons": pooled_comp,
@@ -779,7 +779,7 @@ def main() -> int:
     under_500_all = sum(1 for x in pooled_react if x < 500.0)
     summary["overall_auto_player_perf"] = {
         "total_runs": 12,
-        "total_rounds": 140,
+        "total_rounds": sum(spec[2] for spec in VOCAB_SPECS) * len(PROGRAMS),
         "total_moves": len(pooled_react),
         "min_react_ms": r2(min(pooled_react)) if pooled_react else 0.0,
         "avg_react_ms": r2(statistics.mean(pooled_react)) if pooled_react else 0.0,

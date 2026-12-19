@@ -648,6 +648,76 @@ _WAIT_AFTER_SUBMIT_JS = r"""
 """
 
 
+
+_FAST_SUBMIT_AND_WAIT_JS = r"""
+({ word, prevRows }) => new Promise((resolve) => {
+  const inp = document.getElementById('inp');
+  const send = document.getElementById('send');
+  const msgEl = document.getElementById('msg');
+  const chain = document.getElementById('chain');
+  const readEnd = (event) => {
+    const last = chain ? chain.lastElementChild : null;
+    let lastWho = '', lastWord = '', lastMeta = '';
+    if (last) {
+      lastWho = last.classList.contains('bot') ? 'bot' : (last.classList.contains('user') ? 'user' : '');
+      const idm = last.querySelector('.idiom');
+      const metaSpan = last.querySelector('.meta span');
+      const metaBox = metaSpan || last.querySelector('.meta');
+      if (idm) lastWord = idm.textContent.trim();
+      if (metaBox) lastMeta = metaBox.textContent.trim();
+    }
+    return {
+      event,
+      over: !!(inp && inp.disabled),
+      rowsCount: chain ? chain.children.length : 0,
+      lastWho,
+      lastWord,
+      lastMeta,
+      msg: (msgEl && !msgEl.hidden) ? (msgEl.textContent || '').trim() : ''
+    };
+  };
+  const check = () => {
+    if (inp && inp.disabled) return readEnd('over');
+    if (msgEl && !msgEl.hidden && (msgEl.textContent || '').trim().length > 0) {
+      return readEnd('err');
+    }
+    const cnt = chain ? chain.children.length : 0;
+    if (cnt > prevRows) {
+      const last = chain.lastElementChild;
+      if (last && last.classList.contains('bot')) {
+        return readEnd('bot');
+      }
+    }
+    return null;
+  };
+  let done = false;
+  let timer = null;
+  let obs = null;
+  const finish = (res) => {
+    if (done) return;
+    done = true;
+    if (obs) obs.disconnect();
+    if (timer) clearTimeout(timer);
+    resolve(res);
+  };
+  obs = new MutationObserver(() => {
+    const hit = check();
+    if (hit) finish(hit);
+  });
+  if (chain) obs.observe(chain, { childList: true });
+  if (msgEl) obs.observe(msgEl, { attributes: true, childList: true, characterData: true, subtree: true });
+  if (inp) obs.observe(inp, { attributes: true, attributeFilter: ['disabled'] });
+  timer = setTimeout(() => finish(readEnd('timeout')), 10000);
+  if (inp) {
+    inp.value = word;
+    inp.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+  if (send) send.click();
+  const immediate = check();
+  if (immediate) finish(immediate);
+})
+"""
+
 @dataclasses.dataclass
 class MoveRecord:
     round_no: int
@@ -784,6 +854,7 @@ class WebAutoPlayer:
         browser: str = "auto",
         headless: bool = False,
         cdp_url: Optional[str] = None,
+        fast_timers: bool = False,
         stop_event: Optional[threading.Event] = None,
         on_log: Optional[Callable[[str], None]] = None,
         on_move: Optional[Callable[[MoveRecord], None]] = None,
@@ -802,6 +873,7 @@ class WebAutoPlayer:
         self.browser_name = browser
         self.headless = headless
         self.cdp_url = cdp_url.strip() if cdp_url else None
+        self.fast_timers = bool(fast_timers)
         self.stop_event = stop_event
         self.on_log = on_log or (lambda msg: print(msg, flush=True))
         self.on_move = on_move
@@ -870,6 +942,8 @@ class WebAutoPlayer:
                 browser = _launch_browser(p, self.browser_name, self.headless)
                 context = browser.new_context()
                 page = context.new_page()
+                if self.fast_timers:
+                    page.add_init_script("(() => { const _st = window.setTimeout; window.setTimeout = function(fn, ms, ...a) { return _st(fn, ms === 220 ? 0 : ms, ...a); }; })();")
                 page.goto(self.url, wait_until="domcontentloaded")
 
             try:
@@ -915,6 +989,8 @@ class WebAutoPlayer:
                     stuck_syl = ""
                     stuck_tone = 0
                     bot_seen_at: Optional[float] = None
+                    fast_state = st if self.fast_timers else None
+                    fast_used: Set[str] = {clean_word(w) for w in st["used"]} if self.fast_timers else set()
 
                     while not self._stopped():
                         if self.max_steps and turn_no >= self.max_steps:
@@ -924,7 +1000,7 @@ class WebAutoPlayer:
                         t_turn_start = bot_seen_at or time.perf_counter()
                         bot_seen_at = None
 
-                        st = page.evaluate(_STATE_JS)
+                        st = fast_state if (self.fast_timers and fast_state is not None) else page.evaluate(_STATE_JS)
                         if st["over"]:
                             outcome = "bot_stuck" if st["lastWho"] == "user" else "user_vocab_empty"
                             break
@@ -940,7 +1016,7 @@ class WebAutoPlayer:
                             t_turn_start = time.perf_counter()
                             st = page.evaluate(_STATE_JS)
 
-                        used = {clean_word(w) for w in st["used"]}
+                        used = fast_used if self.fast_timers else {clean_word(w) for w in st["used"]}
 
                         if st["rowsCount"] == 0:
                             entry, cand_cnt = self.matcher.pick_opening(used, rejected)
@@ -986,17 +1062,25 @@ class WebAutoPlayer:
                         actual_wait_ms = (time.perf_counter() - t_w0) * 1000.0
 
                         prev_rows = st["rowsCount"]
-                        t_sub0 = time.perf_counter()
-                        inp_loc.fill(entry.word)
-                        send_loc.click()
-                        t_sub1 = time.perf_counter()
+                        if self.fast_timers:
+                            t_sub0 = time.perf_counter()
+                            ev = page.evaluate(_FAST_SUBMIT_AND_WAIT_JS, {"word": entry.word, "prevRows": prev_rows})
+                            t_sub1 = time.perf_counter()
+                            submit_ms = (t_sub1 - t_sub0) * 1000.0
+                            react_ms = compute_ms + submit_ms
+                            total_ms = (t_sub1 - t_turn_start) * 1000.0
+                        else:
+                            t_sub0 = time.perf_counter()
+                            inp_loc.fill(entry.word)
+                            send_loc.click()
+                            t_sub1 = time.perf_counter()
 
-                        submit_ms = (t_sub1 - t_sub0) * 1000.0
-                        react_ms = compute_ms + submit_ms
-                        total_ms = (t_sub1 - t_turn_start) * 1000.0
+                            submit_ms = (t_sub1 - t_sub0) * 1000.0
+                            react_ms = compute_ms + submit_ms
+                            total_ms = (t_sub1 - t_turn_start) * 1000.0
 
-                        # 等待网页回应：机器人落子 / 对局结束 / 输入被网页拒绝
-                        ev = page.evaluate(_WAIT_AFTER_SUBMIT_JS, prev_rows)
+                            # 等待网页回应：机器人落子 / 对局结束 / 输入被网页拒绝
+                            ev = page.evaluate(_WAIT_AFTER_SUBMIT_JS, prev_rows)
                         if ev["event"] == "bot":
                             bot_seen_at = time.perf_counter()
                         elif ev["event"] == "timeout":
@@ -1008,6 +1092,19 @@ class WebAutoPlayer:
                                 f"[跳过] 网页拒绝「{entry.word}」：{ev.get('msg', '')}，立即重选候选"
                             )
                             continue
+
+                        if self.fast_timers:
+                            fast_used.add(clean_word(entry.word))
+                            if ev.get("lastWord") and ev.get("lastWho") == "bot":
+                                fast_used.add(clean_word(ev["lastWord"]))
+                            fast_state = {
+                                "over": bool(ev.get("over")),
+                                "rowsCount": int(ev.get("rowsCount", prev_rows)),
+                                "lastWho": ev.get("lastWho", ""),
+                                "lastWord": ev.get("lastWord", ""),
+                                "lastMeta": ev.get("lastMeta", ""),
+                                "allowTone": st["allowTone"],
+                            }
 
                         turn_no += 1
                         react_times.append(react_ms)
@@ -1035,7 +1132,7 @@ class WebAutoPlayer:
                         )
 
                         if ev["event"] == "over":
-                            st_end = page.evaluate(_STATE_JS)
+                            st_end = fast_state if (self.fast_timers and fast_state is not None) else page.evaluate(_STATE_JS)
                             outcome = "bot_stuck" if st_end["lastWho"] == "user" else "user_vocab_empty"
                             self.on_log(
                                 f"[第 {round_no} 局结束] {'机器接不上了' if outcome == 'bot_stuck' else '己方无词可接'} | "
@@ -1046,7 +1143,7 @@ class WebAutoPlayer:
                     if self._stopped() and outcome == "stopped":
                         stopped_early = True
 
-                    st_final = page.evaluate(_STATE_JS)
+                    st_final = fast_state if (self.fast_timers and fast_state is not None) else page.evaluate(_STATE_JS)
                     all_rounds.append(
                         RoundResult(
                             round_no=round_no,
@@ -1158,6 +1255,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
     p.add_argument("--browser", choices=("auto", "chrome", "msedge", "chromium"), default="auto", help="浏览器类型，默认 auto")
     p.add_argument("--headless", action="store_true", help="无头模式运行浏览器（默认显示浏览器窗口）")
     p.add_argument("--cdp", help="可选：连接已开启调试端口的 Chrome（例如 http://127.0.0.1:9222）")
+    p.add_argument("--fast-timers", action="store_true", help="基准测试加速：跳过网页 220ms 动画延迟并使用单次 DOM 往返（不改评分逻辑）")
     p.add_argument("--seed", type=int, default=None, help="可选随机种子（不传则每次真随机选词）")
     p.add_argument("--log-json", help="可选：将完整对局与反应时间统计保存为 JSON 文件")
     p.add_argument("--gen-vocab", help="辅助功能：生成一个示例词库文件并退出")
@@ -1215,6 +1313,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         browser=args.browser,
         headless=args.headless,
         cdp_url=args.cdp,
+        fast_timers=args.fast_timers,
     )
     report = player.run()
     print(

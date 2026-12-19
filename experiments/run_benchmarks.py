@@ -31,9 +31,9 @@ PROGRAMS = {
 }
 
 VOCAB_SETS = [
-    ("vocab_600_s42", EXP_DIR / "vocab_600_s42.txt", 15),
-    ("vocab_600_s101", EXP_DIR / "vocab_600_s101.txt", 10),
-    ("vocab_1000_s42", EXP_DIR / "vocab_1000_s42.txt", 10),
+    ("vocab_600_s42", EXP_DIR / "vocab_600_s42.txt", 50),
+    ("vocab_600_s101", EXP_DIR / "vocab_600_s101.txt", 50),
+    ("vocab_1000_s42", EXP_DIR / "vocab_1000_s42.txt", 50),
 ]
 
 
@@ -49,7 +49,7 @@ class Job:
     log_txt: Path
 
 
-def run_job(job: Job, seed: int, max_steps: int, round_delay: float) -> dict:
+def run_job(job: Job, seed: int, max_steps: int, round_delay: float, fast_timers: bool) -> dict:
     url = job.html_path.resolve().as_uri()
     assert url.startswith("file://"), f"禁止连接非本地 URL: {url}"
     cmd = [
@@ -69,6 +69,8 @@ def run_job(job: Job, seed: int, max_steps: int, round_delay: float) -> dict:
         "--seed", str(seed),
         "--log-json", str(job.out_json),
     ]
+    if fast_timers:
+        cmd.append("--fast-timers")
     t0 = time.perf_counter()
     print(f"[启动] {job.vocab_tag}__{job.program} -> {url} ({job.rounds} 局, account={job.account})", flush=True)
     proc = subprocess.run(cmd, capture_output=True, text=True, check=False, cwd=str(ROOT))
@@ -117,6 +119,7 @@ def main() -> int:
     ap.add_argument("--max-steps", type=int, default=200, help="单局最大玩家手数（默认 200）")
     ap.add_argument("--round-delay", type=float, default=0.05, help="局间延迟（默认 0.05）")
     ap.add_argument("--only", nargs="*", help="仅运行指定 <vocab_tag>__<program> 任务")
+    ap.add_argument("--fast-timers", action="store_true", help="传递 --fast-timers 给 auto_player.py")
     args = ap.parse_args()
 
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
@@ -161,7 +164,7 @@ def main() -> int:
     t_all = time.perf_counter()
     summaries = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=args.workers) as pool:
-        futs = [pool.submit(run_job, j, args.seed, args.max_steps, args.round_delay) for j in jobs]
+        futs = [pool.submit(run_job, j, args.seed, args.max_steps, args.round_delay, args.fast_timers) for j in jobs]
         for fut in concurrent.futures.as_completed(futs):
             summaries.append(fut.result())
 
