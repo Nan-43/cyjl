@@ -86,7 +86,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   check('成家立业读 yè 结尾', (DB.ends[DB.word2id['成家立业']] >> 3) === syls.indexOf('ye'));
   check('枝附叶著第二个音是 yè', (DB.starts[DB.word2id['枝附叶著']] >> 3) === syls.indexOf('zhi'));
   const noHead = syls.filter((s, i) => !(DB.byStart[i] || []).length);
-  check('无出口音节只剩源数据固有的 5 个', noHead.join(',') === 'cou,fou,ha,niang,nou', noHead.join(','));
+  check('无出口音节只剩源数据固有的 6 个（修复感戴二天 gǎ→gǎn 后暴露 ga）', noHead.join(',') === 'cou,fou,ga,ha,niang,nou', noHead.join(','));
 
   // j/q/x/y 后面不会出现 ü：源数据把 jù/xú/yú 误写成 jǜ/xǘ/yǘ，解析时已纠正
   check('没有 jv/xv/yv 假音节', !['jv', 'xv', 'yv'].some(s => syls.indexOf(s) >= 0));
@@ -168,6 +168,32 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   console.log('\n[7] 死代码（P3-f）');
   check('DB 里没有 byEnd', DB.byEnd === undefined);
   check('源码里没有 byEnd', appJs.indexOf('byEnd') < 0);
+
+  // ---------- [8] 全库拼音体检与重点词修复 ----------
+  console.log('\n[8] 全库拼音体检与重点词修复');
+  const expectHT = [
+    ['物美价廉', 'wu', 4, 'lian', 2],
+    ['各有所长', 'ge', 4, 'chang', 2],
+    ['官运亨通', 'guan', 1, 'tong', 1],
+    ['以德报德', 'yi', 3, 'de', 2],
+    ['味同嚼蜡', 'wei', 4, 'la', 4],
+    ['贩夫走卒', 'fan', 4, 'zu', 2],
+    ['不越雷池', 'bu', 4, 'chi', 2],
+    ['内圣外王', 'nei', 4, 'wang', 2],
+    ['苍白无力', 'cang', 1, 'li', 4],
+    ['虚晃一枪', 'xu', 1, 'qiang', 1],
+  ];
+  expectHT.forEach(([w, hs, ht, ts, tt]) => {
+    const id = DB.word2id[w];
+    const gotH = syls[DB.starts[id] >> 3], gotHT = DB.starts[id] & 7;
+    const gotT = syls[DB.ends[id] >> 3], gotTT = DB.ends[id] & 7;
+    check(`${w} 首尾拼音正确 (${hs}${ht} → ${ts}${tt})`,
+      gotH === hs && gotHT === ht && gotT === ts && gotTT === tt,
+      `${gotH}${gotHT} → ${gotT}${gotTT}`);
+  });
+  ['puo', 'jion', 'xhao', 'bui', 'yie', 'jv', 'xv', 'yv'].forEach(bad => {
+    check('音节表不含非法拼写 ' + bad, syls.indexOf(bad) < 0);
+  });
 
   console.log(fail === 0 ? '\n全部通过' : `\n${fail} 项失败`);
   process.exit(fail ? 1 : 0);
