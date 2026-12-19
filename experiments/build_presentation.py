@@ -276,7 +276,7 @@ def build_slide_2(prs: Presentation, notes_map: dict, meta: dict) -> None:
         ),
         (
             "2.", "北大语料标尺",
-            "以北大 CCL 语料库抽样频次为标尺，结合新闻与字幕词频划定常用度。",
+            "以北大 CCL 语料库 855 条抽样为标尺，结合新闻与字幕词频回归推算全库常用度。",
             f"{meta['ccl_sampled']:,}", "北大 CCL 抽样标尺（条）",
         ),
         (
@@ -290,7 +290,7 @@ def build_slide_2(prs: Presentation, notes_map: dict, meta: dict) -> None:
         w = T.span_w(4)
         T.card(s, x, 1.65, w, 4.25, num=num, title=title, body=body)
         T.kpi(s, x, 3.98, w, 1.42, val, label)
-    T.takeaway(s, "只看单字常见度不靠谱，“阿鼻地狱”四字简单仍属 0 级生僻")
+    T.takeaway(s, "用少量抽样频次回归推算全库常用度，比看单字更可靠（课件第 11 讲《机器学习》）")
     if 2 in notes_map:
         T.set_notes(s, notes_map[2][1])
 
@@ -326,7 +326,7 @@ def build_slide_3(prs: Presentation, notes_map: dict, audit: dict) -> None:
         f"表 1  全库 30,870 条成语体检修复示例（共修 {audit['total_fixed']} 条，常用成语 {audit['common_fixed']} 条；{typo_skip} 条疑似错字单独记录）",
         size=11, color=C["text2"],
     )
-    T.takeaway(s, "修准尾音，接龙才不会在“物美价廉”这类常见词上卡壳")
+    T.takeaway(s, "入库前先做知识检测纠错，接龙才不会在常见词上卡壳（课件第 10 讲《知识工程》）")
     if 3 in notes_map:
         T.set_notes(s, notes_map[3][1])
 
@@ -356,7 +356,7 @@ def build_slide_4(prs: Presentation, notes_map: dict, trans: dict, meta: dict, c
         s, chart_path, T.col_x(6), 1.55, T.span_w(7), 4.55,
         caption="图 1  30,870 条成语 0–9 级常用度分布（来源：北大 CCL 与公开词频）",
     )
-    T.takeaway(s, "先把 74.7% 的生僻词隔离在外，后续才能稳定出常用成语")
+    T.takeaway(s, "把词库建成首尾读音图并压成编号，兼顾清晰与查得快（课件第 7 讲《知识表示》）")
     if 4 in notes_map:
         T.set_notes(s, notes_map[4][1])
 
@@ -386,7 +386,7 @@ def build_slide_5(prs: Presentation, notes_map: dict) -> None:
         w = T.span_w(4)
         T.card(s, x, 1.65, w, 4.25, num=num, title=title, body=body)
         T.kpi(s, x, 3.98, w, 1.42, val, label)
-    T.takeaway(s, "见过不等于真会，只把玩家亲手答对过的词当作可靠依据")
+    T.takeaway(s, "电脑看不见玩家词库，属部分可观测环境，靠答对记录推断（课件第 1 讲《绪论》）")
     if 5 in notes_map:
         T.set_notes(s, notes_map[5][1])
 
@@ -410,7 +410,7 @@ def build_slide_6(prs: Presentation, notes_map: dict, chart_path: Path) -> None:
         s, chart_path, T.col_x(6), 1.55, T.span_w(7), 4.55,
         caption="图 2  8 项加分权重分布（“下个音常用出口”含 65% 个人未用词与 35% 通用词）",
     )
-    T.takeaway(s, "给每个候选词算总分，把球优先传到玩家本轮还能接的读音")
+    T.takeaway(s, "把各项指标按权重相加打分，借鉴实时评估函数思想（课件第 4 讲《博弈问题求解》）")
     if 6 in notes_map:
         T.set_notes(s, notes_map[6][1])
 
@@ -443,7 +443,7 @@ def build_slide_7(prs: Presentation, notes_map: dict, chart_path: Path) -> None:
         s, chart_path, T.col_x(6), 1.55, T.span_w(7), 4.55,
         caption="图 3  新手到老手权重平滑变化曲线（全程无突变、无中后期加压）",
     )
-    T.takeaway(s, "玩家真会的成语越多，程序越自然地转向个人词库")
+    T.takeaway(s, "短期记忆避开刚用过的词，无合适新词时温和回退（课件第 3 讲《优化问题求解》）")
     if 7 in notes_map:
         T.set_notes(s, notes_map[7][1])
 
@@ -470,7 +470,7 @@ def build_slide_8(prs: Presentation, notes_map: dict, summary: dict, chart_path:
     ]
     for i, (val, label) in enumerate(kpis):
         T.kpi(s, rx, 1.62 + i * 1.48, rw, 1.32, val, label)
-    T.takeaway(s, f"相比普通程序 A 多接 {ab['total_gain']:.1f} 轮，{learn_share:.1f}% 来自记住玩家与零加压")
+    T.takeaway(s, f"相比普通程序 A 多接 {ab['total_gain']:.1f} 轮，{learn_share:.1f}% 来自交互反馈调整（课件第 13 讲《强化学习》）")
     if 8 in notes_map:
         T.set_notes(s, notes_map[8][1])
 
@@ -529,7 +529,7 @@ def build_slide_9(prs: Presentation, notes_map: dict, summary: dict, idioms_lv: 
         body=f"{' → '.join(o_words)}\n全为常用成语，尾音依次为 {o_tails}。",
         body_size=14,
     )
-    T.takeaway(s, f"普通程序 B 有 {pooled['prob_greedy']['bot_yi_end_pct']:.1f}% 砸向 yi，本程序既接得长又常用多样")
+    T.takeaway(s, "普通程序 B 死盯单一出口，本程序用多维启发引导出词（课件第 2 讲《搜索问题求解》）")
     if 9 in notes_map:
         T.set_notes(s, notes_map[9][1])
 
@@ -559,7 +559,7 @@ def build_slide_10(prs: Presentation, notes_map: dict, meta: dict, trans: dict, 
 
     T.text(
         s, T.MARGIN_X, 5.56, T.CONTENT_W, 0.32,
-        "说明：测试中模拟玩家词库固定不变；真人边玩边积累新成语，接龙轮次还会继续上升。",
+        "说明：测试中模拟玩家词库固定；系统融合课件 8 讲基础思想，实现轻量可解释的合作接龙，真人游玩时轮次还会继续上升。",
         size=12, color=C["text2"], align=PP_ALIGN.CENTER,
     )
     T.text(
