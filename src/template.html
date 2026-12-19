@@ -452,11 +452,14 @@ function commonness(id) {
   return 0.28 * charScore(id);          // 生僻词：只做粗排，不越过常用库
 }
 
-/* 这个音开头还有多少条常用成语（0..1，动态随局内已用词扣减）。 */
-function commonOut(sylId) {
+/* 下个音常用出口（0..1，动态随局内已用词扣减）：
+   将「玩家真会且本轮还没用过的词」占比提高到 65%，词典通用常用词占 35%。 */
+function commonOut(sylId, reqTone) {
   var c = (G && G.commonRem ? G.commonRem[sylId] : DB.commonAt[sylId]) || 0;
-  if (c <= 0) return 0;
-  return Math.log(1 + c) / Math.log(1 + DB.commonMax);
+  var generic = c > 0 ? Math.log(1 + c) / Math.log(1 + DB.commonMax) : 0;
+  var knUnused = pfKnownUnusedCount(sylId, reqTone || 0);
+  var personal = knUnused > 0 ? Math.min(1, Math.log(1 + 2 * knUnused) / Math.log(1 + 10)) : 0;
+  return 0.35 * generic + 0.65 * personal;
 }
 
 function natural(id, head) {
@@ -495,7 +498,7 @@ function easyOut(sylId) {
    机器挑尾音时优先留在「他自己用过、而且还没用光」的音上，
    这样链子不是靠机器硬撑，而是靠他真会的东西撑下去。 */
 var PF_KEY = 'cyjl.pf.';
-var KN_CAP = 24;                     // 每个音节最多记 24 个词，避免高频音节挤掉已掌握词
+var KN_CAP = 64;                     // 每个音节最多记 64 个词，避免高频音节（如 yi/bu）过早挤掉已掌握词
 var SN_CAP = 8;                      // 「见过但还没亲手打出」的词，每个音节最多 8 个
 
 function newProfile() {
@@ -755,8 +758,18 @@ function playerFit(tail) {
   return 2 * rate - 1 + 0.35 * Math.min(1, ok / 2);
 }
 
-/* 他以前用过、且本局还没用掉（且满足声调要求）的词里，在这个音上有几条储备 */
-function pfKnows(tail, reqTone) {
+/* 程序记录的「真会」成语总数（跨音节累计） */
+function pfKnownTotal() {
+  var total = 0;
+  for (var k in PF.kn) {
+    var arr = PF.kn[k];
+    if (arr) total += arr.length;
+  }
+  return total;
+}
+
+/* 他以前亲手打出、且本局还没用掉（且满足声调要求）的词里，在这个音上有几条储备 */
+function pfKnownUnusedCount(tail, reqTone) {
   var arr = PF.kn['s' + tail];
   if (!arr) return 0;
   var cnt = 0;
@@ -766,21 +779,23 @@ function pfKnows(tail, reqTone) {
     if (reqTone && (DB.starts[id] & 7) !== reqTone) continue;
     cnt++;
   }
+  return cnt;
+}
+
+/* 他以前用过、且本局还没用掉（且满足声调要求）的词里，在这个音上的储备分（0..1） */
+function pfKnows(tail, reqTone) {
+  var cnt = pfKnownUnusedCount(tail, reqTone);
   if (cnt === 0) return 0;
   if (cnt === 1) return 0.65;
   if (cnt === 2) return 0.85;
   return 1;
 }
 
-/* 水平：-1 新手（链子短）… 0 未知 … +1 老手（链子长）
-   注意标定尺度：一局真打起来是几十到上百轮，早期版本按 (avg-14)/16 归一，
-   平均 30 轮以上就顶到 +1，等于「人人都是老手」——自适应退化成常数，
-   而且老手反而拿到最少的帮助，学得越多越难，成长曲线被自己抹平。
-   现在按实际尺度标定：100 轮为中性，300 轮才算满级老手。 */
+/* 玩家熟练度平滑系数 m ∈ [0, 1)，完全取决于程序记录的「真会」词汇数量，全程连续光滑、无突变：
+   k = 0 (纯新手) → 0；k = 300 → 0.50；k = 600 → 0.67；k = 1200 → 0.80；随词汇量平滑趋近 1。 */
 function skillBias() {
-  if (!PF.games) return 0;
-  var avg = PF.sum / PF.games;
-  return Math.max(-1, Math.min(1, (avg - 100) / 200));
+  var k = pfKnownTotal();
+  return k / (k + 300);
 }
 
 function pfFinish(rounds) {
@@ -791,32 +806,22 @@ function pfFinish(rounds) {
   saveProfile(true);                 // 一局结束，强制落盘
 }
 
-/* 学习模式：目标是让链子接得下去——而且要是「这个人」接得下去。
-   出词顺序上，常用成语库优先：先保证「他自己认识的词」够用，再谈难度爬升。
-   难度分两段：前 25 轮只帮忙（把链子留在常用词、常用出口上），
-   之后逐渐对通用静态项施压（往他不熟的地方走），但保留个人已学词汇（knows）与
-   间隔回访（seen）的正反馈，避免「学得越多后期越被压掉」。 */
+/* 学习模式：全程零加压、无顺手度权重，全力帮助玩家尽可能长地接下去。
+   权重随玩家「真会词汇数」经 m = k / (k + 300) ∈ [0, 1) 平滑过渡，无任何分档突变。 */
 function scoreStudy(id, head, prevTone) {
   var tail = DB.ends[id] >> 3, r = G.rem[tail];
-  var sb = skillBias();                        // -1 新手 … +1 老手
-  var ramp = 1 / (1 + G.rounds / 40);          // 帮助权重：第 0 轮 1.0，第 40 轮 0.5
-  var onset = 25 + 20 * (sb + 1);
-  var press = Math.min(0.5, Math.max(0, (G.rounds - onset) / 50));
+  var m = skillBias();                         // 0 (新手) → 1 (老手)，按真会词数平滑变化
   var endTone = toneOf(DB.ends[id]);
   var reqTone = (G.allowTone || endTone === 5) ? 0 : endTone;
   var easy = easyOut(tail), knows = pfKnows(tail, reqTone), seen = pfSeen(tail, reqTone);
-  var fit = playerFit(tail);
-  var cw = commonness(id), ctail = commonOut(tail);
-  var relax = 1 / (1 + 0.7 * press);            // 施压时放宽「只挑常用词」的偏好
-  var v = 1.0 * Math.log(1 + r) / LOG_MAX
-        + (1.6 - 0.45 * sb) * ramp * easy     // 新手更看重「出口里有常见词」
-        + 2.2 * ramp * ctail * relax          // 出口本身有多少常用成语可接
-        + (1.1 - 0.25 * sb) * Math.max(ramp, 0.45) * fit
-        + (1.1 + 0.6 * ramp) * knows          // 不被 press 反转：个人储备始终提供正反馈
-        + 0.75 * Math.max(0.2, 1 + fit) * seen // 见过但未亲手打出的出口：受历史成功率调节，防连错死循环
-        - press * (1.4 * easy + 0.6 * ctail)  // 后期只对通用静态难度施压，不压掉个人已学词汇
-        + (2.6 - 0.9 * sb) * cw * relax       // 出词本身要多常用（这一项权重最大）
-        + 0.4 * (natural(id, head) + 1);
+  var cw = commonness(id), ctail = commonOut(tail, reqTone);
+  var v = 1.0 * Math.log(1 + r) / LOG_MAX      // 全库总出口宽度
+        + (1.6 - 0.45 * m) * easy              // 下个音好接度（1.60 → 1.15 平滑）
+        + (2.8 + 0.4 * m) * ctail              // 下个音常用出口（含 65% 玩家本轮未用已会词 + 35% 通用常用词，2.80 → 3.20 平滑）
+        + (1.4 + 0.4 * m) * knows              // 玩家真会储备直接奖励（1.40 → 1.80 平滑）
+        + 0.75 * seen                          // 间隔复习「眼熟词」（隔 ≥12 手或隔局）
+        + (2.6 - 0.9 * m) * cw                 // 候选词本身常用度（2.60 → 1.70 平滑）
+        + 0.4 * (natural(id, head) + 1);       // 首尾读音衔接自然度
   if ((DB.starts[id] & 7) === prevTone) v += 0.15;
   if (tail === head) v -= 1.2;
   if (G.recent.indexOf(tail) >= 0) v -= 0.5;
@@ -915,7 +920,7 @@ function choose(head, prevTone) {
     var safeFresh = [];
     for (var i2 = 0; i2 < pool.length; i2++) {
       var cid = pool[i2];
-      if (seen.indexOf(cid) < 0 && isCommon(cid) && (G.commonRem[DB.ends[cid] >> 3] || 0) >= 5) {
+      if (seen.indexOf(cid) < 0 && isCommon(cid) && ((G.commonRem[DB.ends[cid] >> 3] || 0) >= 5 || pfKnownUnusedCount(DB.ends[cid] >> 3, 0) > 0)) {
         safeFresh.push(cid);
       }
     }
@@ -950,7 +955,7 @@ function makeOptions(head, prevTone) {
              // 有没有常用成语可接：没有的话玩家认识字也接不上
              dead: (G.commonRem[t] || 0) > 0 ? 0 : 1,
              q: 1.4 * Math.log(1 + G.rem[t])
-                + 1.0 * easyOut(t) + 0.9 * playerFit(t) + 1.3 * pfKnows(t)
+                + 1.0 * easyOut(t) + 1.3 * pfKnows(t)
                 + 0.9 * pfSeen(t) + 2.4 * commonOut(t)
                 - 1.6 * Math.log(1 + (G.sylUsed[t] || 0)),
              self: t === head ? 1 : 0,

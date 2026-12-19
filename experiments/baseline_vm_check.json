@@ -3,77 +3,18 @@
     "db_n": 30870,
     "syls": 391,
     "check": {
-      "score_before_pf": 0.9965,
-      "score_after_pf": 3.2,
+      "score_before_pf": 0.8527,
+      "score_after_known": 2.597,
+      "score_after_bad10": 0.8527,
+      "common_out_before": 0.0412,
+      "common_out_after_known": 0.339,
+      "common_out_after_used": 0.0412,
       "skill_bias_cold": 0,
-      "onset_cold": 45,
-      "skill_bias_after_300": 1,
-      "onset_after_300": 65,
+      "skill_bias_after_pf_finish_only": 0,
+      "skill_bias_at_300_known": 0.5,
+      "player_fit_removed": true,
+      "zero_pressure": true,
       "pf_active": true
-    },
-    "suan_la_case_study": {
-      "cold_r0_bad6": {
-        "games": 0,
-        "sum": 0,
-        "g_rounds": 0,
-        "bad_la": 6,
-        "sn_la_removed": true,
-        "skill_bias": 0,
-        "candidates": {
-          "酸甜苦辣": {
-            "level": 8,
-            "tail": "la",
-            "score": 4.0518
-          },
-          "酸文假醋": {
-            "level": 0,
-            "tail": "cu",
-            "score": 3.0762
-          },
-          "酸咸苦辣": {
-            "level": 0,
-            "tail": "la",
-            "score": 1.8755
-          },
-          "算无遗策": {
-            "level": 0,
-            "tail": "ce",
-            "score": 1.9415
-          }
-        },
-        "gap_suantian_minus_suanwen": 0.9756
-      },
-      "s101_r20_g9_sum366_bad6": {
-        "games": 9,
-        "sum": 366,
-        "g_rounds": 20,
-        "bad_la": 6,
-        "sn_la_removed": true,
-        "skill_bias": -0.2967,
-        "candidates": {
-          "酸甜苦辣": {
-            "level": 8,
-            "tail": "la",
-            "score": 3.9947
-          },
-          "酸文假醋": {
-            "level": 0,
-            "tail": "cu",
-            "score": 2.462
-          },
-          "酸咸苦辣": {
-            "level": 0,
-            "tail": "la",
-            "score": 1.5949
-          },
-          "算无遗策": {
-            "level": 0,
-            "tail": "ce",
-            "score": 1.668
-          }
-        },
-        "gap_suantian_minus_suanwen": 1.5327
-      }
     }
   },
   "prob_weighted": {
@@ -81,12 +22,12 @@
     "syls": 391,
     "check": {
       "test_syl": "ang",
-      "pool_size": 19,
+      "pool_size": 18,
       "n_samples": 10000,
-      "expected_top3_prob": 0.4995,
-      "empirical_top3_prob": 0.495,
+      "expected_top3_prob": 0.5278,
+      "empirical_top3_prob": 0.5284,
       "zero_sum_fallback_samples": 500,
-      "zero_sum_fallback_distinct": 19
+      "zero_sum_fallback_distinct": 18
     },
     "pf_frozen": true
   },
@@ -131,8 +72,8 @@
     "db_n": 30870,
     "syls": 391,
     "check": {
-      "score_common": 5.1457,
-      "score_rare": 0.9965,
+      "score_common": 4.4955,
+      "score_rare": 0.8527,
       "score_delta_after_pf_calls": 0,
       "pf_frozen": true,
       "rp_kept": true
@@ -141,27 +82,32 @@
       "pf_finish_calls": 2,
       "pf_finish_arg": 300,
       "skill_bias_after_pf_finish_300": 0,
-      "fixed_onset": 45,
+      "zero_pressure": true,
       "max_abs_delta": 0,
       "checkpoints": {
         "r0": {
-          "score_common": 5.1457,
-          "score_rare": 0.9965,
+          "score_common": 4.4955,
+          "score_rare": 0.8527,
           "max_delta": 0
         },
         "r25": {
-          "score_common": 4.211,
-          "score_rare": 0.7039,
+          "score_common": 4.4955,
+          "score_rare": 0.8527,
           "max_delta": 0
         },
         "r45": {
-          "score_common": 3.8591,
-          "score_rare": 0.5938,
+          "score_common": 4.4955,
+          "score_rare": 0.8527,
           "max_delta": 0
         },
         "r65": {
-          "score_common": 2.4951,
-          "score_rare": 0.2285,
+          "score_common": 4.4955,
+          "score_rare": 0.8527,
+          "max_delta": 0
+        },
+        "r400": {
+          "score_common": 4.4955,
+          "score_rare": 0.8527,
           "max_delta": 0
         }
       }

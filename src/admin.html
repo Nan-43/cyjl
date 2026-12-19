@@ -493,12 +493,13 @@ function decodeAccount(j) {
   var pSum = p ? (+p.sum || 0) : 0;
   var pBest = p ? (p.best | 0) : 0;
   var avgNum = pGames > 0 ? (pSum / pGames) : 0;
-  var sb = pGames > 0 ? Math.max(-1, Math.min(1, (avgNum - 100) / 200)) : 0;
-  var skillLabel = !pGames ? '暂无画像数据'
-    : sb < -0.35 ? '新手'
-    : sb < -0.1 ? '入门'
-    : sb < 0.15 ? '进阶'
-    : sb < 0.5 ? '熟手' : '老手';
+  var knTotal = known.length;
+  var sb = knTotal / (knTotal + 300);
+  var skillLabel = !p ? '暂无画像数据'
+    : knTotal < 30 ? '新手'
+    : knTotal < 120 ? '入门'
+    : knTotal < 300 ? '进阶'
+    : knTotal < 600 ? '熟手' : '老手';
 
   return {
     name: j.name || '',

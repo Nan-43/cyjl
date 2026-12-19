@@ -115,10 +115,9 @@ function freshReply(startWord) {
   check('切回甲，画像还在',
     ctx.PF.games === 1 && (ctx.PF.kn['s' + ksyl] || []).indexOf(kid) >= 0);
 
-  // ---------- 4. 个性化真的改变了机器的打分 ----------
-  console.log('\n[4] 玩家怕什么，机器就避开什么');
+  // ---------- 4. 四项新规则验证：无顺手度、按真会词数平滑、常用出口优先个人未用词 ----------
+  console.log('\n[4] 无顺手度权重 + 平滑熟练度 + 常用出口优先玩家本轮未用已会词');
   const T = DB.starts[kid] >> 3;
-  // 找一条尾音是 T 的候选：机器接它 = 把 T 交给玩家
   let lead = -1;
   for (let i = 0; i < DB.n && lead < 0; i++) {
     if ((DB.ends[i] >> 3) === T && (DB.starts[i] >> 3) !== T) lead = i;
@@ -130,38 +129,58 @@ function freshReply(startWord) {
     ctx.resetGame();
     ctx.G.last = lead;
     const before = ctx.scoreStudy(lead, head, 0);
-    for (let i = 0; i < 8; i++) ctx.noteAnswer(T, -1);   // 他 8 次没接上 T
-    const after = ctx.scoreStudy(lead, head, 0);
-    check('他接不上的音，机器会降权', after < before,
-      `${before.toFixed(3)} → ${after.toFixed(3)}`);
-    // 反向：他接得上就升权
+    for (let i = 0; i < 10; i++) ctx.noteAnswer(T, -1);
+    const afterBad = ctx.scoreStudy(lead, head, 0);
     ctx.PF = ctx.newProfile();
-    for (let i = 0; i < 8; i++) ctx.noteAnswer(T, 1);
-    const up = ctx.scoreStudy(lead, head, 0);
-    check('他接得上的音，机器会升权', up > before, `${before.toFixed(3)} → ${up.toFixed(3)}`);
+    for (let i = 0; i < 10; i++) ctx.noteAnswer(T, 1);
+    const afterGood = ctx.scoreStudy(lead, head, 0);
+    check('顺手度权重已删除：连错/连对 10 次打分均零变化',
+      afterBad === before && afterGood === before,
+      `base=${before.toFixed(4)} bad=${afterBad.toFixed(4)} good=${afterGood.toFixed(4)}`);
   }
 
-  // 他会的词就在这条出口上 → 该出口加分
+  // 熟练度完全取决于真会词数，且全程连续光滑无突变
   ctx.PF = ctx.newProfile();
-  const cand = ctx.cands(T, 0).find(id => (DB.ends[id] >> 3) !== T);
+  ctx.pfFinish(300);
+  check('无真会词时打完 300 轮熟练度仍为 0', ctx.skillBias() === 0, String(ctx.skillBias()));
+  let prevM = 0, maxStep = 0, monotonic = true, added = 0;
+  for (let i = 0; i < DB.n && added < 300; i++) {
+    const h = DB.starts[i] >> 3;
+    const prevLen = (ctx.PF.kn['s' + h] || []).length;
+    ctx.noteKnown(i);
+    if ((ctx.PF.kn['s' + h] || []).length > prevLen) {
+      added++;
+      const curM = ctx.skillBias();
+      if (!(curM > prevM)) monotonic = false;
+      if (curM - prevM > maxStep) maxStep = curM - prevM;
+      prevM = curM;
+    }
+  }
+  check('真会 0→300 词期间熟练度严格单调平滑上升',
+    added === 300 && monotonic && maxStep < 0.004 && Math.abs(ctx.skillBias() - 0.5) < 1e-9,
+    `added=${added} m=${ctx.skillBias().toFixed(4)} maxStep=${maxStep.toFixed(5)}`);
+
+  // commonOut 提高「玩家真会且本轮未回答」占比，用掉后立即回落
+  ctx.PF = ctx.newProfile();
+  const cand = ctx.cands(T, 0).find(id => (DB.ends[id] >> 3) !== T && (DB.byStart[DB.ends[id] >> 3] || []).length > 0);
   if (cand) {
     const tail = DB.ends[cand] >> 3;
+    const tailWordId = (DB.byStart[tail] || [])[0];
     ctx.resetGame();
-    const before = ctx.scoreStudy(cand, T, 0);
-    ctx.noteKnown((DB.byStart[tail] || [])[0]);
-    const after = ctx.scoreStudy(cand, T, 0);
-    check('他会的出口加分', after > before, `${before.toFixed(3)} → ${after.toFixed(3)}`);
+    const co0 = ctx.commonOut(tail, 0);
+    const sc0 = ctx.scoreStudy(cand, T, 0);
+    ctx.noteKnown(tailWordId);
+    const co1 = ctx.commonOut(tail, 0);
+    const sc1 = ctx.scoreStudy(cand, T, 0);
+    ctx.G.used[tailWordId] = 1;
+    const co2 = ctx.commonOut(tail, 0);
+    check('常用出口显著偏向玩家真会且本轮未用词',
+      (co1 - co0) > 0.25 && (sc1 - sc0) > 1.5,
+      `commonOut ${co0.toFixed(3)}→${co1.toFixed(3)} score ${sc0.toFixed(3)}→${sc1.toFixed(3)}`);
+    check('该已会词本轮用掉后 commonOut 立即回落',
+      Math.abs(co2 - co0) < 1e-9,
+      `${co1.toFixed(3)}→${co2.toFixed(3)} (base=${co0.toFixed(3)})`);
   }
-
-  // 行为层面：同一个局面，怕与不怕，机器选的尾音不同
-  ctx.PF = ctx.newProfile();
-  const pickClean = ctx.choose(T, 0);
-  for (let i = 0; i < 10; i++) ctx.noteAnswer(DB.ends[pickClean] >> 3, -1);
-  ctx.RP = Object.create(null);
-  const pickFear = ctx.choose(T, 0);
-  check('同一个开局，怕之后换了个回答',
-    pickFear !== pickClean || (DB.ends[pickFear] >> 3) !== (DB.ends[pickClean] >> 3),
-    `${DB.words[pickClean]} → ${DB.words[pickFear]}`);
 
   // ---------- 5. 画像在真实对局里累积 ----------
   console.log('\n[5] 画像从对局里学');
@@ -192,11 +211,19 @@ function freshReply(startWord) {
   ctx.loadProfile('学徒');
   check('重新载入后与内存一致', JSON.stringify(ctx.PF) === before);
 
-  // ---------- 6. 难度随轮数爬升，但有上限 ----------
-  // 原来只比 easyOut：那个值从 0.991 掉到 0.984，断言等于没测（差别在噪声里）。
-  // 真正随压力变化的是「选的词把玩家送去的那个音有多常用」——commonOut。
-  // 另外必须锁住上限：早期版本 press 不封顶，后期会把玩家会的词全压掉，一局永远长不了。
-  console.log('\n[6] 难度爬升（不会永远接得下去，但也不会压死）');
+  // ---------- 6. 已删除加压策略：全程全力帮助玩家接下去 ----------
+  console.log('\n[6] 零加压策略验证（轮数再高也不施压、不衰减）');
+  ctx.PF = ctx.newProfile();
+  ctx.resetGame();
+  const sTest = DB.byStart[T][0];
+  const rScores = [0, 100, 400, 5000].map(rd => {
+    ctx.G.rounds = rd;
+    return ctx.scoreStudy(sTest, T, 0);
+  });
+  check('0/100/400/5000 轮 scoreStudy 打分完全一致（无加压无衰减）',
+    rScores.every(v => v === rScores[0]),
+    rScores.map(v => v.toFixed(4)).join(' / '));
+
   function probeAt(rounds) {
     let easy = 0, ctail = 0, n = 0;
     for (let s = 0; s < DB.syls.length; s += 7) {
@@ -209,20 +236,18 @@ function freshReply(startWord) {
       const id = ctx.choose(s, 0);
       if (id < 0) continue;
       easy += ctx.easyOut(DB.ends[id] >> 3);
-      ctail += ctx.commonOut(DB.ends[id] >> 3);
+      ctail += ctx.commonOut(DB.ends[id] >> 3, 0);
       n++;
     }
     return { easy: easy / n, ctail: ctail / n, n };
   }
   const p0 = probeAt(0), p400 = probeAt(400), p5000 = probeAt(5000);
-  check('第 400 轮把玩家送去的音比开局生僻',
-    p400.ctail < p0.ctail - 0.04,
-    `出口常用度 ${p0.ctail.toFixed(3)} → ${p400.ctail.toFixed(3)}`);
-  check('压力封顶后不再继续恶化（不会压死玩家）',
-    p5000.ctail > 0.4 && Math.abs(p5000.ctail - p400.ctail) < 0.1,
-    `第 400 轮 ${p400.ctail.toFixed(3)} → 第 5000 轮 ${p5000.ctail.toFixed(3)}`);
-  check('开局仍然优先走常用的出口', p0.ctail > 0.6,
-    `开局出口常用度 ${p0.ctail.toFixed(3)}`);
+  check('第 400 与第 5000 轮出口常用度不下降（全程保持全力帮助）',
+    p0.ctail > 0.20 && Math.abs(p400.ctail - p0.ctail) < 0.05 && Math.abs(p5000.ctail - p0.ctail) < 0.05,
+    `0轮=${p0.ctail.toFixed(3)} 400轮=${p400.ctail.toFixed(3)} 5000轮=${p5000.ctail.toFixed(3)}`);
+  check('开局与后期出口好接度 easyOut 同样保持高位',
+    p0.easy > 0.8 && p400.easy > 0.8,
+    `0轮=${p0.easy.toFixed(3)} 400轮=${p400.easy.toFixed(3)}`);
 
   // ---------- 7. 真实玩家模型：认识一部分常用成语 + 零星冷门成语 ----------
   // 旧模型是「每个音只认识最眼熟的 K 条」——等于假设玩家对每个音都平均认识几条。

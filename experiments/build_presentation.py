@@ -333,11 +333,10 @@ def make_positive_weights_chart(out_path: Path) -> None:
         ("读音衔接自然度", 0.40, "#6E95CE", "顺口"),
         ("复习「眼熟词」", 0.75, HEX_GREEN, "隔12步考回"),
         ("全词典总出口宽", 1.00, "#4F79BA", "总出路"),
-        ("玩家历史顺手度", 1.10, HEX_GREEN, "懂难易"),
-        ("玩家「真会」储备", 1.40, HEX_GREEN, "优先有存货"),
-        ("下个音好接度", 1.60, HEX_BLUE, "前4熟词均"),
-        ("下个音常用出口", 2.20, HEX_BLUE, "留宽路"),
-        ("词本身常用度", 2.60, HEX_NAVY, "最高权重"),
+        ("下个音好接度", 1.60, HEX_BLUE, "1.60→1.15"),
+        ("玩家「真会」储备", 1.80, HEX_GREEN, "1.40→1.80"),
+        ("词本身常用度", 2.60, HEX_NAVY, "2.60→1.70"),
+        ("下个音常用出口", 3.20, HEX_AMBER, "2.80→3.20"),
     ]
     labels = [x[0] for x in items]
     weights = [x[1] for x in items]
@@ -346,12 +345,12 @@ def make_positive_weights_chart(out_path: Path) -> None:
 
     fig, ax = plt.subplots(figsize=(5.7, 4.55))
     y = np.arange(len(items))
-    ax.barh(y, weights, color=colors, height=0.64, zorder=3)
+    ax.barh(y, weights, color=colors, height=0.62, zorder=3)
     ax.set_yticks(y)
     ax.set_yticklabels(labels, fontsize=10.5, color=HEX_TEXT, fontweight="bold")
-    ax.set_xlim(0, 3.65)
-    ax.set_xlabel("基础最大权重（分值）", fontsize=10.5, color=HEX_TEXT, fontweight="bold")
-    ax.set_title("9 项正向加分项话语权对比", fontsize=12.8, color=HEX_NAVY, fontweight="bold", pad=10)
+    ax.set_xlim(0, 4.45)
+    ax.set_xlabel("权重最大取值（分值，随真会词数平滑变化）", fontsize=10.0, color=HEX_TEXT, fontweight="bold")
+    ax.set_title("8 项正向加分项话语权对比（无顺手度）", fontsize=12.2, color=HEX_NAVY, fontweight="bold", pad=10)
     ax.grid(axis="x", color="#EAE4D7", linewidth=0.8, zorder=0)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
@@ -359,51 +358,54 @@ def make_positive_weights_chart(out_path: Path) -> None:
     ax.spines["bottom"].set_color(HEX_BORDER)
 
     for i, (w, nt) in enumerate(zip(weights, notes)):
-        disp = "+1.1~1.7" if "真会" in labels[i] else f"+{w:.2f}"
-        ax.text(w + 0.06, i, f"{disp}（{nt}）", va="center", ha="left", fontsize=8.8, color=HEX_TEXT, fontweight="bold" if w >= 1.6 else "normal")
+        ax.text(w + 0.06, i, f"+{w:.2f}（{nt}）" if "→" not in nt else f"{nt}", va="center", ha="left", fontsize=9.0, color=HEX_TEXT, fontweight="bold" if w >= 1.6 else "normal")
 
-    # Legend dots
     from matplotlib.patches import Patch
     legend_handles = [
+        Patch(facecolor=HEX_AMBER, label="常用出口(含65%个人词)"),
         Patch(facecolor=HEX_NAVY, label="词自身常用度"),
-        Patch(facecolor=HEX_BLUE, label="下个音好不好接"),
-        Patch(facecolor=HEX_GREEN, label="跟你个人相关"),
-        Patch(facecolor="#6E95CE", label="衔接与声调细调"),
+        Patch(facecolor=HEX_GREEN, label="真会储备/眼熟复习"),
+        Patch(facecolor=HEX_BLUE, label="好接度/总宽/细调"),
     ]
-    ax.legend(handles=legend_handles, loc="lower right", fontsize=8.4, frameon=True, facecolor=HEX_CARD, edgecolor=HEX_BORDER)
+    ax.legend(handles=legend_handles, loc="lower right", fontsize=8.0, frameon=True, facecolor=HEX_CARD, edgecolor=HEX_BORDER)
     fig.tight_layout(pad=0.8)
     fig.savefig(out_path, dpi=300)
     plt.close(fig)
 
 
 def make_pacing_curve_chart(out_path: Path) -> None:
-    rounds = np.arange(0, 121)
-    ramp = 1.0 / (1.0 + rounds / 40.0)
-    press_new = np.minimum(0.5, np.maximum(0.0, (rounds - 25.0) / 50.0))   # sb = -1
-    press_mid = np.minimum(0.5, np.maximum(0.0, (rounds - 45.0) / 50.0))   # sb = 0
-    press_pro = np.minimum(0.5, np.maximum(0.0, (rounds - 65.0) / 50.0))   # sb = +1
+    """Plot smooth weight transitions strictly driven by recorded known vocab count k."""
+    k = np.linspace(0, 1200, 241)
+    m = k / (k + 300.0)
+    w_ctail = 2.8 + 0.4 * m
+    w_cw = 2.6 - 0.9 * m
+    w_knows = 1.4 + 0.4 * m
+    w_easy = 1.6 - 0.45 * m
 
     fig, ax = plt.subplots(figsize=(6.0, 4.15))
-    ax.axvspan(0, 25, color=HEX_SOFT_GREEN, alpha=0.85, zorder=0)
-    ax.plot(rounds, ramp, color=HEX_BLUE, linewidth=2.8, label="帮助力度 ramp（越往后越轻）", zorder=3)
-    ax.plot(rounds, press_new, color=HEX_AMBER, linewidth=2.2, linestyle="-", label="新手加压 press（第 25 轮开始）", zorder=3)
-    ax.plot(rounds, press_mid, color=HEX_AMBER, linewidth=2.0, linestyle="--", label="中等加压（第 45 轮开始）", zorder=3)
-    ax.plot(rounds, press_pro, color=HEX_RED, linewidth=1.8, linestyle=":", label="老手加压（第 65 轮开始）", zorder=3)
-    ax.axhline(0.5, color=HEX_RED, linestyle="-.", linewidth=1.0, alpha=0.55)
-    ax.text(118, 0.525, "封顶 0.5（绝不刁难）", ha="right", fontsize=8.8, color=HEX_RED, fontweight="bold")
-    ax.text(12.5, 0.12, "前 25 轮\n全力帮忙", ha="center", va="center", fontsize=9.2, color=HEX_GREEN, fontweight="bold")
+    ax.plot(k, w_ctail, color=HEX_AMBER, linewidth=2.6, label="下个音常用出口（2.80 → 3.20）", zorder=3)
+    ax.plot(k, w_cw, color=HEX_NAVY, linewidth=2.6, label="词本身常用度（2.60 → 1.70）", zorder=3)
+    ax.plot(k, w_knows, color=HEX_GREEN, linewidth=2.4, label="玩家真会储备（1.40 → 1.80）", zorder=3)
+    ax.plot(k, w_easy, color=HEX_BLUE, linewidth=2.2, linestyle="--", label="下个音好接度（1.60 → 1.15）", zorder=3)
 
-    ax.set_xlim(0, 120)
-    ax.set_ylim(0, 1.08)
-    ax.set_xlabel("当前一局进行到的轮次（条数）", fontsize=10.5, color=HEX_TEXT, fontweight="bold")
-    ax.set_ylabel("系数大小（0 ~ 1）", fontsize=10.5, color=HEX_TEXT, fontweight="bold")
-    ax.set_title("「前松后紧」难度节奏曲线", fontsize=12.8, color=HEX_NAVY, fontweight="bold", pad=10)
+    ax.axvline(300, color=HEX_MUTED, linestyle=":", linewidth=1.2, zorder=2)
+    ax.text(315, 1.04, "真会 300 词\nm = 0.50（半程）", fontsize=8.4, color=HEX_MUTED, fontweight="bold")
+    ax.text(1180, 3.16, "3.12", ha="right", fontsize=8.4, color=HEX_AMBER, fontweight="bold")
+    ax.text(1180, 1.94, "1.88", ha="right", fontsize=8.4, color=HEX_NAVY, fontweight="bold")
+    ax.text(1180, 1.64, "1.72", ha="right", fontsize=8.4, color=HEX_GREEN, fontweight="bold")
+    ax.text(1180, 1.30, "1.24", ha="right", fontsize=8.4, color=HEX_BLUE, fontweight="bold")
+
+    ax.set_xlim(0, 1200)
+    ax.set_ylim(0.95, 3.45)
+    ax.set_xlabel("程序记录的玩家「真会」成语数量（k）", fontsize=10.2, color=HEX_TEXT, fontweight="bold")
+    ax.set_ylabel("各项权重数值", fontsize=10.2, color=HEX_TEXT, fontweight="bold")
+    ax.set_title("新手 → 老手：按真会词数平滑过渡（无突变）", fontsize=12.0, color=HEX_NAVY, fontweight="bold", pad=10)
     ax.grid(color="#EAE4D7", linewidth=0.75, zorder=1)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
     ax.spines["left"].set_color(HEX_BORDER)
     ax.spines["bottom"].set_color(HEX_BORDER)
-    ax.legend(loc="upper right", fontsize=8.3, frameon=True, facecolor=HEX_CARD, edgecolor=HEX_BORDER)
+    ax.legend(loc="center right", bbox_to_anchor=(0.99, 0.72), fontsize=8.0, frameon=True, facecolor=HEX_CARD, edgecolor=HEX_BORDER)
 
     fig.tight_layout(pad=0.8)
     fig.savefig(out_path, dpi=300)
@@ -415,17 +417,23 @@ def make_chain_length_chart(summary: dict, out_path: Path) -> None:
     d1000 = summary["datasets"]["vocab_1000_s42"]["programs"]
 
     order = ["prob_weighted", "static_freq", "prob_greedy", "ours"]
-    labels = ["普通程序 A\n(按出路随机)", "只分级\n不学习", "普通程序 B\n(死挑最多出路)", "我们的程序\n(分级+边玩边记)"]
+    labels = ["普通程序 A\n(按出路随机)", "只分级\n不学习", "普通程序 B\n(死挑最多出路)", "我们的程序\n(新版无加压)"]
     colors = [HEX_AMBER, HEX_GREEN, HEX_RED, HEX_BLUE]
 
     v_pool = [pooled[k]["total_chain_rows"]["mean"] for k in order]
     v_1000 = [d1000[k]["total_chain_rows"]["mean"] for k in order]
     max_1000 = d1000["ours"]["total_chain_rows"]["max"]
+    r_pool_a = v_pool[3] / v_pool[0]
+    r_pool_b = v_pool[3] / v_pool[2]
+    r_1000_a = v_1000[3] / v_1000[0]
+
+    ymax1 = max(v_pool) * 1.30
+    ymax2 = max(v_1000) * 1.32
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.6, 3.85))
     for ax, vals, title, ymax, note_ours in [
-        (ax1, v_pool, "全场景合并平均（每程序 35 局，单位：条）", 132, "是普通 A 的 2.26 倍"),
-        (ax2, v_1000, "1,000 词进阶场景平均（最高 380 条）", 268, f"是普通 A 的 3.02 倍\n最高 {max_1000} 条"),
+        (ax1, v_pool, "全场景合并平均（每程序 35 局，单位：条）", ymax1, f"普通 A 的 {r_pool_a:.2f} 倍\n普通 B 的 {r_pool_b:.2f} 倍"),
+        (ax2, v_1000, f"1,000 词进阶场景平均（最高 {max_1000} 条）", ymax2, f"普通 A 的 {r_1000_a:.2f} 倍\n最高 {max_1000} 条"),
     ]:
         x = np.arange(len(order))
         ax.bar(x, vals, color=colors, width=0.58, zorder=3)
@@ -439,11 +447,11 @@ def make_chain_length_chart(summary: dict, out_path: Path) -> None:
         ax.spines["left"].set_color(HEX_BORDER)
         ax.spines["bottom"].set_color(HEX_BORDER)
         for i, v in enumerate(vals):
-            ax.text(i, v + ymax * 0.025, f"{v:.1f} 条", ha="center", va="bottom", fontsize=10.2, fontweight="bold", color=colors[i])
-        ax.text(3, vals[3] + ymax * 0.105, note_ours, ha="center", va="bottom", fontsize=8.8, fontweight="bold", color=HEX_BLUE,
+            ax.text(i, v + ymax * 0.022, f"{v:.1f} 条", ha="center", va="bottom", fontsize=10.2, fontweight="bold", color=colors[i])
+        ax.text(3, vals[3] + ymax * 0.11, note_ours, ha="center", va="bottom", fontsize=8.6, fontweight="bold", color=HEX_BLUE,
                 bbox=dict(boxstyle="round,pad=0.22", facecolor=HEX_SOFT_BLUE, edgecolor=HEX_BLUE, lw=0.7))
 
-    fig.subplots_adjust(left=0.05, right=0.98, top=0.88, bottom=0.17, wspace=0.22)
+    fig.subplots_adjust(left=0.055, right=0.98, top=0.88, bottom=0.17, wspace=0.22)
     fig.savefig(out_path, dpi=300)
     plt.close(fig)
 
@@ -461,8 +469,8 @@ def make_quality_chart(summary: dict, out_path: Path) -> None:
     fig, axes = plt.subplots(3, 1, figsize=(5.85, 4.45))
     specs = [
         (axes[0], common_pct, "常用成语占比（越高越亲民）", "%", 118, ".1f"),
-        (axes[1], yi_pct, "往读音 yi 砸的比例（过高=死板复读）", "%", 102, ".1f"),
-        (axes[2], uniq_syls, "每局覆盖不同尾音数（越多越丰富）", " 个", 24, ".1f"),
+        (axes[1], yi_pct, "往读音 yi 砸的比例（过高=死板复读）", "%", 104, ".1f"),
+        (axes[2], uniq_syls, "每局覆盖不同尾音数（越多越丰富）", " 个", 39, ".1f"),
     ]
     for ax, vals, title, unit, xmax, fmt in specs:
         y = np.arange(len(order))
@@ -512,7 +520,7 @@ def build_slide_1(prs: Presentation, notes_map: dict, total_idioms: int, common_
     kpis = [
         (f"{total_idioms:,} 条", "GitHub 开源成语库", C_SOFT_BLUE, C_NAVY),
         ("0 – 9 级", f"北大语料标尺 · 常用 {common_cnt:,} 条", C_SOFT_GREEN, C_GREEN),
-        ("13 项权重", "9 加分 + 3 扣分 + 节奏调节", C_SOFT_AMBER, C_AMBER),
+        ("11 项权重", "8 加分 + 3 扣分 · 全程无加压", C_SOFT_AMBER, C_AMBER),
         (f"{ratio_pool:.2f} 倍", f"实测平均轮次 · 最高 {max_1000} 条", C_WHITE, C_BLUE),
     ]
     for i, (big, desc, bg, col) in enumerate(kpis):
@@ -730,55 +738,51 @@ def build_slide_5(prs: Presentation, notes_map: dict):
     add_header(
         s, "三、算法前奏：认识你",
         "电脑看不见你脑子里背了多少词，怎么「记住你」？",
-        "像一位细心的陪练老师，手里悄悄记着三个小本子",
+        "已删去「顺手度」打分 —— 现在只靠最实在的两个小本子，越玩越懂你",
         5,
     )
 
     cards = [
         (
-            "小本子 ①", "真会小本子", "只记「你亲手打出的成语」",
+            "小本子 ①", "真会小本子", "只记「你亲手打出的成语」 · 每音上限扩至 64 条",
             C_BLUE, C_SOFT_BLUE,
-            "• 只要是你自己敲出来并接上的词，\n  电脑就记住：“哦！这个开头音你有存货！”\n"
-            "• 每个读音最多记 24 条代表词。\n"
-            "• 特点：本局还没用光，下一局还能继续\n  优先把球传回这些音上。",
-            "例：你打过「心想事成」→\n以后多给你留「xin」开头",
+            "• 只有你自己敲出并接上的词才记入，代表真有存货。\n"
+            "• 每音上限 24 → 64 条，yi / bu 大路口不挤掉旧词。\n"
+            "• 两大关键作用：\n"
+            "  ① 直接决定「新手 → 老手」平滑权重进度；\n"
+            "  ② 在「下个音常用出口」占 65% 高权重！",
+            "例：你亲手打过「心想事成」且本轮没再用过 →\n电脑会大力优先把球留到「xin」开头",
         ),
         (
-            "小本子 ②", "眼熟小本子", "记「你见过但没亲手打出的词」",
+            "小本子 ②", "眼熟小本子", "记「你见过但还没亲手打出的词」 · 每音最多 8 条",
             C_AMBER, C_SOFT_AMBER,
-            "• 电脑刚出过的词、你点提示看过的词、\n  收局复盘公布的词，先记成“眼熟”。\n"
+            "• 电脑出过、点提示看过、复盘公布的词先记为眼熟。\n"
             "• 核心原则：见过 ≠ 真会！\n"
-            "• 隔一阵子（≥12 步或隔局）温柔考回来；\n  等你自己打出来，才升级进「真会本」。",
-            "例：复盘看过「一举两得」→\n隔一阵子悄悄考你「yi」",
-        ),
-        (
-            "小本子 ③", "顺手度记录", "记每个音「好接还是容易卡」",
-            C_GREEN, C_SOFT_GREEN,
-            "• 某个音你接上了 → 顺手分加一点；\n  用提示接上的算小分，卡壳放弃扣分。\n"
-            "• 自带温和缓冲（平滑处理）：不会因为\n  偶尔手滑一次就把某个音判死刑。\n"
-            "• 之后只要亲手答对，历史失误快速清减！",
-            "例：你连卡两次「qu」→\n暂时少出；答对后立刻解禁",
+            "• 隔了一段时间（本局 ≥12 步或隔局）才温柔考回。\n"
+            "• 哪天你自己敲出来了，\n  才正式升级进「真会小本子」！",
+            "例：复盘看过「一举两得」→\n隔 12 步以上悄悄考你「yi」",
         ),
     ]
 
     for i, (tag, title, sub, col, bg, body, ex) in enumerate(cards):
-        xx = 0.62 + i * 4.13
-        add_rect(s, xx, 1.85, 3.83, 4.10, fill_color=C_CARD, border_color=col, border_pt=1.2, rounded=True, radius=0.06)
-        add_rect(s, xx, 1.85, 3.83, 0.12, fill_color=col, border_color=None)
-        add_pill(s, xx + 0.22, 2.12, 1.15, 0.30, tag, bg, col, size=10)
-        add_text(s, xx + 0.22, 2.50, 3.40, 0.42, title, size=19, bold=True, color=C_NAVY)
-        add_text(s, xx + 0.22, 2.94, 3.40, 0.30, sub, size=11.5, bold=True, color=col)
-        add_rect(s, xx + 0.22, 3.29, 3.38, 0.014, fill_color=C_BORDER, border_color=None)
-        add_text(s, xx + 0.22, 3.44, 3.40, 1.66, body, size=11.5, color=C_TEXT, line_spacing=1.32)
-        add_rect(s, xx + 0.22, 5.14, 3.38, 0.65, fill_color=bg, border_color=None, rounded=True, radius=0.08)
-        add_text(s, xx + 0.32, 5.20, 3.18, 0.54, ex, size=10.5, bold=True, color=col, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE, line_spacing=1.22)
+        xx = 0.62 + i * 6.24
+        cw = 5.85
+        add_rect(s, xx, 1.85, cw, 4.10, fill_color=C_CARD, border_color=col, border_pt=1.2, rounded=True, radius=0.06)
+        add_rect(s, xx, 1.85, cw, 0.12, fill_color=col, border_color=None)
+        add_pill(s, xx + 0.28, 2.10, 1.25, 0.30, tag, bg, col, size=10.5)
+        add_text(s, xx + 0.28, 2.48, cw - 0.56, 0.42, title, size=20.5, bold=True, color=C_NAVY)
+        add_text(s, xx + 0.28, 2.93, cw - 0.56, 0.28, sub, size=11.6, bold=True, color=col)
+        add_rect(s, xx + 0.28, 3.27, cw - 0.56, 0.014, fill_color=C_BORDER, border_color=None)
+        add_text(s, xx + 0.28, 3.40, cw - 0.56, 1.62, body, size=11.4, color=C_TEXT, line_spacing=1.34)
+        add_rect(s, xx + 0.28, 5.14, cw - 0.56, 0.64, fill_color=bg, border_color=None, rounded=True, radius=0.08)
+        add_text(s, xx + 0.40, 5.19, cw - 0.80, 0.54, ex, size=10.8, bold=True, color=col, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE, line_spacing=1.22)
 
-    # Bottom banner: feedback loop
+    # Bottom banner
     add_rect(s, 0.62, 6.18, 12.09, 0.64, fill_color=C_NAVY, border_color=None, rounded=True, radius=0.10)
     add_text(
         s, 0.85, 6.26, 11.63, 0.48,
-        "一句话总结：每次对局都在更新这三个小本子 → 电脑越来越懂你 → 下一局把球传得越来越顺手，玩着玩着新词也记住了！",
-        size=12.6, bold=True, color=C_WHITE, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
+        "重大简化：删去旧版「顺手度记录」评分，不再猜你哪个音容易卡 —— 只要你亲手打出来过，电脑就实打实优先把球传过去！",
+        size=12.4, bold=True, color=C_WHITE, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
     )
 
     if 5 in notes_map:
@@ -789,42 +793,51 @@ def build_slide_6(prs: Presentation, notes_map: dict, chart_path: Path):
     s = prs.slides.add_slide(prs.slide_layouts[6])
     add_header(
         s, "三、算法权重全解（上）",
-        "每次回答成语怎么打分？9 项「加分规则」全公开",
-        "电脑给每个合法成语算一个总分，挑最高分出 —— 下面按权重从大到小排出来",
+        "每次回答成语怎么打分？8 项「加分规则」全公开",
+        "已移除顺手度与加压 —— 常用出口重点偏向「你真会且本轮还没回答过的词」",
         6,
     )
 
     # Left: horizontal bar chart
     add_rect(s, 0.62, 1.72, 5.82, 5.08, fill_color=C_CARD, border_color=C_BORDER, rounded=True, radius=0.05)
     s.shapes.add_picture(str(chart_path), Inches(0.70), Inches(1.86), width=Inches(5.65))
-    add_text(s, 0.82, 6.38, 5.42, 0.30, "注：前几项权重会随「新手/老手」与「局内轮次」动态微调。", size=9.8, color=C_MUTED, align=PP_ALIGN.CENTER)
+    add_text(s, 0.82, 6.38, 5.42, 0.30, "注：前 4 项随「真会词汇数」平滑过渡，全程无突变。", size=9.8, color=C_MUTED, align=PP_ALIGN.CENTER)
 
-    # Right: clean plain-language table of all 9 positive terms
-    add_rect(s, 6.64, 1.72, 6.07, 5.08, fill_color=C_CARD, border_color=C_BORDER, rounded=True, radius=0.05)
-    hy = 1.88
-    add_rect(s, 6.80, hy, 5.75, 0.36, fill_color=C_NAVY, border_color=None)
-    add_text(s, 6.86, hy + 0.06, 1.60, 0.24, "加分项目", size=10.5, bold=True, color=C_WHITE)
-    add_text(s, 8.46, hy + 0.06, 1.44, 0.24, "权重", size=10.5, bold=True, color=C_WHITE, align=PP_ALIGN.CENTER)
-    add_text(s, 9.96, hy + 0.06, 2.55, 0.24, "大白话含义", size=10.5, bold=True, color=C_WHITE)
+    # Right: clean plain-language table of all 8 positive terms + 65/35 visual bar
+    add_rect(s, 6.64, 1.72, 6.07, 4.10, fill_color=C_CARD, border_color=C_BORDER, rounded=True, radius=0.05)
+    hy = 1.86
+    add_rect(s, 6.80, hy, 5.75, 0.34, fill_color=C_NAVY, border_color=None)
+    add_text(s, 6.86, hy + 0.05, 1.65, 0.24, "加分项目", size=10.5, bold=True, color=C_WHITE)
+    add_text(s, 8.50, hy + 0.05, 1.48, 0.24, "权重（平滑）", size=10.5, bold=True, color=C_WHITE, align=PP_ALIGN.CENTER)
+    add_text(s, 10.04, hy + 0.05, 2.48, 0.24, "大白话含义", size=10.5, bold=True, color=C_WHITE)
 
     rows = [
-        ("① 词本身常用度", "+2.6（老手1.7）", "权重最大，挡住生僻词", C_NAVY),
-        ("② 下个音常用出口", "+2.2 × 节奏", "留给你的常用词越多越好", C_BLUE),
-        ("③ 下个音好接度", "+1.6（老手1.15）", "前4熟词均，防假宽路", C_BLUE),
-        ("④ 玩家真会储备", "+1.1 ~ +1.7", "优先你亲手打过的音！", C_GREEN),
-        ("⑤ 玩家历史顺手度", "+1.1（老手0.85）", "顺手加分，老卡壳躲开", C_GREEN),
-        ("⑥ 全库总出口宽度", "+1.0（固定）", "保证全词典出路够宽", C_BLUE),
-        ("⑦ 复习「眼熟词」", "+0.75 × 调节", "隔≥12步或隔局考回", C_GREEN),
-        ("⑧ 读音衔接自然度", "+0.4（固定）", "偏爱常见顺口的衔接", C_MUTED),
-        ("⑨ 声调刚好一致", "+0.15（固定）", "同调时的额外小鼓励", C_MUTED),
+        ("① 下个音常用出口", "+2.80 → +3.20", "65%个人未用 + 35%通用", C_AMBER),
+        ("② 词本身常用度", "+2.60 → +1.70", "新手期先牢牢挡住生僻词", C_NAVY),
+        ("③ 玩家真会储备", "+1.40 → +1.80", "你亲手打过且没用光就加", C_GREEN),
+        ("④ 下个音好接度", "+1.60 → +1.15", "前 4 熟词均，防假宽路", C_BLUE),
+        ("⑤ 全库总出口宽度", "+1.00（固定）", "保证整座词典出路够宽", C_BLUE),
+        ("⑥ 复习「眼熟词」", "+0.75（固定）", "隔 ≥12 步或隔局考回", C_GREEN),
+        ("⑦ 读音衔接自然度", "+0.40（固定）", "偏爱常见顺口的衔接", C_MUTED),
+        ("⑧ 声调刚好一致", "+0.15（固定）", "同调时的额外小鼓励", C_MUTED),
     ]
     for i, (name, wt, desc, col) in enumerate(rows):
-        ry = hy + 0.39 + i * 0.495
-        bg = C_CARD if i % 2 == 0 else RGBColor(0xF8, 0xF6, 0xF2)
-        add_rect(s, 6.80, ry, 5.75, 0.475, fill_color=bg, border_color=None)
-        add_text(s, 6.86, ry + 0.11, 1.62, 0.28, name, size=10.2, bold=True, color=col)
-        add_text(s, 8.46, ry + 0.11, 1.44, 0.28, wt, size=9.2, bold=True, color=C_NAVY, align=PP_ALIGN.CENTER)
-        add_text(s, 9.96, ry + 0.11, 2.55, 0.28, desc, size=10.0, color=C_TEXT)
+        ry = hy + 0.37 + i * 0.435
+        bg = C_SOFT_AMBER if i == 0 else (C_CARD if i % 2 == 0 else RGBColor(0xF8, 0xF6, 0xF2))
+        add_rect(s, 6.80, ry, 5.75, 0.415, fill_color=bg, border_color=None)
+        add_text(s, 6.86, ry + 0.09, 1.65, 0.24, name, size=10.2, bold=True, color=col)
+        add_text(s, 8.50, ry + 0.09, 1.48, 0.24, wt, size=9.6, bold=True, color=C_NAVY, align=PP_ALIGN.CENTER)
+        add_text(s, 10.04, ry + 0.09, 2.48, 0.24, desc, size=9.8, color=C_TEXT)
+
+    # Bottom right: highlight box explaining ① 65% personal / 35% generic split
+    add_rect(s, 6.64, 5.95, 6.07, 0.85, fill_color=C_SOFT_AMBER, border_color=C_AMBER, border_pt=1.0, rounded=True, radius=0.06)
+    add_text(s, 6.82, 6.02, 5.70, 0.24, "重点升级 · 「① 下个音常用出口」内部构成：", size=10.5, bold=True, color=C_AMBER)
+    bx, by, bw, bh = 6.82, 6.32, 5.70, 0.35
+    w65 = bw * 0.65
+    add_rect(s, bx, by, w65, bh, fill_color=C_GREEN, border_color=None)
+    add_rect(s, bx + w65, by, bw - w65, bh, fill_color=C_BLUE, border_color=None)
+    add_text(s, bx, by + 0.05, w65, 0.25, "65% 玩家真会且本轮未回答", size=10.0, bold=True, color=C_WHITE, align=PP_ALIGN.CENTER)
+    add_text(s, bx + w65, by + 0.05, bw - w65, 0.25, "35% 词典通用常用", size=9.5, bold=True, color=C_WHITE, align=PP_ALIGN.CENTER)
 
     if 6 in notes_map:
         set_notes(s, notes_map[6][1])
@@ -834,8 +847,8 @@ def build_slide_7(prs: Presentation, notes_map: dict, chart_path: Path):
     s = prs.slides.add_slide(prs.slide_layouts[6])
     add_header(
         s, "三、算法权重全解（下）",
-        "不刷屏、不死板，还有「前松后紧」的难度节奏",
-        "光靠加分容易抓着同一两个读音反复出 —— 这三招让体验像真人陪练一样舒服",
+        "全程零加压 + 平滑过渡：像贴心陪练一样帮你接长",
+        "删去加压与突变分档 —— 权重随「真会词汇数」连续变化，从头帮到尾",
         7,
     )
 
@@ -860,20 +873,20 @@ def build_slide_7(prs: Presentation, notes_map: dict, chart_path: Path):
 
     add_rect(s, 0.86, 4.94, 5.20, 0.82, fill_color=C_SOFT_AMBER, border_color=None, rounded=True, radius=0.08)
     add_text(s, 1.02, 5.02, 4.90, 0.26, "① 跨局防复读：记住最近 3 次老回答", size=11.8, bold=True, color=C_NAVY)
-    add_text(s, 1.02, 5.30, 4.90, 0.40, "有「安全常用新词」就换着出；若读音太窄怕逼出生僻词，\n宁可只轻轻扣 −0.35 也不硬换。", size=10.1, color=C_TEXT, line_spacing=1.22)
+    add_text(s, 1.02, 5.30, 4.90, 0.40, "有「安全常用新词 / 玩家未用已会词」就换着出；\n否则只轻轻扣 −0.35，绝不逼出冷门词。", size=10.1, color=C_TEXT, line_spacing=1.22)
 
     add_rect(s, 0.86, 5.88, 5.20, 0.74, fill_color=C_SOFT_BLUE, border_color=None, rounded=True, radius=0.08)
     add_text(s, 1.02, 5.96, 4.90, 0.26, "② 轻度随机微调：总分加上 ±0.225 小抖动", size=11.8, bold=True, color=C_NAVY)
     add_text(s, 1.02, 6.24, 4.90, 0.32, "让分数差不多的好词轮流登场，每次开局都有新鲜感。", size=10.1, color=C_TEXT)
 
-    # Right: Pacing curve chart
+    # Right: Smooth curve chart driven by recorded known vocab count k
     add_rect(s, 6.54, 1.75, 6.17, 5.05, fill_color=C_CARD, border_color=C_BORDER, rounded=True, radius=0.05)
     s.shapes.add_picture(str(chart_path), Inches(6.64), Inches(1.88), width=Inches(5.96))
     add_rect(s, 6.76, 5.98, 5.73, 0.65, fill_color=C_SOFT_GREEN, border_color=None, rounded=True, radius=0.08)
     add_text(
         s, 6.86, 6.06, 5.53, 0.50,
-        "关键设计：后期加压只略放松「热门大众词」的照顾，\n绝不撤走「真会词」和「眼熟词」加分 —— 学得越多越稳！",
-        size=10.6, bold=True, color=C_GREEN, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE, line_spacing=1.28,
+        "已删去加压策略：不管第 1 轮还是第 500 轮都全力帮你接下去；\n进度只看真会词数 k，公式 m = k ÷ (k + 300) 全程光滑无突变！",
+        size=10.4, bold=True, color=C_GREEN, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE, line_spacing=1.28,
     )
 
     if 7 in notes_map:
@@ -884,8 +897,8 @@ def build_slide_8(prs: Presentation, notes_map: dict, summary: dict, chart_path:
     s = prs.slides.add_slide(prs.slide_layouts[6])
     add_header(
         s, "四、与普通程序对比（上）",
-        "到底能多接多少轮？模拟玩家同场实测",
-        "用自动测试工具装上固定词库（600 词 / 1,000 词），每个程序公平对打 35 局",
+        "到底能多接多少轮？新版模拟玩家实测",
+        "真实无头 Chrome 公平对打 35 局（固定 600 / 1,000 词库，所有操作响应 < 500 ms）",
         8,
     )
 
@@ -905,15 +918,14 @@ def build_slide_8(prs: Presentation, notes_map: dict, summary: dict, chart_path:
         f"总计多接了 +{ab['total_gain']:.1f} 条：",
         size=11.6, bold=True, color=C_NAVY, valign=MSO_ANCHOR.MIDDLE, line_spacing=1.28,
     )
-    # Visual split bar
     bar_x, bar_y, bar_w, bar_h = 5.65, 6.18, 6.75, 0.44
-    w_stat = bar_w * (static_share / 100.0)
+    w_stat = max(0.55, bar_w * (static_share / 100.0))
     w_lrn = bar_w - w_stat
     add_rect(s, bar_x, bar_y, w_stat, bar_h, fill_color=C_GREEN, border_color=None)
     add_rect(s, bar_x + w_stat, bar_y, w_lrn, bar_h, fill_color=C_BLUE, border_color=None)
-    add_text(s, bar_x, bar_y + 0.08, w_stat, 0.28, f"{static_share:.0f}%", size=10.5, bold=True, color=C_WHITE, align=PP_ALIGN.CENTER)
-    add_text(s, bar_x + w_stat, bar_y + 0.08, w_lrn, 0.28, f"约 {learn_share:.1f}% 的进步来自「边玩边记住你会什么」", size=11.6, bold=True, color=C_WHITE, align=PP_ALIGN.CENTER)
-    add_text(s, bar_x - 0.15, bar_y + 0.44, 1.25, 0.22, "光加常用分级", size=9.2, color=C_GREEN, align=PP_ALIGN.CENTER, bold=True)
+    add_text(s, bar_x, bar_y + 0.08, w_stat, 0.28, f"{static_share:.1f}%", size=9.6, bold=True, color=C_WHITE, align=PP_ALIGN.CENTER)
+    add_text(s, bar_x + w_stat, bar_y + 0.08, w_lrn, 0.28, f"约 {learn_share:.1f}% 的进步来自「记住真会词 + 零加压全力帮」", size=11.4, bold=True, color=C_WHITE, align=PP_ALIGN.CENTER)
+    add_text(s, bar_x - 0.18, bar_y + 0.44, 1.15, 0.22, "光加常用分级", size=9.0, color=C_GREEN, align=PP_ALIGN.CENTER, bold=True)
 
     if 8 in notes_map:
         set_notes(s, notes_map[8][1])
@@ -921,17 +933,19 @@ def build_slide_8(prs: Presentation, notes_map: dict, summary: dict, chart_path:
 
 def build_slide_9(prs: Presentation, notes_map: dict, summary: dict, idioms_lv: dict[str, int], chart_path: Path):
     s = prs.slides.add_slide(prs.slide_layouts[6])
+    pooled = summary["pooled_across_all_datasets"]["programs"]
+    g_mean = pooled["prob_greedy"]["total_chain_rows"]["mean"]
+    g_yi = pooled["prob_greedy"]["bot_yi_end_pct"]
+    g_rare = pooled["prob_greedy"]["bot_rare_level0_pct"]
+    g_exh = pooled["prob_greedy"]["stuck_exhausted_pct"]
+    o_com = pooled["ours"]["bot_common_level_ge3_pct"]
+
     add_header(
         s, "四、与普通程序对比（下）",
         "不仅接得长，玩得也舒服：揭秘「复读陷阱」",
-        "普通程序 B 表面能接 82.6 条，其实是在用生僻词狂砸 yi 把玩家掏空！",
+        f"普通程序 B 表面能接 {g_mean:.1f} 条，其实是在用生僻词狂砸 yi 把玩家掏空！",
         9,
     )
-
-    pooled = summary["pooled_across_all_datasets"]["programs"]
-    g_yi = pooled["prob_greedy"]["bot_yi_end_pct"]
-    g_exh = pooled["prob_greedy"]["stuck_exhausted_pct"]
-    o_com = pooled["ours"]["bot_common_level_ge3_pct"]
 
     # Left: 3-panel horizontal quality chart
     add_rect(s, 0.62, 1.72, 6.10, 5.10, fill_color=C_CARD, border_color=C_BORDER, rounded=True, radius=0.05)
@@ -952,10 +966,12 @@ def build_slide_9(prs: Presentation, notes_map: dict, summary: dict, idioms_lv: 
     # Bad example card
     add_rect(s, 6.96, 1.72, 5.75, 2.38, fill_color=C_SOFT_RED, border_color=C_RED, border_pt=1.2, rounded=True, radius=0.06)
     add_pill(s, 7.20, 1.90, 3.05, 0.30, "普通程序 B · 真实对局连续 5 步", C_RED, C_WHITE, size=10)
-    add_text(s, 7.20, 2.32, 5.28, 0.30, f"结果：狂砸「yi」({g_yi:.1f}%) + 73.4% 生僻词", size=12.0, bold=True, color=C_RED)
+    add_text(s, 7.20, 2.32, 5.28, 0.30, f"结果：狂砸「yi」({g_yi:.1f}%) + {g_rare:.1f}% 生僻词", size=12.0, bold=True, color=C_RED)
     for i, w in enumerate(g_seq):
+        lv = idioms_lv.get(w, 0)
+        tag_lv = "常用" if lv >= 3 else "生僻"
         yy = 2.68 + i * 0.27
-        add_text(s, 7.26, yy, 5.2, 0.24, f"第 {i+2} 步：  {w}   （{idioms_lv.get(w, 0)} 级生僻 · 尾音 yi）", size=10.9, color=C_TEXT)
+        add_text(s, 7.26, yy, 5.2, 0.24, f"第 {i+2} 步：  {w}   （{lv} 级{tag_lv} · 尾音 yi）", size=10.9, color=C_TEXT)
 
     # Good example card
     add_rect(s, 6.96, 4.28, 5.75, 2.54, fill_color=C_SOFT_GREEN, border_color=C_GREEN, border_pt=1.2, rounded=True, radius=0.06)
@@ -980,8 +996,10 @@ def build_slide_10(prs: Presentation, notes_map: dict, audit: dict, summary: dic
 
     pooled = summary["pooled_across_all_datasets"]["programs"]
     d1000 = summary["datasets"]["vocab_1000_s42"]["programs"]
-    ratio_pool = pooled["ours"]["total_chain_rows"]["mean"] / pooled["prob_weighted"]["total_chain_rows"]["mean"]
-    ratio_1000 = d1000["ours"]["total_chain_rows"]["mean"] / d1000["prob_weighted"]["total_chain_rows"]["mean"]
+    o_mean = pooled["ours"]["total_chain_rows"]["mean"]
+    ratio_pool = o_mean / pooled["prob_weighted"]["total_chain_rows"]["mean"]
+    mean_1000 = d1000["ours"]["total_chain_rows"]["mean"]
+    ratio_1000 = mean_1000 / d1000["prob_weighted"]["total_chain_rows"]["mean"]
     max_1000 = d1000["ours"]["total_chain_rows"]["max"]
     o_com = pooled["ours"]["bot_common_level_ge3_pct"]
 
@@ -990,10 +1008,10 @@ def build_slide_10(prs: Presentation, notes_map: dict, audit: dict, summary: dic
          "GitHub 开源词库（30,870 条成语）打底，\n北京大学 CCL 语料库做标尺，\n搭配新闻与字幕词频切成 0–9 级常用度。"),
         ("02", "预处理与体检扎实", C_GREEN, C_SOFT_GREEN,
          f"统一编码连成 391 个读音路口的接龙地图，\n全库逐字排查修好 {audit['total_fixed']} 条拼音错误\n（含「物美价廉」），且保护古音多音字。"),
-        ("03", "打分权重公开透明", C_AMBER, C_SOFT_AMBER,
-         "9 项加分（常用度 2.6、宽出口 2.2、\n好接 1.6、真会 1.1~1.7 等）+ 3 项扣分\n+ 跨局防复读、轻度随机和前松后紧节奏。"),
-        ("04", "实测对比优势明显", C_NAVY, C_SOFT_BLUE,
-         f"全场景平均接龙是普通程序 A 的 {ratio_pool:.2f} 倍；\n1,000 词下达 {ratio_1000:.2f} 倍、最高 {max_1000} 条；\n且 {o_com:.1f}% 是大家熟悉的常用词！"),
+        ("03", "权重更干净更贴心", C_AMBER, C_SOFT_AMBER,
+         "删去顺手度与加压，8 项加分 + 3 项扣分；\n随「真会词数」平滑过渡无突变；常用出口\n65% 优先玩家真会且本轮未回答过的词。"),
+        ("04", "实测对比飞跃提升", C_NAVY, C_SOFT_BLUE,
+         f"全场景平均 {o_mean:.1f} 条（普通 A 的 {ratio_pool:.2f} 倍）；\n1,000 词平均 {mean_1000:.1f} 条（{ratio_1000:.2f} 倍）、最高 {max_1000} 条；\n且 {o_com:.1f}% 都是大家熟悉的常用词！"),
     ]
     for idx, (num, title, col, bg, body) in enumerate(items):
         xx = 0.62 + (idx % 2) * 6.22

@@ -103,6 +103,8 @@ def freeze_profile_functions(script: str, label: str) -> str:
         ("pfSeen", "function pfSeen(tail, reqTone) { return 0; }"),
         ("noteAnswer", "function noteAnswer(tail, w) { /* baseline: PF frozen */ }"),
         ("playerFit", "function playerFit(tail) { return 0; }"),
+        ("pfKnownTotal", "function pfKnownTotal() { return 0; }"),
+        ("pfKnownUnusedCount", "function pfKnownUnusedCount(tail, reqTone) { return 0; }"),
         ("pfKnows", "function pfKnows(tail, reqTone) { return 0; }"),
         ("skillBias", "function skillBias() { return 0; }"),
         ("pfFinish", "function pfFinish(rounds) { /* baseline: PF frozen */ }"),
@@ -403,8 +405,8 @@ for (const [name, p] of Object.entries(files)) {
     pf_frozen: true,
     rp_kept: typeof ctx.RP === 'object',
   };
-  // 验证 ramp/press/relax（固定 onset=45）在大量 PF 写入及两次 pfFinish(300) 后仍严格不变
-  const checkpoints = [0, 25, 45, 65];
+  // 验证在大量 PF 写入及不同轮次（0/25/45/65/400）下 scoreStudy 严格不变（无加压无衰减）
+  const checkpoints = [0, 25, 45, 65, 400];
   const beforeSched = {};
   for (const rd of checkpoints) {
     ctx.G = ctx.newGame();
@@ -443,13 +445,13 @@ for (const [name, p] of Object.entries(files)) {
     pf_finish_calls: 2,
     pf_finish_arg: 300,
     skill_bias_after_pf_finish_300: ctx.skillBias(),
-    fixed_onset: 45,
+    zero_pressure: true,
     max_abs_delta: maxAbsDelta,
     checkpoints: schedRows,
   };
 }
 
-// 4. 检查 ours (dist/index.html) 确实拥有动态 PF 学习行为及 suan/la 案例复现
+// 4. 检查 ours (dist/index.html) 确实满足四项新规则
 {
   const { ctx } = loadHtml(files.ours);
   const DB = ctx.DB;
@@ -459,67 +461,63 @@ for (const [name, p] of Object.entries(files)) {
   const rareTail = DB.ends[idRare] >> 3;
   const rareCand = (DB.byStart[rareTail] || [])[0];
   ctx.G = ctx.newGame();
+  ctx.PF = ctx.newProfile();
   const s0 = ctx.scoreStudy(idRare, yiIdx, 0);
+  const co0 = ctx.commonOut(rareTail, 0);
   const sbBefore = ctx.skillBias();
+
+  // noteAnswer (顺手度) 必须零影响
+  ctx.noteAnswer(rareTail, -10.0);
+  const sAfterBad = ctx.scoreStudy(idRare, yiIdx, 0);
+  if (sAfterBad !== s0) throw new Error(`ours still uses playerFit: s0=${s0}, afterBad=${sAfterBad}`);
+
+  // noteKnown (玩家真会且本轮未用) 必须显著拉升 commonOut 与总分，用掉后立即回落
   ctx.noteKnown(rareCand);
-  ctx.noteAnswer(rareTail, 2.0);
-  ctx.pfFinish(30);
+  const co1 = ctx.commonOut(rareTail, 0);
   const s1 = ctx.scoreStudy(idRare, yiIdx, 0);
-  if (!(s1 > s0 + 0.5)) throw new Error(`ours did not respond to PF: s0=${s0}, s1=${s1}`);
+  if (!(co1 > co0 + 0.25 && s1 > s0 + 1.5)) {
+    throw new Error(`ours did not boost known unused word: co ${co0}->${co1}, s ${s0}->${s1}`);
+  }
+  ctx.G.used[rareCand] = 1;
+  const coUsed = ctx.commonOut(rareTail, 0);
+  if (Math.abs(coUsed - co0) > 1e-9) {
+    throw new Error(`ours commonOut did not drop after used: ${coUsed} vs ${co0}`);
+  }
+  ctx.G.used[rareCand] = 0;
+
+  // pfFinish(300) 无真会词不改变 skillBias
   ctx.PF = ctx.newProfile();
   ctx.pfFinish(300);
-  const sbAfter300 = ctx.skillBias();
-  if (sbBefore !== 0 || sbAfter300 !== 1) {
-    throw new Error(`ours skillBias check failed: before=${sbBefore}, after300=${sbAfter300}`);
+  const sbAfterFinishOnly = ctx.skillBias();
+  if (sbBefore !== 0 || sbAfterFinishOnly !== 0) {
+    throw new Error(`ours skillBias changed on pfFinish alone: before=${sbBefore}, after=${sbAfterFinishOnly}`);
+  }
+  // 写入 300 条真会词后平滑升至 0.5
+  let added = 0;
+  for (let i = 0; i < DB.n && added < 300; i++) {
+    const h = DB.starts[i] >> 3;
+    const prev = (ctx.PF.kn['s' + h] || []).length;
+    ctx.noteKnown(i);
+    if ((ctx.PF.kn['s' + h] || []).length > prev) added++;
+  }
+  const sb300 = ctx.skillBias();
+  if (Math.abs(sb300 - 0.5) > 1e-9) {
+    throw new Error(`ours skillBias at 300 known expected 0.5, got ${sb300}`);
   }
   report.ours.check = {
     score_before_pf: +s0.toFixed(4),
-    score_after_pf: +s1.toFixed(4),
+    score_after_known: +s1.toFixed(4),
+    score_after_bad10: +sAfterBad.toFixed(4),
+    common_out_before: +co0.toFixed(4),
+    common_out_after_known: +co1.toFixed(4),
+    common_out_after_used: +coUsed.toFixed(4),
     skill_bias_cold: sbBefore,
-    onset_cold: 25 + 20 * (sbBefore + 1),
-    skill_bias_after_300: sbAfter300,
-    onset_after_300: 25 + 20 * (sbAfter300 + 1),
+    skill_bias_after_pf_finish_only: sbAfterFinishOnly,
+    skill_bias_at_300_known: +sb300.toFixed(4),
+    player_fit_removed: true,
+    zero_pressure: true,
     pf_active: true,
   };
-
-  // suan -> la 边界案例复现（PF.bad['la']=6 且移除 PF.sn['la']）
-  const suanIdx = DB.syls.indexOf('suan');
-  const laIdx = DB.syls.indexOf('la');
-  const suanCase = {};
-  for (const cfg of [
-    { key: 'cold_r0_bad6', games: 0, sum: 0, rounds: 0, bad: 6 },
-    { key: 's101_r20_g9_sum366_bad6', games: 9, sum: 366, rounds: 20, bad: 6 },
-  ]) {
-    ctx.G = ctx.newGame();
-    ctx.G.allowTone = true;
-    ctx.G.rounds = cfg.rounds;
-    ctx.PF = ctx.newProfile();
-    ctx.PF.games = cfg.games;
-    ctx.PF.sum = cfg.sum;
-    ctx.PF.bad['s' + laIdx] = cfg.bad;
-    delete ctx.PF.sn['s' + laIdx];
-    const cs = ctx.cands(suanIdx, 0);
-    const scores = {};
-    for (const cid of cs) {
-      scores[DB.words[cid]] = {
-        level: DB.level[cid],
-        tail: DB.syls[DB.ends[cid] >> 3],
-        score: +ctx.scoreStudy(cid, suanIdx, 0).toFixed(4),
-      };
-    }
-    const gap = +(scores['酸甜苦辣'].score - scores['酸文假醋'].score).toFixed(4);
-    suanCase[cfg.key] = {
-      games: cfg.games,
-      sum: cfg.sum,
-      g_rounds: cfg.rounds,
-      bad_la: cfg.bad,
-      sn_la_removed: true,
-      skill_bias: +ctx.skillBias().toFixed(4),
-      candidates: scores,
-      gap_suantian_minus_suanwen: gap,
-    };
-  }
-  report.ours.suan_la_case_study = suanCase;
 }
 
 console.log(JSON.stringify(report, null, 2));
