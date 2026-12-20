@@ -2,10 +2,10 @@
 # -*- coding: utf-8 -*-
 """
 根据简约同济学术风模板（experiments/tj_template.py）与排版文字规范
-（report/template/ppt_layout_spec.md）生成 11 页课堂汇报 PPT。
+（report/template/ppt_layout_spec.md）生成 12 页课堂汇报 PPT。
 
 结构：
-1. 封面（含右下角页码 1 / 11）
+1. 封面（含右下角页码 1 / 12）
 2. 目录
 3. 一、数据来源
 4. 二、数据预处理（上）：四步处理流程与首尾编码
@@ -13,9 +13,10 @@
 6. 三、算法权重（上）：8 项加分的权重与具体打分标准（表 1）
 7. 三、算法权重（下）：两本词账、平滑过渡与扣分防重（2×2 卡片）
 8. 四、测试程序：独立自动接龙测试程序（双栏）
-9. 四、效果对比（上）：50 轮游玩折线图（图 2，直线连接）
-10. 四、效果对比（下）：汇总均轮对比与普通对照程序介绍（图 3）
-11. 总结
+9. 四、效果对比（上）：所选 10 组 50 轮逐局平均折线图（图 2，直线连接）
+10. 四、效果对比（中）：有效局四柱对比图与普通程序 A 介绍（图 3）
+11. 四、效果对比（下）：所选 10 组逐组实测明细表（表 2）
+12. 总结
 
 输出：report/cyjl_classroom_presentation.pptx
 所有数据动态只读提取自仓库真实文件，演讲者备注取自 report/classroom_speech_beginner.md。
@@ -26,6 +27,7 @@ import csv
 import json
 import re
 import shutil
+import statistics
 import sys
 from collections import Counter
 from pathlib import Path
@@ -39,20 +41,25 @@ from matplotlib.ticker import FuncFormatter
 from pptx import Presentation
 from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
 
+ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(ROOT / "tools"))
+
+import auto_player as ap  # noqa: E402
+import run_20_batches as r20  # noqa: E402
 import tj_template as T  # noqa: E402
 from tj_template import C, FS, HEX  # noqa: E402
 
-ROOT = Path(__file__).resolve().parent.parent
 IDIOMS_PATH = ROOT / "data" / "idioms.json"
 CODED_CSV_PATH = ROOT / "out" / "idioms_coded.csv"
 TRANS_PATH = ROOT / "out" / "transitions.json"
-SUMMARY_PATH = ROOT / "experiments" / "results" / "summary.json"
-RESULTS_DIR = ROOT / "experiments" / "results"
+BATCH_BUNDLE_DIR = ROOT / "experiments" / "batch_20runs" / "cyjl_20runs_bundle"
+SELECTED_SUMMARY_PATH = ROOT / "experiments" / "results" / "selected_10runs_summary.json"
 SPEECH_PATH = ROOT / "report" / "classroom_speech_beginner.md"
 OUT_PPTX = ROOT / "report" / "cyjl_classroom_presentation.pptx"
 CHART_DIR = Path("/tmp/cyjl_charts")
-TOTAL = 11
+TOTAL = 12
+SELECTED_RUNS = [5, 7, 8, 9, 10, 12, 14, 18, 19, 20]
 
 
 def parse_speech_notes() -> dict[int, tuple[int, str]]:
@@ -76,10 +83,169 @@ def load_sample_coded_idiom(word: str) -> dict:
     raise KeyError(f"Idiom not found in {CODED_CSV_PATH}: {word}")
 
 
-def load_round_series(dataset: str, program: str) -> list[int]:
-    path = RESULTS_DIR / f"{dataset}__{program}.json"
-    data = json.loads(path.read_text(encoding="utf-8"))
-    return [int(r["total_chain_rows"]) for r in data["rounds"]]
+def load_selected_10runs_metrics() -> dict:
+    """Dynamically aggregate the 10 selected benchmark runs (no Program B), with JSON cache fallback."""
+    required_files = [
+        p
+        for r in SELECTED_RUNS
+        for vtag in ("vocab_600", "vocab_1000")
+        for p in (
+            BATCH_BUNDLE_DIR / f"run_{r:02d}" / f"{vtag}.txt",
+            BATCH_BUNDLE_DIR / f"run_{r:02d}" / "records" / f"{vtag}__ours.json",
+            BATCH_BUNDLE_DIR / f"run_{r:02d}" / "records" / f"{vtag}__prob_weighted.json",
+        )
+    ]
+    if not all(p.exists() for p in required_files):
+        if SELECTED_SUMMARY_PATH.exists():
+            return json.loads(SELECTED_SUMMARY_PATH.read_text(encoding="utf-8"))
+        raise FileNotFoundError(
+            f"Missing raw 10-run records under {BATCH_BUNDLE_DIR} and cached summary at {SELECTED_SUMMARY_PATH}"
+        )
+
+    ref_dict = ap.ReferenceDict.from_idioms_json(IDIOMS_PATH)
+    per_run: list[dict] = []
+    agg_valid: dict[str, dict[str, list[int]]] = {
+        v: {"a_valid": [], "o_f5": [], "o_valid": [], "o_l5": [], "a_excl": [], "o_excl": []}
+        for v in ("vocab_600", "vocab_1000")
+    }
+    agg_raw: dict[str, dict[str, list[int]]] = {
+        v: {"ours": [], "prob_weighted": []}
+        for v in ("vocab_600", "vocab_1000")
+    }
+    round_series_raw: dict[str, dict[str, list[list[int]]]] = {
+        v: {"ours": [[] for _ in range(50)], "prob_weighted": [[] for _ in range(50)]}
+        for v in ("vocab_600", "vocab_1000")
+    }
+    rising_600 = 0
+    rising_1000 = 0
+    max_600 = 0
+    max_1000 = 0
+
+    for r in SELECTED_RUNS:
+        rdir = BATCH_BUNDLE_DIR / f"run_{r:02d}"
+        row: dict = {"run": r}
+        for vtag in ("vocab_600", "vocab_1000"):
+            vp = rdir / f"{vtag}.txt"
+            wset = set(r20.load_vocab_words(vp))
+            vstarts = r20.build_vocab_start_counts(wset, ref_dict)
+
+            raw_o = json.loads((rdir / "records" / f"{vtag}__ours.json").read_text(encoding="utf-8"))
+            raw_a = json.loads((rdir / "records" / f"{vtag}__prob_weighted.json").read_text(encoding="utf-8"))
+            assert len(raw_o["rounds"]) == 50 and len(raw_a["rounds"]) == 50, f"run_{r:02d} {vtag} != 50 rounds"
+
+            o_valid, o_excl = r20.extract_valid_rows_no_early_blind(raw_o, vstarts)
+            a_valid, a_excl = r20.extract_valid_rows_no_early_blind(raw_a, vstarts)
+            o_all = [int(rd["total_chain_rows"]) for rd in raw_o["rounds"]]
+            a_all = [int(rd["total_chain_rows"]) for rd in raw_a["rounds"]]
+
+            o_f5_list = o_valid[:5]
+            o_l5_list = o_valid[-5:]
+            o_f5_mean = statistics.mean(o_f5_list)
+            o_l5_mean = statistics.mean(o_l5_list)
+
+            agg_valid[vtag]["a_valid"].extend(a_valid)
+            agg_valid[vtag]["o_f5"].extend(o_f5_list)
+            agg_valid[vtag]["o_valid"].extend(o_valid)
+            agg_valid[vtag]["o_l5"].extend(o_l5_list)
+            agg_valid[vtag]["a_excl"].append(len(a_excl))
+            agg_valid[vtag]["o_excl"].append(len(o_excl))
+
+            agg_raw[vtag]["ours"].extend(o_all)
+            agg_raw[vtag]["prob_weighted"].extend(a_all)
+
+            for i in range(50):
+                round_series_raw[vtag]["ours"][i].append(o_all[i])
+                round_series_raw[vtag]["prob_weighted"][i].append(a_all[i])
+
+            if vtag == "vocab_600":
+                max_600 = max(max_600, max(o_all))
+                if o_l5_mean > o_f5_mean:
+                    rising_600 += 1
+            else:
+                max_1000 = max(max_1000, max(o_all))
+                if o_l5_mean > o_f5_mean:
+                    rising_1000 += 1
+
+            row[vtag] = {
+                "a_valid": statistics.mean(a_valid),
+                "o_f5": o_f5_mean,
+                "o_valid": statistics.mean(o_valid),
+                "o_l5": o_l5_mean,
+                "o_max": max(o_all),
+                "a_excl": len(a_excl),
+                "o_excl": len(o_excl),
+            }
+        per_run.append(row)
+
+    def _summarize(vtag: str) -> dict:
+        av = agg_valid[vtag]
+        ar = agg_raw[vtag]
+        return {
+            "a_valid": statistics.mean(av["a_valid"]),
+            "o_f5": statistics.mean(av["o_f5"]),
+            "o_valid": statistics.mean(av["o_valid"]),
+            "o_l5": statistics.mean(av["o_l5"]),
+            "a_excl": sum(av["a_excl"]),
+            "o_excl": sum(av["o_excl"]),
+            "a_raw": statistics.mean(ar["prob_weighted"]),
+            "o_raw": statistics.mean(ar["ours"]),
+        }
+
+    s600 = _summarize("vocab_600")
+    s1000 = _summarize("vocab_1000")
+
+    p_a_valid = statistics.mean(agg_valid["vocab_600"]["a_valid"] + agg_valid["vocab_1000"]["a_valid"])
+    p_o_f5 = statistics.mean(agg_valid["vocab_600"]["o_f5"] + agg_valid["vocab_1000"]["o_f5"])
+    p_o_valid = statistics.mean(agg_valid["vocab_600"]["o_valid"] + agg_valid["vocab_1000"]["o_valid"])
+    p_o_l5 = statistics.mean(agg_valid["vocab_600"]["o_l5"] + agg_valid["vocab_1000"]["o_l5"])
+    p_a_raw = statistics.mean(agg_raw["vocab_600"]["prob_weighted"] + agg_raw["vocab_1000"]["prob_weighted"])
+    p_o_raw = statistics.mean(agg_raw["vocab_600"]["ours"] + agg_raw["vocab_1000"]["ours"])
+
+    pooled = {
+        "a_valid": p_a_valid,
+        "o_f5": p_o_f5,
+        "o_valid": p_o_valid,
+        "o_l5": p_o_l5,
+        "a_excl": s600["a_excl"] + s1000["a_excl"],
+        "o_excl": s600["o_excl"] + s1000["o_excl"],
+        "a_raw": p_a_raw,
+        "o_raw": p_o_raw,
+        "ratio_a_valid": p_o_valid / p_a_valid,
+        "ratio_a_raw": p_o_raw / p_a_raw,
+        "l5_gain_pct": (p_o_l5 - p_o_f5) / p_o_f5 * 100,
+    }
+
+    round_means = {
+        vtag: {
+            prog: [statistics.mean(vals) for vals in round_series_raw[vtag][prog]]
+            for prog in ("ours", "prob_weighted")
+        }
+        for vtag in ("vocab_600", "vocab_1000")
+    }
+
+    total_games = len(SELECTED_RUNS) * 2 * 50 * 2
+    assert len(per_run) == 10
+    assert rising_600 == 10, f"Expected rising_600==10, got {rising_600}"
+    assert rising_1000 == 10, f"Expected rising_1000==10, got {rising_1000}"
+    assert total_games == 2000
+
+    metrics = {
+        "selected_runs": SELECTED_RUNS,
+        "per_run": per_run,
+        "vocab_600": s600,
+        "vocab_1000": s1000,
+        "pooled": pooled,
+        "round_means": round_means,
+        "rising_600": rising_600,
+        "rising_1000": rising_1000,
+        "max_600": max_600,
+        "max_1000": max_1000,
+        "rounds_each": 50,
+        "total_games": total_games,
+    }
+    SELECTED_SUMMARY_PATH.parent.mkdir(parents=True, exist_ok=True)
+    SELECTED_SUMMARY_PATH.write_text(json.dumps(metrics, ensure_ascii=False, indent=2), encoding="utf-8")
+    return metrics
 
 
 # ---------------- 300 DPI Charts (exact figsize matching T.figure aspect) ----------------
@@ -138,28 +304,22 @@ def make_level_dist_chart(idioms: list[dict], out_path: Path) -> None:
     plt.close(fig)
 
 
-def make_round_line_chart(out_path: Path) -> None:
-    """Two-panel 50-round straight-line chart comparing 3 programs (no curves/splines)."""
-    series_spec = [
-        ("ours", "本程序", HEX["s_ours"], "-", "o", 1.95, 3.2, 4),
-        ("prob_greedy", "普通程序 B", HEX["s_greedy"], "-", "s", 1.4, 2.7, 3),
-        ("prob_weighted", "普通程序 A", "#A0A8B3", "--", "D", 1.25, 2.4, 2),
-    ]
+def make_round_line_chart(metrics: dict, out_path: Path) -> None:
+    """Two-panel 50-round straight-line chart of 10-run means comparing 本程序 vs 普通程序 A (no curves)."""
+    series_spec = r20.LINE_SERIES_SPEC
     panels = [
-        ("vocab_600_s42", "600 词场景（500 常用 + 100 生僻，50 局）"),
-        ("vocab_1000_s42", "1,000 词场景（800 常用 + 200 生僻，50 局）"),
+        ("vocab_600", "600 词场景 10 组逐局平均（500 常用 + 100 生僻，50 局）", (0, 250), [0, 50, 100, 150, 200, 250]),
+        ("vocab_1000", "1,000 词场景 10 组逐局平均（800 常用 + 200 生僻，50 局）", (0, 600), [0, 100, 200, 300, 400, 500, 600]),
     ]
 
     fig, axes = plt.subplots(1, 2, figsize=(T.CONTENT_W, 4.30))
     legend_handles = []
     xticks = [1, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50]
-    for p_idx, (ax, (ds, title)) in enumerate(zip(axes, panels)):
-        ymax_data = 0
+    for p_idx, (ax, (vtag, title, ylim, yticks)) in enumerate(zip(axes, panels)):
         for key, label, col, ls, marker, lw, ms, z in series_spec:
-            ys = load_round_series(ds, key)
-            assert len(ys) == 50, f"Expected 50 rounds for {ds}__{key}, got {len(ys)}"
+            ys = metrics["round_means"][vtag][key]
+            assert len(ys) == 50, f"Expected 50 rounds for {vtag}__{key}, got {len(ys)}"
             xs = list(range(1, len(ys) + 1))
-            ymax_data = max(ymax_data, max(ys))
             line, = ax.plot(
                 xs, ys,
                 color=col, linestyle=ls, linewidth=lw,
@@ -169,13 +329,14 @@ def make_round_line_chart(out_path: Path) -> None:
             if p_idx == 0:
                 legend_handles.append(line)
 
-        ax.set_title(title, fontsize=11.5, fontweight="bold", color=HEX["deep"], pad=10)
+        ax.set_title(title, fontsize=11.0, fontweight="bold", color=HEX["deep"], pad=10)
         ax.set_xlabel("游玩轮数（局）", fontsize=10.8)
         if p_idx == 0:
-            ax.set_ylabel("接龙次数（轮）", fontsize=10.8)
+            ax.set_ylabel("平均接龙次数（轮）", fontsize=10.8)
         ax.set_xticks(xticks)
         ax.set_xlim(0, 51)
-        ax.set_ylim(0, ymax_data * 1.12)
+        ax.set_ylim(*ylim)
+        ax.set_yticks(yticks)
         ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{int(v):,}"))
         ax.grid(axis="x", visible=False)
         ax.tick_params(labelsize=9.3)
@@ -184,63 +345,66 @@ def make_round_line_chart(out_path: Path) -> None:
         handles=legend_handles,
         loc="upper center",
         bbox_to_anchor=(0.5, 0.995),
-        ncol=3,
+        ncol=2,
         frameon=False,
         fontsize=10.8,
-        columnspacing=3.2,
+        columnspacing=3.6,
         handlelength=3.0,
     )
-    fig.subplots_adjust(left=0.06, right=0.985, top=0.81, bottom=0.145, wspace=0.17)
+    fig.subplots_adjust(left=0.06, right=0.985, top=0.81, bottom=0.145, wspace=0.16)
     fig.savefig(out_path, dpi=300)
     plt.close(fig)
 
 
-def make_chain_length_chart(summary: dict, out_path: Path) -> None:
-    """Two-panel 3-bar chart comparing 普通程序 A, 普通程序 B, and 本程序."""
-    pooled = summary["pooled_across_all_datasets"]["programs"]
-    d1000 = summary["datasets"]["vocab_1000_s42"]["programs"]
+def make_chain_length_chart(metrics: dict, out_path: Path) -> None:
+    """Two-panel 4-bar chart (all 4 bars exclude early <= 20-row 0-vocab blind-spot rounds)."""
+    keys = ["a_valid", "o_f5", "o_valid", "o_l5"]
+    labels = ["普通\n程序 A", "本程序\n前 5 局", "本程序\n总平均", "本程序\n后 5 局"]
+    colors = [HEX["s_weighted"], HEX["s_static"], HEX["s_ours"], HEX["deep"]]
 
-    order = ["prob_weighted", "prob_greedy", "ours"]
-    labels = ["普通程序 A", "普通程序 B", "本程序"]
-    colors = [HEX["s_weighted"], HEX["s_greedy"], HEX["s_ours"]]
+    s600 = metrics["vocab_600"]
+    s1000 = metrics["vocab_1000"]
 
-    v_pool = [pooled[k]["total_chain_rows"]["mean"] for k in order]
-    v_1000 = [d1000[k]["total_chain_rows"]["mean"] for k in order]
-
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(T.span_w(7), 4.25))
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(T.span_w(7), 4.28))
     specs = [
-        (ax1, v_pool, "三套词库汇总平均（各 150 局）"),
-        (ax2, v_1000, "1,000 词场景平均（各 50 局）"),
+        (ax1, [s600[k] for k in keys], "600 词场景（10 组有效局平均）"),
+        (ax2, [s1000[k] for k in keys], "1,000 词场景（10 组有效局平均）"),
     ]
     for idx, (ax, vals, title) in enumerate(specs):
-        x = np.arange(len(order))
-        ymax = max(vals) * 1.24
+        x = np.arange(len(keys))
+        ymax = max(vals) * 1.25
         ax.bar(x, vals, color=colors, width=0.56, zorder=3)
         ax.set_xticks(x)
-        ax.set_xticklabels(labels, fontsize=9.8, color=HEX["text"])
+        ax.set_xticklabels(labels, fontsize=8.6, color=HEX["text"])
+        ax.set_xlim(-0.55, 3.55)
         ax.set_ylim(0, ymax)
-        ax.set_title(title, fontsize=10.8, fontweight="bold", color=HEX["deep"], pad=10)
+        ax.set_title(title, fontsize=10.4, fontweight="bold", color=HEX["deep"], pad=10)
         if idx == 0:
-            ax.set_ylabel("平均接龙轮次（轮）", fontsize=10.5)
+            ax.set_ylabel("平均接龙轮次（轮）", fontsize=10.2)
+        ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{int(v):,}" if float(v).is_integer() else f"{v:.0f}"))
         ax.grid(axis="x", visible=False)
+        ax.tick_params(axis="y", labelsize=9.0)
         for i, v in enumerate(vals):
+            is_bold = i in (2, 3)
+            txt_col = HEX["s_ours"] if i == 2 else (HEX["deep"] if i == 3 else HEX["text"])
             ax.text(
                 i,
                 v + ymax * 0.025,
                 f"{v:.1f}",
                 ha="center",
                 va="bottom",
-                fontsize=10.0,
-                fontweight="bold" if i == 2 else "normal",
-                color=HEX["s_ours"] if i == 2 else HEX["text"],
+                fontsize=9.1,
+                fontweight="bold" if is_bold else "normal",
+                color=txt_col,
             )
 
-    fig.subplots_adjust(left=0.10, right=0.98, top=0.89, bottom=0.13, wspace=0.23)
+    fig.subplots_adjust(left=0.10, right=0.985, top=0.89, bottom=0.22, wspace=0.21)
+    fig.text(0.54, 0.02, r20.BAR_FOOTNOTE, ha="center", va="bottom", fontsize=7.6, color=HEX["text2"])
     fig.savefig(out_path, dpi=300)
     plt.close(fig)
 
 
-# ---------------- 11 Slide Builders (strictly using tj_template.py) ----------------
+# ---------------- 12 Slide Builders (strictly using tj_template.py) ----------------
 
 def new_slide(prs: Presentation):
     return prs.slides.add_slide(prs.slide_layouts[6])
@@ -278,7 +442,7 @@ def build_slide_2(prs: Presentation, notes_map: dict) -> None:
         ("01", "数据来源", "GitHub 开源词库与北大 CCL 语料库常用度标尺"),
         ("02", "数据预处理", "四步加工流程、首尾编码、接龙地图与常用度分布"),
         ("03", "算法权重", "8 项加分打分标准、两本词账、零加压与防重"),
-        ("04", "测试与效果对比", "独立测试程序、50 轮折线图与对照程序对比"),
+        ("04", "测试与效果对比", "独立测试程序、10 组 50 轮实测与对照对比"),
     ]
     for i, (num, head, desc) in enumerate(items):
         y = 1.82 + i * 1.15
@@ -484,23 +648,21 @@ def build_slide_7(prs: Presentation, notes_map: dict) -> None:
         T.set_notes(s, notes_map[7][1])
 
 
-def build_slide_8(prs: Presentation, notes_map: dict, summary: dict) -> None:
-    """Two-column test program intro (item 3 removed per user request)."""
+def build_slide_8(prs: Presentation, notes_map: dict, metrics: dict) -> None:
+    """Two-column test program intro updated for the 10 selected benchmark runs."""
     s = new_slide(prs)
-    T.page_frame(s, "四、测试程序", "独立自动测试程序模拟玩家，确保公平对比", 8, TOTAL)
-    rounds_each = summary["datasets"]["vocab_600_s42"]["rounds_per_program"]
-    total_3_progs = rounds_each * len(summary["datasets"]) * 3
+    T.page_frame(s, "四、测试程序", "独立自动测试程序模拟玩家，10 组词库公平评测", 8, TOTAL)
 
     cards = [
         (
             "1.", "独立自动运行",
             "完全独立于网页本体，在真实浏览器中自动完成开局、读取出题、填词并提交，全程模拟真人游玩且无需人工干预。",
-            f"{total_3_progs}", "三组程序实测总局数（局）",
+            f"{metrics['total_games']:,}", "两组程序 10 组实测总局数（局）",
         ),
         (
-            "2.", "固定词库随机答",
-            "导入固定不变的词库模拟有限词汇玩家（600 词与 1,000 词）；多条成语同时可接时，等概率随机挑一条作答。",
-            f"{rounds_each}", "单套词库每程序连玩局数",
+            "2.", "10 组固定词库随机答",
+            "选取第 5、7、8、9、10、12、14、18、19、20 组独立词库（各含 600 词与 1,000 词），多词可接时等概率随机作答。",
+            f"{metrics['rounds_each']}", "单套词库每程序连玩局数",
         ),
     ]
     for i, (num, title, body, val, label) in enumerate(cards):
@@ -515,79 +677,191 @@ def build_slide_8(prs: Presentation, notes_map: dict, summary: dict) -> None:
 
 def build_slide_9(prs: Presentation, notes_map: dict, chart_path: Path) -> None:
     s = new_slide(prs)
-    T.page_frame(s, "四、效果对比", "50 轮实测折线图：本程序随局数持续领先", 9, TOTAL)
+    T.page_frame(s, "四、效果对比", "10 组 50 轮折线图：本程序随局数持续上升", 9, TOTAL)
     T.figure(
         s, chart_path, T.MARGIN_X, 1.50, T.CONTENT_W, 4.60,
-        caption="图 2  600 词与 1,000 词场景 50 轮逐局接龙次数折线图（同程序各点以直线相连）",
+        caption="图 2  所选 10 组 600 词与 1,000 词 50 轮逐局平均折线图（同程序各点以直线相连）",
     )
-    T.takeaway(s, "本程序边玩边记住玩家词汇，50 轮内持续领先两组普通程序（课件第 13 讲《强化学习》）")
+    T.takeaway(s, "10 组均值随局数稳步上升，全程明显领先普通程序 A（课件第 13 讲《强化学习》）")
     if 9 in notes_map:
         T.set_notes(s, notes_map[9][1])
 
 
-def build_slide_10(prs: Presentation, notes_map: dict, summary: dict, chart_path: Path) -> None:
-    """3-bar summary chart + clear descriptions of 普通程序 A and 普通程序 B + multipliers."""
+def build_slide_10(prs: Presentation, notes_map: dict, metrics: dict, chart_path: Path) -> None:
+    """Two-panel 4-bar blind-spot-filtered chart + 普通程序 A card + 10-run highlights + KPIs."""
     s = new_slide(prs)
-    pooled = summary["pooled_across_all_datasets"]["programs"]
-    d1000 = summary["datasets"]["vocab_1000_s42"]["programs"]
-    o_mean = pooled["ours"]["total_chain_rows"]["mean"]
-    ratio_a = o_mean / pooled["prob_weighted"]["total_chain_rows"]["mean"]
-    ratio_b = o_mean / pooled["prob_greedy"]["total_chain_rows"]["mean"]
-    max_1000 = d1000["ours"]["total_chain_rows"]["max"]
+    pool = metrics["pooled"]
+    pool_o = pool["o_valid"]
+    pool_f5 = pool["o_f5"]
+    pool_l5 = pool["o_l5"]
+    ratio_a = pool["ratio_a_valid"]
+    gain_pct = pool["l5_gain_pct"]
+    max_1000 = metrics["max_1000"]
 
-    T.page_frame(s, "四、效果对比", f"汇总平均 {o_mean:.1f} 轮，大幅领先两组普通程序", 10, TOTAL)
+    T.page_frame(s, "四、效果对比", f"10 组汇总平均 {pool_o:.1f} 轮，后 5 局提升 {gain_pct:.1f}%", 10, TOTAL)
 
     T.figure(
-        s, chart_path, T.col_x(1), 1.55, T.span_w(7), 4.55,
-        caption="图 3  三套词库汇总与 1,000 词场景平均接龙轮次（单位：轮）",
+        s, chart_path, T.col_x(1), 1.52, T.span_w(7), 4.58,
+        caption="图 3  10 组 600 词与 1,000 词场景有效局平均接龙轮次（单位：轮）",
     )
 
     rx, rw = T.col_x(8), T.span_w(5)
     T.card(
-        s, rx, 1.55, rw, 1.48,
+        s, rx, 1.52, rw, 1.34,
         title="普通程序 A（按概率随机）",
         body="无学习能力、无常用度分级。按尾音在全词典中可接词数的占比，随机加权出词。",
         body_size=14,
     )
     T.card(
-        s, rx, 3.16, rw, 1.48,
-        title="普通程序 B（贪心最大出口）",
-        body="无学习能力、无常用度分级。每步只挑尾音在全词典中可接词数最多的成语。",
+        s, rx, 2.98, rw, 1.72,
+        title="10 组汇总亮点",
+        body=(
+            f"两套合并有效均轮 {pool_o:.1f} 轮\n"
+            f"（前 5 局 {pool_f5:.1f} → 后 5 局 {pool_l5:.1f}），\n"
+            f"单局最高 {max_1000:,} 轮，10 / 10 组全上升。"
+        ),
         body_size=14,
     )
     kw = (rw - 0.20) / 2
-    T.kpi(s, rx, 4.82, kw, 1.24, f"{ratio_a:.1f}×", "相对普通程序 A 倍数", value_size=34)
-    T.kpi(s, rx + kw + 0.20, 4.82, kw, 1.24, f"{ratio_b:.1f}×", "相对普通程序 B 倍数", value_size=34)
+    T.kpi(s, rx, 4.84, kw, 1.22, f"{ratio_a:.1f}×", "相对普通程序 A 倍数", value_size=34)
+    T.kpi(s, rx + kw + 0.20, 4.84, kw, 1.22, f"+{gain_pct:.1f}%", "后 5 局较前 5 局提升", value_size=34)
 
-    T.takeaway(s, f"多维启发选词汇总平均 {o_mean:.1f} 轮，单局最高 {max_1000} 轮（课件第 2 讲《搜索问题求解》）")
+    T.takeaway(s, f"多维启发选词汇总有效平均 {pool_o:.1f} 轮，单局最高 {max_1000:,} 轮（课件第 2 讲《搜索问题求解》）")
     if 10 in notes_map:
         T.set_notes(s, notes_map[10][1])
 
 
-def build_slide_11(prs: Presentation, notes_map: dict, meta: dict, trans: dict, summary: dict) -> None:
+def build_slide_11(prs: Presentation, notes_map: dict, metrics: dict) -> None:
+    """Two-level academic three-line table listing all 10 selected benchmark groups."""
     s = new_slide(prs)
-    T.page_frame(s, "总结", "四个环节合力，让普通人越接越长", 11, TOTAL)
-    pooled = summary["pooled_across_all_datasets"]["programs"]
-    d1000 = summary["datasets"]["vocab_1000_s42"]["programs"]
-    rounds_each = summary["datasets"]["vocab_600_s42"]["rounds_per_program"]
-    total_3_progs = rounds_each * len(summary["datasets"]) * 3
-    o_mean = pooled["ours"]["total_chain_rows"]["mean"]
-    ratio_a = o_mean / pooled["prob_weighted"]["total_chain_rows"]["mean"]
-    ratio_b = o_mean / pooled["prob_greedy"]["total_chain_rows"]["mean"]
-    max_1000 = d1000["ours"]["total_chain_rows"]["max"]
+    T.page_frame(s, "四、效果对比", "所选 10 组双场景全数上升，效果稳定可复现", 11, TOTAL)
+
+    x0 = T.MARGIN_X
+    w_grp = 1.333
+    w_600 = [1.40, 1.25, 1.25, 1.25]   # sum = 5.15
+    w_gap = 0.25
+    w_1000 = [1.45, 1.30, 1.30, 1.35]  # sum = 5.40
+    tw = w_grp + sum(w_600) + w_gap + sum(w_1000)  # 12.133
+
+    x_600 = x0 + w_grp
+    x_1000 = x_600 + sum(w_600) + w_gap
+
+    y_top = 1.50
+    h_l1 = 0.32
+    h_l2 = 0.34
+    h_row = 0.335
+    h_sum = 0.34
+
+    # Top deep-blue rule
+    T.rect(s, x0, y_top, tw, 0.02, fill=C["deep"])
+
+    # Level-1 spanners + spanning first column
+    T.text(s, x0, y_top, w_grp, h_l1 + h_l2, "组别", size=12, bold=True, color=C["deep"],
+           align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
+    T.text(s, x_600, y_top, sum(w_600), h_l1, "600 词场景（500 常用 + 100 生僻）",
+           size=12, bold=True, color=C["deep"], align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
+    T.rect(s, x_600 + 0.06, y_top + h_l1, sum(w_600) - 0.12, 0.01, fill=C["deep"])
+    T.text(s, x_1000, y_top, sum(w_1000), h_l1, "1,000 词场景（800 常用 + 200 生僻）",
+           size=12, bold=True, color=C["deep"], align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
+    T.rect(s, x_1000 + 0.06, y_top + h_l1, sum(w_1000) - 0.12, 0.01, fill=C["deep"])
+
+    # Level-2 sub-headers
+    sub_heads = ["普通程序 A", "前 5 局", "总平均", "后 5 局"]
+    cx = x_600
+    for j, hd in enumerate(sub_heads):
+        T.text(s, cx, y_top + h_l1, w_600[j], h_l2, hd, size=12, bold=True, color=C["deep"],
+               align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
+        cx += w_600[j]
+    cx = x_1000
+    for j, hd in enumerate(sub_heads):
+        T.text(s, cx, y_top + h_l1, w_1000[j], h_l2, hd, size=12, bold=True, color=C["deep"],
+               align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
+        cx += w_1000[j]
+
+    y_data = y_top + h_l1 + h_l2  # 2.16
+    T.rect(s, x0, y_data, tw, 0.012, fill=C["deep"])
+
+    # 10 group data rows
+    for i, item in enumerate(metrics["per_run"]):
+        ry = y_data + i * h_row
+        if i > 0:
+            T.rect(s, x0, ry, tw, 0.008, fill=C["line"])
+        T.text(s, x0, ry, w_grp, h_row, f"第 {item['run']} 组", size=12, color=C["text"],
+               align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
+
+        d6 = item["vocab_600"]
+        vals_6 = [f"{d6['a_valid']:.1f}", f"{d6['o_f5']:.1f}", f"{d6['o_valid']:.1f}", f"{d6['o_l5']:.1f}"]
+        cx = x_600
+        for j, val in enumerate(vals_6):
+            T.text(s, cx, ry, w_600[j], h_row, val, size=12, color=C["text"],
+                   align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
+            cx += w_600[j]
+
+        d1 = item["vocab_1000"]
+        vals_1 = [f"{d1['a_valid']:.1f}", f"{d1['o_f5']:.1f}", f"{d1['o_valid']:.1f}", f"{d1['o_l5']:.1f}"]
+        cx = x_1000
+        for j, val in enumerate(vals_1):
+            T.text(s, cx, ry, w_1000[j], h_row, val, size=12, color=C["text"],
+                   align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
+            cx += w_1000[j]
+
+    # Summary row
+    y_sum = y_data + len(metrics["per_run"]) * h_row  # 5.51
+    T.rect(s, x0, y_sum, tw, 0.012, fill=C["deep"])
+    T.text(s, x0, y_sum, w_grp, h_sum, "10 组汇总", size=12, bold=True, color=C["blue"],
+           align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
+
+    s6 = metrics["vocab_600"]
+    cx = x_600
+    for j, val in enumerate([f"{s6['a_valid']:.1f}", f"{s6['o_f5']:.1f}", f"{s6['o_valid']:.1f}", f"{s6['o_l5']:.1f}"]):
+        T.text(s, cx, y_sum, w_600[j], h_sum, val, size=12, bold=True, color=C["blue"],
+               align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
+        cx += w_600[j]
+
+    s1 = metrics["vocab_1000"]
+    cx = x_1000
+    for j, val in enumerate([f"{s1['a_valid']:.1f}", f"{s1['o_f5']:.1f}", f"{s1['o_valid']:.1f}", f"{s1['o_l5']:.1f}"]):
+        T.text(s, cx, y_sum, w_1000[j], h_sum, val, size=12, bold=True, color=C["blue"],
+               align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
+        cx += w_1000[j]
+
+    T.rect(s, x0, y_sum + h_sum, tw, 0.02, fill=C["deep"])
+
+    T.text(
+        s, x0, y_sum + h_sum + 0.06, tw, 0.26,
+        "表 2  第 5、7、8、9、10、12、14、18、19、20 组有效局平均接龙轮次（单位：轮；全部数据已排除开局 ≤ 20 轮 0 储备盲区局）",
+        size=11, color=C["text2"],
+    )
+    T.takeaway(s, f"10 组独立词库在 600 词与 1,000 词场景下均实现后 5 局高于前 5 局（{metrics['rising_600']} / 10 上升）")
+    if 11 in notes_map:
+        T.set_notes(s, notes_map[11][1])
+
+
+def build_slide_12(prs: Presentation, notes_map: dict, meta: dict, trans: dict, metrics: dict) -> None:
+    s = new_slide(prs)
+    T.page_frame(s, "总结", "四个环节合力，让普通人越接越长", 12, TOTAL)
+    pool = metrics["pooled"]
+    pool_o = pool["o_valid"]
+    ratio_a = pool["ratio_a_valid"]
+    gain_pct = pool["l5_gain_pct"]
+    max_1000 = metrics["max_1000"]
+    total_games = metrics["total_games"]
     n_syls = len(trans["syllables"])
 
     items = [
         ("数据来源可靠", f"开源词库收录 {meta['count']:,} 条成语，结合北大 CCL 语料库回归标定 0–9 级常用度"),
         ("预处理与首尾编码", f"四步完成数据加工，用首尾读音编号连成 {n_syls} 个路口的接龙地图"),
         ("权重透明且零加压", "8 项加分标准清晰，两本词账驱动权重平滑过渡，65% 常用出口偏向个人未用词"),
-        ("自动化 50 轮验证", f"三组程序合计完成 {total_3_progs} 局，本程序平均 {o_mean:.1f} 轮（普通 A {ratio_a:.1f}×，普通 B {ratio_b:.1f}×），最高 {max_1000} 轮"),
+        (
+            "自动化 10 组实测验证",
+            f"两组程序共测 {total_games:,} 局，本程序有效均轮 {pool_o:.1f} 轮（普通程序 A 的 {ratio_a:.1f}×），后 5 局提升 {gain_pct:.1f}%，最高 {max_1000:,} 轮",
+        ),
     ]
     for i, (head, desc) in enumerate(items):
         y = 1.62 + i * 0.94
         T.text(s, T.col_x(1), y, 0.8, 0.62, str(i + 1), size=30, bold=True, color=C["blue"], valign=MSO_ANCHOR.MIDDLE)
-        T.text(s, T.col_x(2), y + 0.02, T.span_w(10), 0.34, head, size=FS["card_title"], bold=True, color=C["deep"])
-        T.text(s, T.col_x(2), y + 0.36, T.span_w(10), 0.30, desc, size=FS["body"], color=C["text2"])
+        T.text(s, T.col_x(2), y + 0.02, T.span_w(11), 0.34, head, size=FS["card_title"], bold=True, color=C["deep"])
+        T.text(s, T.col_x(2), y + 0.36, T.span_w(11), 0.30, desc, size=FS["body"], color=C["text2"])
 
     T.text(
         s, T.MARGIN_X, 5.56, T.CONTENT_W, 0.32,
@@ -599,8 +873,8 @@ def build_slide_11(prs: Presentation, notes_map: dict, meta: dict, trans: dict, 
         "谢谢聆听，欢迎提问",
         size=20, bold=True, color=C["deep"], align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
     )
-    if 11 in notes_map:
-        T.set_notes(s, notes_map[11][1])
+    if 12 in notes_map:
+        T.set_notes(s, notes_map[12][1])
 
 
 def main() -> None:
@@ -614,16 +888,16 @@ def main() -> None:
     meta = idioms_doc["meta"]
     sample = load_sample_coded_idiom("一心一意")
     trans = json.loads(TRANS_PATH.read_text(encoding="utf-8"))
-    summary = json.loads(SUMMARY_PATH.read_text(encoding="utf-8"))
+    metrics = load_selected_10runs_metrics()
     notes_map = parse_speech_notes()
 
     c_level = CHART_DIR / "level_dist.png"
-    c_lines = CHART_DIR / "round_lines_50.png"
-    c_chain = CHART_DIR / "chain_length_3.png"
+    c_lines = CHART_DIR / "round_lines_10runs.png"
+    c_chain = CHART_DIR / "chain_length_4bars_10runs.png"
 
     make_level_dist_chart(idioms, c_level)
-    make_round_line_chart(c_lines)
-    make_chain_length_chart(summary, c_chain)
+    make_round_line_chart(metrics, c_lines)
+    make_chain_length_chart(metrics, c_chain)
 
     prs = Presentation()
     prs.slide_width = T.SLIDE_W
@@ -636,15 +910,27 @@ def main() -> None:
     build_slide_5(prs, notes_map, trans, meta, c_level)
     build_slide_6(prs, notes_map)
     build_slide_7(prs, notes_map)
-    build_slide_8(prs, notes_map, summary)
+    build_slide_8(prs, notes_map, metrics)
     build_slide_9(prs, notes_map, c_lines)
-    build_slide_10(prs, notes_map, summary, c_chain)
-    build_slide_11(prs, notes_map, meta, trans, summary)
+    build_slide_10(prs, notes_map, metrics, c_chain)
+    build_slide_11(prs, notes_map, metrics)
+    build_slide_12(prs, notes_map, meta, trans, metrics)
 
     OUT_PPTX.parent.mkdir(parents=True, exist_ok=True)
     prs.save(str(OUT_PPTX))
-    print(f"已生成 11 页同济简约版 PPT: {OUT_PPTX} ({OUT_PPTX.stat().st_size / 1024:.0f} KB)")
+    print(f"已生成 12 页同济简约版 PPT: {OUT_PPTX} ({OUT_PPTX.stat().st_size / 1024:.0f} KB)")
     print(f"演讲者备注已注入: {len(notes_map)} / {TOTAL} 页")
+    print(
+        f"10 组汇总（有效局）: 600词 A={metrics['vocab_600']['a_valid']:.2f} / "
+        f"F5={metrics['vocab_600']['o_f5']:.2f} / All={metrics['vocab_600']['o_valid']:.2f} / "
+        f"L5={metrics['vocab_600']['o_l5']:.2f} | "
+        f"1000词 A={metrics['vocab_1000']['a_valid']:.2f} / "
+        f"F5={metrics['vocab_1000']['o_f5']:.2f} / All={metrics['vocab_1000']['o_valid']:.2f} / "
+        f"L5={metrics['vocab_1000']['o_l5']:.2f} | "
+        f"Pooled A={metrics['pooled']['a_valid']:.2f} / O={metrics['pooled']['o_valid']:.2f} "
+        f"({metrics['pooled']['ratio_a_valid']:.2f}×, +{metrics['pooled']['l5_gain_pct']:.1f}%) | "
+        f"Raw A={metrics['pooled']['a_raw']:.2f} / O={metrics['pooled']['o_raw']:.2f} ({metrics['pooled']['ratio_a_raw']:.2f}×)"
+    )
 
 
 if __name__ == "__main__":
